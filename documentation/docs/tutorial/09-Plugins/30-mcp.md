@@ -124,7 +124,7 @@ new AdminForth({
 
 `oauthClientIdField` and `adminPanelOrigin` are required: [OAuth sign-in](#oauth-sign-in) is always enabled, and auth secrets work alongside it.
 
-`adminPanelOrigin` is the public origin agents connect to, such as `https://admin.example.com`, without a path; the plugin appends the AdminForth `baseUrl`. The OAuth issuer and the MCP resource URL are built from it, and MCP clients reject a resource URL whose origin differs from the one they connected to. The origin is not inferred from request headers. The MCP server also identifies itself to agents by it and by [`customization.brandName`](/docs/tutorial/Customization/branding/), which tells several AdminForth installations apart.
+`adminPanelOrigin` is the public origin agents connect to, such as `https://admin.example.com`, without a path; the plugin appends the AdminForth `baseUrl`. The OAuth issuer and the MCP resource URL are built from it, and MCP clients reject a resource URL whose origin differs from the one they connected to. The origin is not inferred from request headers. The MCP server also identifies itself to agents by it and by [`customization.brandName`](/docs/tutorial/Customization/branding/), which tells several AdminForth installations apart. MCP clients may show its [icon](#server-icon) next to the name.
 
 The MCP endpoint is:
 
@@ -243,6 +243,19 @@ new AdminForthMcpPlugin({
   toolCallsPerRequest: 20,
 }),
 ```
+
+## Server icon
+
+The MCP server sends an icon to MCP clients in its `serverInfo`. By default it takes [`customization.favicon`](/docs/tutorial/Customization/branding/), then `customization.brandLogo`, but only files from the custom components folder (`@@/...`): a logo given as a URL is skipped. Set another file with `icon`, also a `@@/` path:
+
+```ts title="./index.ts"
+new AdminForthMcpPlugin({
+  // ...
+  icon: '@@/assets/mcp-icon.png',
+}),
+```
+
+The file can be PNG, JPEG, SVG, WebP or ICO; prefer a square PNG. It is embedded as a data URI, so keep it small. Whether and where the icon is shown depends on the MCP client.
 
 ## Agent guidance
 
