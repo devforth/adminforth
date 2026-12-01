@@ -153,7 +153,7 @@ The plugin is an OAuth 2.1 authorization server for public clients:
 - authorization code flow with PKCE `S256`, with `authorization_code` and `refresh_token` grants;
 - access tokens are valid for 1 hour and are checked against their connection on every request;
 - a refresh token can be used once: every refresh returns a new one;
-- clients are identified by a [Client ID Metadata Document](https://datatracker.ietf.org/doc/draft-ietf-oauth-client-id-metadata-document/): the `client_id` is an https URL, and the server fetches the client's name and allowed redirect URIs from it. Claude Code (`https://claude.ai/oauth/claude-code-client-metadata`) and Codex work this way. Dynamic Client Registration is not supported, so clients that only support it cannot sign in. In development, list such clients in `devOAuthClients`, see below.
+- clients are identified by a [Client ID Metadata Document](https://datatracker.ietf.org/doc/draft-ietf-oauth-client-id-metadata-document/): the `client_id` is an https URL, and the server fetches the client's name and allowed redirect URIs from it. Claude Code (`https://claude.ai/oauth/claude-code-client-metadata`) and Codex work this way. Dynamic Client Registration is not supported, so clients that only support it cannot sign in.
 
 Authorization requests and codes are signed with `ADMINFORTH_SECRET`; only the resulting connections are stored. Changing `ADMINFORTH_SECRET` invalidates pending sign-ins and access tokens; agents get new access tokens with their refresh tokens.
 
@@ -184,38 +184,20 @@ The dialog shows the MCP URL, the header value and a short setup prompt for the 
 
 1. Create the table and the resource from [MCP connections table](#mcp-connections-table), including `oauth_client_id`, and run the migration.
 2. Set `oauthClientIdField: 'oauth_client_id'` in `authSecretResource` and `adminPanelOrigin` to the address you open the admin panel at, for example `http://localhost:3500`. OAuth works over plain `http` on `localhost`.
-3. Start the app without `NODE_ENV=production`.
-4. Open **MCP Settings → Connect agent**, copy the command from the **Claude Code** or **Codex** tab and run it, then sign in in the browser. The agent's callback goes to `http://localhost:<random port>/callback` on your computer.
+3. Open **MCP Settings → Connect agent**, copy the command from the **Claude Code** or **Codex** tab and run it, then sign in in the browser. The agent's callback goes to `http://localhost:<random port>/callback` on your computer.
 
 The server fetches the metadata documents of Claude Code and Codex from `claude.ai` and `chatgpt.com`, so it needs outbound internet access.
-
-To try a client that has no metadata document, describe it in `devOAuthClients`. A listed client is taken from the config instead of fetching its `client_id`; other clients are still fetched. Loopback redirect URIs match on any port.
-
-```ts title="./index.ts"
-new AdminForthMcpPlugin({
-  // ...
-  adminPanelOrigin: 'http://localhost:3500',
-  devOAuthClients: [
-    {
-      clientId: 'local-test',
-      clientName: 'Local test',
-      redirectUris: ['http://127.0.0.1/callback'],
-    },
-  ],
-}),
-```
 
 ## Production
 
 1. Create the table and the resource, or add the `oauth_client_id` column to an existing table, and run the migration. Apply the migration before the app starts with the column in the resource: AdminForth checks on start that every resource column exists in the table.
 2. Set `oauthClientIdField: 'oauth_client_id'` in `authSecretResource` and `adminPanelOrigin` to the public `https` origin agents connect to, exactly as they reach it: `https://admin.example.com`, not an internal address or a different port.
-3. Run the app with `NODE_ENV=production`. `devOAuthClients` are then ignored, with a warning in the log, and every client is identified by its metadata document.
-4. Let the reverse proxy forward to AdminForth:
+3. Let the reverse proxy forward to AdminForth:
    - `<baseUrl>/adminapi/v1/mcp` and every path below it;
    - `<baseUrl>/mcp-authorize`;
    - optionally `/.well-known/oauth-protected-resource<baseUrl>/adminapi/v1/mcp` and `/.well-known/oauth-authorization-server<baseUrl>/adminapi/v1/mcp`, if the host root belongs to AdminForth.
-5. Allow the server outbound `https` requests to the clients' metadata document hosts, such as `claude.ai` and `chatgpt.com`.
-6. Keep `ADMINFORTH_SECRET` stable between restarts and identical on all instances.
+4. Allow the server outbound `https` requests to the clients' metadata document hosts, such as `claude.ai` and `chatgpt.com`.
+5. Keep `ADMINFORTH_SECRET` stable between restarts and identical on all instances.
 
 :::warning
 The server fetches `client_id` URLs chosen by whoever starts a sign-in. The plugin refuses URLs that resolve to private, loopback and other special-purpose addresses, does not follow redirects, and limits the document to 5 KB and 5 seconds. Fetch errors are written to the server log, not returned to the client.
@@ -225,8 +207,8 @@ The server fetches `client_id` URLs chosen by whoever starts a sign-in. The plug
 
 - **`Table 'mcp_auth_secrets' has no column 'oauth_client_id'`** on start – the resource declares the column, but the migration that adds it was not applied.
 - **`JSON Parse error: Unrecognized token '<'`** in the agent – something answers the metadata URLs at the host root with an HTML page. Forward the `/.well-known/...` routes from the table above to AdminForth, or make the host root return `404` for them.
-- **`Could not fetch the client metadata document`** – the server could not download the client's `client_id` URL; the reason is in the server log. Check outbound network access, or list the client in `devOAuthClients` in development.
-- **`redirect_uri is not listed in the client metadata document`** – the client signs in with a redirect URI its document does not allow. For clients in `devOAuthClients`, add the redirect URI there.
+- **`Could not fetch the client metadata document`** – the server could not download the client's `client_id` URL; the reason is in the server log. Check outbound network access.
+- **`redirect_uri is not listed in the client metadata document`** – the client signs in with a redirect URI its document does not allow.
 - **The agent rejects the server's resource or issuer** – `adminPanelOrigin` differs from the origin the agent connects to, for example `http://` instead of `https://` behind a TLS proxy.
 - **`Authentication required: the MCP auth secret or OAuth access token is missing, invalid or revoked.`** – the first answer to an agent without a token, which starts OAuth. If the agent shows it instead of opening the browser, it does not support OAuth sign-in: use an auth secret.
 
