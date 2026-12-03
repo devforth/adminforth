@@ -10,8 +10,7 @@ import type { AdminUser } from "../types/Common.js"
 
 import { suggestIfTypo } from "../modules/utils.js";
 import { decodeRecordId, encodeRecordId, isCompositePrimaryKey, primaryKeyColumnNames, primaryKeyColumns } from "../modules/recordId.js";
-import { interpretResource } from "../modules/resourceAccess.js";
-import { ActionCheckSource, AdminForthDataTypes, AdminForthFilterOperators, AdminForthSortDirections, AllowedActionsEnum } from "../types/Common.js";
+import { AdminForthDataTypes, AdminForthFilterOperators, AdminForthSortDirections } from "../types/Common.js";
 import { randomUUID } from "crypto";
 import dayjs from "dayjs";
 import { afLogger } from '../modules/logger.js';
@@ -60,31 +59,29 @@ function polymorphicFilterableFields(resource: AdminForthResource): Set<string> 
 }
 
 async function publishShowPageUpdate(resource: AdminForthResource, recordId: string, updates: Record<string, any>) {
-  await global.adminforth.websocket.publish(`/showPage/${resource.resourceId}/${String(recordId)}`, 
-    {
-      resourceId: resource.resourceId,
-      recordId,
-      updates,
-    },
-    async (adminUser: AdminUser): Promise<boolean> => {
+  const connector = global.adminforth.connectors[resource.dataSource];
+  await global.adminforth.websocket.publish(`/showPage/${resource.resourceId}/${String(recordId)}`,
+    async (adminUser: AdminUser) => {
       if (!adminUser) {
         // anonymous clients should never receive record updates
-        return false;
+        return null;
       }
       try {
-        const { allowedActions } = await interpretResource(
-          adminUser,
-          resource,
-          { requestBody: null, pk: recordId },
-          ActionCheckSource.ShowRequest,
-          global.adminforth,
-        );
-        return allowedActions[AllowedActionsEnum.show] === true;
+        // the values come from the record as this user reads it (show ACL, row scope, backendOnly columns,
+        // show hooks), the raw updates hold whatever was written, e.g. a 2FA secret or a password hash
+        const record = await global.adminforth.resource(resource.resourceId)
+          .asUser(adminUser, { meta: { requestBody: null, pk: recordId } })
+          .get(connector.getPrimaryKeyFilters(resource, recordId));
+        return record && {
+          resourceId: resource.resourceId,
+          recordId,
+          updates: Object.fromEntries(Object.keys(updates).filter((field) => field in record).map((field) => [field, record[field]])),
+        };
       } catch (e) {
-        afLogger.error(`Error while checking show access for ${resource.resourceId} record ${recordId}, assuming update should not be sent: ${e}`);
-        return false;
+        afLogger.error(`Error while reading ${resource.resourceId} record ${recordId} for a show page update, assuming update should not be sent: ${e}`);
+        return null;
       }
-    }
+    },
   );
 }
 

@@ -196,6 +196,9 @@ export default class SocketBroker implements IWebSocketBroker {
 
   }
 
+  /**
+   * @param data the message, or a function which builds it for each receiving user, a null result skips the user
+   */
   async publish(topic: string, data: any, filterUsers?: (adminUser: AdminUser) => Promise<boolean>): Promise<number> {
     // checkDeadClients drops a dead client from `clients` at once, but from topics only after its close completes
     const clients = (this.topics[topic] ?? []).filter((client) => this.clients.get(client.id) === client);
@@ -205,7 +208,7 @@ export default class SocketBroker implements IWebSocketBroker {
     }
     const message = JSON.stringify({ type: 'message', topic, data });
 
-    if (!filterUsers) {
+    if (!filterUsers && typeof data !== 'function') {
       for (const client of clients) {
         afLogger.trace(`Sending data to socket ${topic} ${JSON.stringify(data)}`);
         client.send(message);
@@ -217,12 +220,20 @@ export default class SocketBroker implements IWebSocketBroker {
     const limit = pLimit(PUBLISH_FILTER_CONCURRENCY);
     await Promise.all(
       clients.map((client) => limit(async () => {
-        if (! (await filterUsers(client.adminUser)) ) {
+        if (filterUsers && !(await filterUsers(client.adminUser))) {
           afLogger.trace(`Client not authorized to receive message ${topic} ${client.adminUser}`);
           return;
         }
-        afLogger.trace(`Sending data to socket ${topic} ${JSON.stringify(data)}`);
-        client.send(message);
+        let clientMessage = message;
+        if (typeof data === 'function') {
+          const clientData = await data(client.adminUser);
+          if (clientData == null) {
+            return;
+          }
+          clientMessage = JSON.stringify({ type: 'message', topic, data: clientData });
+        }
+        afLogger.trace(`Sending data to socket ${topic} ${clientMessage}`);
+        client.send(clientMessage);
         sent++;
       }))
     );
