@@ -1077,6 +1077,10 @@ export default class ConfigValidator implements IConfigValidator {
       newConfig.baseUrlSlashed = newConfig.baseUrl;
     }
 
+    if (newConfig.hideFromSearchEngines === undefined) {
+      newConfig.hideFromSearchEngines = true;
+    }
+
     if (!newConfig.menu) {
       errors.push('No config.menu defined');
     }

@@ -171,6 +171,13 @@ class ExpressServer implements IExpressHttpServer {
       spaCatchAll = `${prefix}*`;
     }
 
+    const setRobotsHeader = (req, res, next) => {
+      if (this.adminforth.config.hideFromSearchEngines) {
+        res.setHeader('X-Robots-Tag', 'noindex');
+      }
+      next();
+    };
+
     if (this.adminforth.runningHotReload) {
       const viteStartingPage = renderViteStartingPage(this.adminforth);
       const handler = async (req, res) => {
@@ -187,7 +194,7 @@ class ExpressServer implements IExpressHttpServer {
       }
       this.expressApp.get(assetsRoute, handler);
       afLogger.trace(`®️ Registering SPA serve handler', ${assetsRoute}`);
-      this.expressApp.get(spaCatchAll, handler);
+      this.expressApp.get(spaCatchAll, setRobotsHeader, handler);
      
 
     } else {
@@ -217,7 +224,7 @@ class ExpressServer implements IExpressHttpServer {
         });
       })
 
-      this.expressApp.get(spaCatchAll, async (req, res) => {
+      this.expressApp.get(spaCatchAll, setRobotsHeader, async (req, res) => {
         const fullPath = path.join(codeInjector.getServeDir(), 'index.html');
         
         let fileExists = true;

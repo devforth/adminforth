@@ -68,4 +68,16 @@ const router = createRouter({
   ]
 })
 
+const robotsMeta = document.createElement('meta');
+robotsMeta.name = 'robots';
+robotsMeta.content = 'noindex';
+
+router.afterEach((to) => {
+  if (to.meta.hideFromSearchEngines) {
+    document.head.appendChild(robotsMeta);
+  } else {
+    robotsMeta.remove();
+  }
+});
+
 export default router

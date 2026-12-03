@@ -288,6 +288,23 @@ server {
 
 If websocket upgrade is not configured on the correct `<baseUrl>/afws` path, realtime AdminForth features will not work behind Nginx.
 
+## Hiding from search engines
+
+By default AdminForth asks Google and other search engines not to show your admin panel in search results, because we think most admin panels should not be indexed. Every admin page, public custom pages included, gets the `X-Robots-Tag: noindex` header.
+
+If you want pages to be found in search, e.g. for a public demo, turn the root `hideFromSearchEngines` option off:
+
+```ts title='./index.ts'
+export const admin = new AdminForth({
+  baseUrl: ADMIN_BASE_URL,
+//diff-add
+  hideFromSearchEngines: false,
+  ...
+});
+```
+
+Then you can still hide single custom pages, see [Hiding custom pages from search engines](/docs/tutorial/Customization/customPages/#hiding-custom-pages-from-search-engines).
+
 # Environment variables best practices
 
 Use `.env` file for sensitive variables like `OPENAI_API_KEY` locally.

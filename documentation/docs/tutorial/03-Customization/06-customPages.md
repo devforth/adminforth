@@ -540,6 +540,29 @@ In case if you set `sidebarAndHeader: 'none'`, it will not call these APIs so us
 
 > Please note that AdminForth uses classic SPA Vue app, so even public pages will be rendered by JavaScript in the browser and not on the server side. If your public page should be indexed by search engines, you should use some SSR framework like Nuxt.js to create such pages. At the same time public pages can still be usefull if you don't focus on old-fashioned search engines (modern search engines can index SPA pages as well) or if indexing is not important for such pages at all (e.g. Terms of Service, Privacy Policy, Contact Us and many others).
 
+### Hiding custom pages from search engines
+
+By default every admin page, public ones included, is hidden from search engines (see [Hiding from search engines](/docs/tutorial/deploy#hiding-from-search-engines)). If you turned the root `hideFromSearchEngines` option off and want to keep some pages out of search results, set `hideFromSearchEngines: true` in their `meta`:
+
+```ts title="/index.ts"
+
+    customPages: [
+      {
+        path: '/invite/:token',
+        component: { 
+          file: '@@/pages/Invite.vue',
+          meta: { 
+            sidebarAndHeader: 'none',
+    //diff-add
+            hideFromSearchEngines: true,
+          }
+        }
+      }
+    ]
+```
+
+AdminForth adds `<meta name="robots" content="noindex">` to such pages in the browser. Google renders JavaScript, so it honours this tag. Public pages of official plugins, like 2FA or password reset, already have this flag.
+
 ### Passing meta attributes to the page
 
 
