@@ -207,7 +207,7 @@ Redeploy compose.
 
 Now you can access your AdminForth application by going to `https://mydomain.com/admin`.
 
-If you want to automate the deployment process with CI follow [our docker - traefik guide](https://devforth.io/blog/onlogs-open-source-simplified-web-logs-viewer-for-dockers/)
+If you want to automate the deployment process with CI follow [our docker - traefik guide](https://devforth.io/insights/onlogs-open-source-simplified-web-logs-viewer-for-dockers/)
 
 ## Nginx version
 
