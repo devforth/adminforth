@@ -17,7 +17,6 @@ import path from 'path';
   
   const tmpFile = path.join(process.cwd(), tmpFileName);
 
-  const origLog = console.log;
   let capturedLogs: any[] = [];
   console.log = (...args: any[]) => {
     capturedLogs.push(args);
@@ -26,6 +25,7 @@ import path from 'path';
   process.env.HEAVY_DEBUG && console.log(`🪲 TMP proxy file: ${tmpFile}`);
   process.env.HEAVY_DEBUG && console.log(`🪲 Current working directory: ${process.cwd()}`);
   
+  let output: string;
   try {
     // Save code to a temp file
     await writeFile(tmpFile, code);
@@ -39,30 +39,22 @@ import path from 'path';
 
     const result = await Promise.resolve(module.exec());
 
-    // Restore original console.log
-    console.log = origLog;
-    console.log(
-      ">>>>>>>"+
-      JSON.stringify({ 
-        result, 
-        capturedLogs,
-        error: null 
-      })
-      +"<<<<<<<"
-    );
+    output = JSON.stringify({
+      result,
+      capturedLogs,
+      error: null
+    });
   } catch (error: any) {
-    // Restore original console.log
-    console.log = origLog;
-    console.log(
-      ">>>>>>>"+
-      JSON.stringify({ 
-        error: error.message, 
-        stack: error.stack,
-        capturedLogs 
-      })
-      +"<<<<<<<"
-    );
+    output = JSON.stringify({
+      error: error.message,
+      stack: error.stack,
+      capturedLogs
+    });
   } finally {
     await unlink(tmpFile).catch(() => {});
   }
+
+  // exit as soon as the result is flushed: a handle left open by the app (a logger worker, a db pool, a timer)
+  // must not keep this process, and the CLI waiting for it, alive forever
+  process.stdout.write(`>>>>>>>${output}<<<<<<<\n`, () => process.exit());
 })();

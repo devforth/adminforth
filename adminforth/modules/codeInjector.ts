@@ -74,6 +74,19 @@ function isProcessAlive(pid: number): boolean {
   }
 }
 
+// starttime is field 22 of /proc/<pid>/stat, the 20th one after "pid (comm) "
+const PROC_STAT_START_TIME_INDEX = 19;
+
+/**
+ * A pid alone does not identify a process: pids are reused, and a fresh container starts them from 1 again,
+ * so a pid left by an earlier run (e.g. in a Docker build cache mount) usually belongs to an unrelated live process.
+ * On Linux we add the process start time, which tells them apart. Elsewhere the pid is all we have.
+ */
+async function processIdentity(pid: number): Promise<string> {
+  const stat = await fs.promises.readFile(`/proc/${pid}/stat`, 'utf8').catch(() => null);
+  return stat ? `${pid}:${stat.slice(stat.lastIndexOf(')') + 2).split(' ')[PROC_STAT_START_TIME_INDEX]}` : `${pid}`;
+}
+
 /**
  * Copies a single file to dest atomically: the content goes to a unique temp file next to dest
  * and is then renamed over it. rename(2) replaces the destination in one step (and MoveFileEx with
@@ -253,9 +266,9 @@ class CodeInjector implements ICodeInjector {
     const ownerFile = path.join(path.dirname(this.spaTmpPath()), '.owner');
     const previous = await this.tryReadFile(ownerFile);
     if (previous) {
-      const [pidText, ...command] = previous.trim().split(' ');
-      const pid = parseInt(pidText, 10);
-      if (pid && pid !== process.pid && isProcessAlive(pid)) {
+      const [owner, ...command] = previous.trim().split(' ');
+      const pid = parseInt(owner, 10);
+      if (pid && pid !== process.pid && owner === await processIdentity(pid) && isProcessAlive(pid)) {
         afLogger.warn(
           `Another AdminForth process is already using ${this.spaTmpPath()}: pid ${pid}` +
           `${command.length ? ` (${command.join(' ')})` : ''}. They share this folder because it is named ` +
@@ -264,7 +277,7 @@ class CodeInjector implements ICodeInjector {
         );
       }
     }
-    await fs.promises.writeFile(ownerFile, `${process.pid} ${process.argv.slice(1).join(' ')}`).catch(() => {});
+    await fs.promises.writeFile(ownerFile, `${await processIdentity(process.pid)} ${process.argv.slice(1).join(' ')}`).catch(() => {});
   }
 
   async checkIconNames(icons: string[]) {
