@@ -10,88 +10,88 @@ importers:
     dependencies:
       '@adminforth/agent':
         specifier: ^3.5.6
-        version: 3.5.6(@adminforth/mcp@3.6.1(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))(express@5.3.0))(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.1)(zod@4.6.7))(vue@3.5.38(typescript@5.9.3))(ws@8.23.1)
+        version: 3.5.6(@adminforth/mcp@3.6.1(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))(express@5.3.0))(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.1)(zod@4.6.7))(vue@3.5.38(typescript@5.9.3))(ws@8.23.1)
       '@adminforth/audio-adapter-openai':
         specifier: ^1.3.7
-        version: 1.3.7(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))(undici@7.30.5)(ws@8.23.1)(zod@4.6.7)
+        version: 1.3.7(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))(undici@7.30.5)(ws@8.23.1)(zod@4.6.7)
       '@adminforth/audit-log':
         specifier: ^2.1.3
-        version: 2.1.3(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))
+        version: 2.1.3(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
       '@adminforth/auto-remove':
         specifier: ^1.0.22
-        version: 1.0.22(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))
+        version: 1.0.22(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
       '@adminforth/background-jobs':
         specifier: ^2.1.0
-        version: 2.1.0(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))(vue@3.5.38(typescript@5.9.3))
+        version: 2.1.0(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))(vue@3.5.38(typescript@5.9.3))
       '@adminforth/bulk-ai-flow':
         specifier: ^2.3.1
-        version: 2.3.1(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))
+        version: 2.3.1(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
       '@adminforth/chat-gpt':
         specifier: ^1.0.20
         version: 1.0.20
       '@adminforth/clone-row':
         specifier: ^1.2.25
-        version: 1.2.25(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))
+        version: 1.2.25(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
       '@adminforth/completion-adapter-openai-responses':
         specifier: ^1.1.11
-        version: 1.1.11(@aws-sdk/credential-provider-node@3.972.101)(@langchain/core@1.2.20(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.1)(zod@4.6.7))(ws@8.23.1))(@smithy/signature-v4@5.7.6)(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))(langchain@1.3.3(@langchain/core@1.2.20(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.1)(zod@4.6.7))(ws@8.23.1))(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.1)(zod@4.6.7))(vue@3.5.38(typescript@5.9.3))(ws@8.23.1))(undici@7.30.5)(ws@8.23.1)(zod@4.6.7)
+        version: 1.1.11(@aws-sdk/credential-provider-node@3.972.101)(@langchain/core@1.2.20(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.1)(zod@4.6.7))(ws@8.23.1))(@smithy/signature-v4@5.7.6)(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))(langchain@1.3.3(@langchain/core@1.2.20(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.1)(zod@4.6.7))(ws@8.23.1))(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.1)(zod@4.6.7))(vue@3.5.38(typescript@5.9.3))(ws@8.23.1))(undici@7.30.5)(ws@8.23.1)(zod@4.6.7)
       '@adminforth/connector-sqlite':
         specifier: ^1.0.9
-        version: 1.0.9(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))
+        version: 1.0.9(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
       '@adminforth/email-password-reset':
         specifier: ^4.0.5
-        version: 4.0.5(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))
+        version: 4.0.5(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
       '@adminforth/foreign-inline-list':
         specifier: ^1.12.0
-        version: 1.12.0(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))
+        version: 1.12.0(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
       '@adminforth/i18n':
         specifier: ^3.1.11
-        version: 3.1.11(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))
+        version: 3.1.11(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
       '@adminforth/i18n-static':
         specifier: ^2.0.2
-        version: 2.0.2(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))
+        version: 2.0.2(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
       '@adminforth/image-generation-adapter-openai':
         specifier: ^1.0.23
-        version: 1.0.23(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))
+        version: 1.0.23(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
       '@adminforth/image-vision-adapter-openai':
         specifier: ^1.1.10
-        version: 1.1.10(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))
+        version: 1.1.10(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
       '@adminforth/import-export':
         specifier: ^2.0.8
-        version: 2.0.8(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))
+        version: 2.0.8(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
       '@adminforth/key-value-adapter-leveldb':
         specifier: ^1.2.5
-        version: 1.2.5(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))
+        version: 1.2.5(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
       '@adminforth/login-captcha':
         specifier: ^1.3.9
-        version: 1.3.9(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))
+        version: 1.3.9(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
       '@adminforth/login-captcha-adapter-cloudflare':
         specifier: ^1.1.7
-        version: 1.1.7(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))
+        version: 1.1.7(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
       '@adminforth/mcp':
         specifier: ^3.6.1
-        version: 3.6.1(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))(express@5.3.0)
+        version: 3.6.1(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))(express@5.3.0)
       '@adminforth/rich-editor':
         specifier: ^3.0.6
-        version: 3.0.6(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))
+        version: 3.0.6(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
       '@adminforth/storage-adapter-amazon-s3':
         specifier: ^1.3.0
-        version: 1.3.0(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))
+        version: 1.3.0(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
       '@adminforth/text-complete':
         specifier: ^3.0.2
-        version: 3.0.2(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))
+        version: 3.0.2(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
       '@adminforth/two-factors-auth':
         specifier: ^7.6.0
-        version: 7.6.0(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))
+        version: 7.6.0(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
       '@adminforth/upload':
         specifier: ^3.0.12
-        version: 3.0.12(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))
+        version: 3.0.12(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
       '@adminforth/user-sessions':
         specifier: ^2.6.4
-        version: 2.6.4(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))
+        version: 2.6.4(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
       adminforth:
-        specifier: ^4.28.1
-        version: 4.28.1(@types/node@26.6.11)(express@5.3.0)
+        specifier: ^4.28.2
+        version: 4.28.2(@types/node@26.6.11)(express@5.3.0)
       cldr-core:
         specifier: ^48.2.0
         version: 48.2.0
@@ -1315,8 +1315,8 @@ packages:
     engines: {node: '>=0.4.0'}
     hasBin: true
 
-  adminforth@4.28.1:
-    resolution: {integrity: sha512-+SyJcS65Yj/vnVxGak9MlJMUfx1M0F/EQnvJSi840tefbEzH2oGTfV1Gr7WIjCI4VN9BPQcOzKZEIXK3PLERWw==}
+  adminforth@4.28.2:
+    resolution: {integrity: sha512-5YDnnVcg8wkF/efTD9XMBXA9NtXtU+VTYlJLKiUjMEWkLVY6MdTa95ESVEJma4w1IhuOZ95hgY+8OK2blHH2aA==}
     engines: {node: ^22.12.0 || ^24.0.0 || ^26.0.0}
     hasBin: true
     peerDependencies:
@@ -3423,14 +3423,14 @@ packages:
 
 snapshots:
 
-  '@adminforth/agent@3.5.6(@adminforth/mcp@3.6.1(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))(express@5.3.0))(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.1)(zod@4.6.7))(vue@3.5.38(typescript@5.9.3))(ws@8.23.1)':
+  '@adminforth/agent@3.5.6(@adminforth/mcp@3.6.1(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))(express@5.3.0))(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.1)(zod@4.6.7))(vue@3.5.38(typescript@5.9.3))(ws@8.23.1)':
     dependencies:
-      '@adminforth/mcp': 3.6.1(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))(express@5.3.0)
+      '@adminforth/mcp': 3.6.1(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))(express@5.3.0)
       '@langchain/core': 1.2.20(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.1)(zod@4.6.7))(ws@8.23.1)
       '@langchain/langgraph': 1.3.3(@langchain/core@1.2.20(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.1)(zod@4.6.7))(ws@8.23.1))(vue@3.5.38(typescript@5.9.3))(zod@4.6.7)
       '@langchain/langgraph-checkpoint': 1.0.4(@langchain/core@1.2.20(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.1)(zod@4.6.7))(ws@8.23.1))
       '@modelcontextprotocol/client': 2.3.1
-      adminforth: 4.28.1(@types/node@26.6.11)(express@5.3.0)
+      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
       langchain: 1.3.3(@langchain/core@1.2.20(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.1)(zod@4.6.7))(ws@8.23.1))(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.1)(zod@4.6.7))(vue@3.5.38(typescript@5.9.3))(ws@8.23.1)
       multer: 2.5.0
       vue-i18n: 11.4.27(vue@3.5.38(typescript@5.9.3))
@@ -3449,9 +3449,9 @@ snapshots:
       - ws
       - zod-to-json-schema
 
-  '@adminforth/audio-adapter-openai@1.3.7(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))(undici@7.30.5)(ws@8.23.1)(zod@4.6.7)':
+  '@adminforth/audio-adapter-openai@1.3.7(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))(undici@7.30.5)(ws@8.23.1)(zod@4.6.7)':
     dependencies:
-      adminforth: 4.28.1(@types/node@26.6.11)(express@5.3.0)
+      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
       openai: 7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.1)(zod@4.6.7)
     transitivePeerDependencies:
       - '@aws-sdk/credential-provider-node'
@@ -3462,19 +3462,19 @@ snapshots:
       - ws
       - zod
 
-  '@adminforth/audit-log@2.1.3(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))':
+  '@adminforth/audit-log@2.1.3(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))':
     dependencies:
-      adminforth: 4.28.1(@types/node@26.6.11)(express@5.3.0)
+      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
       dayjs: 1.11.23
 
-  '@adminforth/auto-remove@1.0.22(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))':
+  '@adminforth/auto-remove@1.0.22(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))':
     dependencies:
-      adminforth: 4.28.1(@types/node@26.6.11)(express@5.3.0)
+      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
 
-  '@adminforth/background-jobs@2.1.0(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))(vue@3.5.38(typescript@5.9.3))':
+  '@adminforth/background-jobs@2.1.0(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))(vue@3.5.38(typescript@5.9.3))':
     dependencies:
       '@vueuse/core': 14.4.0(vue@3.5.38(typescript@5.9.3))
-      adminforth: 4.28.1(@types/node@26.6.11)(express@5.3.0)
+      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
       async-mutex: 0.5.0
       level: 10.0.0
       p-limit: 7.3.3
@@ -3482,24 +3482,24 @@ snapshots:
     transitivePeerDependencies:
       - vue
 
-  '@adminforth/bulk-ai-flow@2.3.1(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))':
+  '@adminforth/bulk-ai-flow@2.3.1(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))':
     dependencies:
       '@types/handlebars': 4.1.0
-      adminforth: 4.28.1(@types/node@26.6.11)(express@5.3.0)
+      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
       handlebars: 4.7.10
       zod: 4.6.7
 
   '@adminforth/chat-gpt@1.0.20': {}
 
-  '@adminforth/clone-row@1.2.25(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))':
+  '@adminforth/clone-row@1.2.25(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))':
     dependencies:
-      adminforth: 4.28.1(@types/node@26.6.11)(express@5.3.0)
+      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
 
-  '@adminforth/completion-adapter-openai-responses@1.1.11(@aws-sdk/credential-provider-node@3.972.101)(@langchain/core@1.2.20(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.1)(zod@4.6.7))(ws@8.23.1))(@smithy/signature-v4@5.7.6)(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))(langchain@1.3.3(@langchain/core@1.2.20(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.1)(zod@4.6.7))(ws@8.23.1))(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.1)(zod@4.6.7))(vue@3.5.38(typescript@5.9.3))(ws@8.23.1))(undici@7.30.5)(ws@8.23.1)(zod@4.6.7)':
+  '@adminforth/completion-adapter-openai-responses@1.1.11(@aws-sdk/credential-provider-node@3.972.101)(@langchain/core@1.2.20(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.1)(zod@4.6.7))(ws@8.23.1))(@smithy/signature-v4@5.7.6)(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))(langchain@1.3.3(@langchain/core@1.2.20(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.1)(zod@4.6.7))(ws@8.23.1))(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.1)(zod@4.6.7))(vue@3.5.38(typescript@5.9.3))(ws@8.23.1))(undici@7.30.5)(ws@8.23.1)(zod@4.6.7)':
     dependencies:
       '@langchain/core': 1.2.20(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.1)(zod@4.6.7))(ws@8.23.1)
       '@langchain/openai': 1.6.3(@aws-sdk/credential-provider-node@3.972.101)(@langchain/core@1.2.20(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.1)(zod@4.6.7))(ws@8.23.1))(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.1)
-      adminforth: 4.28.1(@types/node@26.6.11)(express@5.3.0)
+      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
       langchain: 1.3.3(@langchain/core@1.2.20(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.1)(zod@4.6.7))(ws@8.23.1))(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.1)(zod@4.6.7))(vue@3.5.38(typescript@5.9.3))(ws@8.23.1)
       openai: 6.49.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(ws@8.23.1)(zod@4.6.7)
       tiktoken: 1.0.22
@@ -3512,37 +3512,37 @@ snapshots:
       - ws
       - zod
 
-  '@adminforth/connector-sqlite@1.0.9(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))':
+  '@adminforth/connector-sqlite@1.0.9(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))':
     dependencies:
-      adminforth: 4.28.1(@types/node@26.6.11)(express@5.3.0)
+      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
       better-sqlite3: 13.2.0
       dayjs: 1.11.23
 
-  '@adminforth/email-password-reset@4.0.5(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))':
+  '@adminforth/email-password-reset@4.0.5(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))':
     dependencies:
       '@aws-sdk/client-ses': 3.1186.0
-      adminforth: 4.28.1(@types/node@26.6.11)(express@5.3.0)
+      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
       validator: 13.15.35
       zod: 4.6.7
 
-  '@adminforth/foreign-inline-list@1.12.0(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))':
+  '@adminforth/foreign-inline-list@1.12.0(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))':
     dependencies:
-      adminforth: 4.28.1(@types/node@26.6.11)(express@5.3.0)
+      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
       clone: 2.1.2
       zod: 4.6.7
 
-  '@adminforth/i18n-static@2.0.2(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))':
+  '@adminforth/i18n-static@2.0.2(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))':
     dependencies:
-      '@adminforth/i18n': 3.1.11(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))
-      adminforth: 4.28.1(@types/node@26.6.11)(express@5.3.0)
+      '@adminforth/i18n': 3.1.11(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
+      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
       tsx: 4.23.15
       vue-i18n-extract: 2.0.7
 
-  '@adminforth/i18n@3.1.11(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))':
+  '@adminforth/i18n@3.1.11(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))':
     dependencies:
       '@aws-sdk/client-ses': 3.1186.0
       '@sapphire/async-queue': 1.5.5
-      adminforth: 4.28.1(@types/node@26.6.11)(express@5.3.0)
+      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
       bcp-47: 2.1.2
       chokidar: 4.0.3
       country-flag-svg: 1.0.19
@@ -3552,9 +3552,9 @@ snapshots:
       p-limit: 7.3.3
       zod: 4.6.7
 
-  '@adminforth/image-generation-adapter-openai@1.0.23(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))':
+  '@adminforth/image-generation-adapter-openai@1.0.23(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))':
     dependencies:
-      adminforth: 4.28.1(@types/node@26.6.11)(express@5.3.0)
+      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
       axios: 1.22.0
       file-type: 20.5.0
       form-data: 4.0.7
@@ -3563,31 +3563,31 @@ snapshots:
       - debug
       - supports-color
 
-  '@adminforth/image-vision-adapter-openai@1.1.10(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))':
+  '@adminforth/image-vision-adapter-openai@1.1.10(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))':
     dependencies:
-      adminforth: 4.28.1(@types/node@26.6.11)(express@5.3.0)
+      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
       typescript: 5.9.3
 
-  '@adminforth/import-export@2.0.8(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))':
+  '@adminforth/import-export@2.0.8(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))':
     dependencies:
-      adminforth: 4.28.1(@types/node@26.6.11)(express@5.3.0)
+      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
       csv: 6.6.4
       exceljs: 4.4.0
       p-limit: 7.3.3
       zod: 4.6.7
 
-  '@adminforth/key-value-adapter-leveldb@1.2.5(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))':
+  '@adminforth/key-value-adapter-leveldb@1.2.5(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))':
     dependencies:
-      adminforth: 4.28.1(@types/node@26.6.11)(express@5.3.0)
+      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
       file-type: 20.5.0
       level: 10.0.0
       typescript: 5.9.3
     transitivePeerDependencies:
       - supports-color
 
-  '@adminforth/login-captcha-adapter-cloudflare@1.1.7(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))':
+  '@adminforth/login-captcha-adapter-cloudflare@1.1.7(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))':
     dependencies:
-      adminforth: 4.28.1(@types/node@26.6.11)(express@5.3.0)
+      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
       axios: 1.22.0
       file-type: 20.5.0
       typescript: 5.9.3
@@ -3595,53 +3595,53 @@ snapshots:
       - debug
       - supports-color
 
-  '@adminforth/login-captcha@1.3.9(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))':
+  '@adminforth/login-captcha@1.3.9(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))':
     dependencies:
-      adminforth: 4.28.1(@types/node@26.6.11)(express@5.3.0)
+      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
 
-  '@adminforth/mcp@3.6.1(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))(express@5.3.0)':
+  '@adminforth/mcp@3.6.1(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))(express@5.3.0)':
     dependencies:
       '@modelcontextprotocol/server': 2.4.0
-      adminforth: 4.28.1(@types/node@26.6.11)(express@5.3.0)
+      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
       express: 5.3.0
       yaml: 2.9.1
       zod: 4.6.7
 
-  '@adminforth/rich-editor@3.0.6(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))':
+  '@adminforth/rich-editor@3.0.6(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))':
     dependencies:
-      adminforth: 4.28.1(@types/node@26.6.11)(express@5.3.0)
+      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
       cheerio: 1.2.0
       zod: 4.6.7
 
-  '@adminforth/storage-adapter-amazon-s3@1.3.0(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))':
+  '@adminforth/storage-adapter-amazon-s3@1.3.0(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))':
     dependencies:
       '@aws-sdk/client-s3': 3.1186.0
       '@aws-sdk/s3-request-presigner': 3.1186.0
-      adminforth: 4.28.1(@types/node@26.6.11)(express@5.3.0)
+      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
       typescript: 5.9.3
 
-  '@adminforth/text-complete@3.0.2(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))':
+  '@adminforth/text-complete@3.0.2(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))':
     dependencies:
-      adminforth: 4.28.1(@types/node@26.6.11)(express@5.3.0)
+      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
       zod: 4.6.7
 
-  '@adminforth/two-factors-auth@7.6.0(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))':
+  '@adminforth/two-factors-auth@7.6.0(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))':
     dependencies:
       '@simplewebauthn/server': 13.3.3
-      adminforth: 4.28.1(@types/node@26.6.11)(express@5.3.0)
+      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
       otpauth: 9.6.0
       zod: 4.6.7
 
-  '@adminforth/upload@3.0.12(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))':
+  '@adminforth/upload@3.0.12(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))':
     dependencies:
       '@aws-sdk/client-s3': 3.1186.0
       '@aws-sdk/s3-request-presigner': 3.1186.0
-      adminforth: 4.28.1(@types/node@26.6.11)(express@5.3.0)
+      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
       zod: 4.6.7
 
-  '@adminforth/user-sessions@2.6.4(adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0))':
+  '@adminforth/user-sessions@2.6.4(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))':
     dependencies:
-      adminforth: 4.28.1(@types/node@26.6.11)(express@5.3.0)
+      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
       zod: 4.6.7
 
   '@aws-sdk/checksums@3.1002.8':
@@ -4710,7 +4710,7 @@ snapshots:
 
   acorn@8.19.0: {}
 
-  adminforth@4.28.1(@types/node@26.6.11)(express@5.3.0):
+  adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0):
     dependencies:
       '@babel/parser': 7.29.17
       '@faker-js/faker': 9.9.0

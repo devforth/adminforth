@@ -49,7 +49,7 @@
     "@adminforth/two-factors-auth": "^7.6.0",
     "@adminforth/upload": "^3.0.12",
     "@adminforth/user-sessions": "^2.6.4",
-    "adminforth": "^4.28.1",
+    "adminforth": "^4.28.2",
     "cldr-core": "^48.2.0",
     "express": "^5.3.0"
   },
