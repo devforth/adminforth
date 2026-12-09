@@ -19,13 +19,19 @@ Then create a resource for jobs:
 
 
 ```ts title="./resources/jobs.ts"
-import AdminForth, { AdminForthDataTypes } from 'adminforth';
+import AdminForth, { AdminForthDataTypes, Filters } from 'adminforth';
 import type { AdminForthResourceInput, AdminUser } from 'adminforth';
 import { randomUUID } from 'crypto';
 import BackgroundJobsPlugin from '@adminforth/background-jobs';
 
 async function allowedForSuperAdmin({ adminUser }: { adminUser: AdminUser }): Promise<boolean> {
   return adminUser.dbUser.role === 'superadmin';
+}
+
+// the same rule as in the jobs dropdown: a user sees the jobs they started and the jobs started without a user
+async function onlyOwnAndSystemJobs({ query, adminUser }: { query: any, adminUser: AdminUser }) {
+  query.filters.push(Filters.OR(Filters.EQ('started_by', adminUser.pk), Filters.IS_EMPTY('started_by')));
+  return { ok: true };
 }
 
 export default {
@@ -35,9 +41,15 @@ export default {
   label: 'Jobs',
   options: {
     allowedActions: {
+      // jobs are started by the plugin, a row added by hand has no tasks to run
+      create: false,
       edit: allowedForSuperAdmin,
       delete: allowedForSuperAdmin,
     },
+  },
+  hooks: {
+    list: { beforeDatasourceRequest: onlyOwnAndSystemJobs },
+    show: { beforeDatasourceRequest: onlyOwnAndSystemJobs },
   },
   columns: [
     {
