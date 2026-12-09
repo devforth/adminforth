@@ -8,7 +8,8 @@ const REAUTHORIZE_CONCURRENCY = 10;
 
 export default class SocketBroker implements IWebSocketBroker {
   clients = new Map<string, IWebSocketClient>();
-  topics: { [key: string]: IWebSocketClient[] } = {};
+  // Map, not a plain object: client topic names like "toString" or "__proto__" must not hit Object.prototype
+  topics = new Map<string, IWebSocketClient[]>();
   adminforth: IAdminForth;
   deadCheckerRunning = false;
 
@@ -68,18 +69,16 @@ export default class SocketBroker implements IWebSocketBroker {
   }
 
   deleteClientFromTopic(client: IWebSocketClient, topic: string) {
-    if (!this.topics[topic]) {
+    const clients = this.topics.get(topic);
+    if (!clients) {
       return;
     }
-    this.topics[topic] = this.topics[topic].filter(c => c !== client);
+    this.topics.set(topic, clients.filter(c => c !== client));
   }
 
   cleanupTopicIfEmpty(topic: string) {
-    if (!this.topics[topic]) {
-      return;
-    }
-    if (this.topics[topic].length === 0) {
-      delete this.topics[topic];
+    if (this.topics.get(topic)?.length === 0) {
+      this.topics.delete(topic);
     }
   }
   
@@ -156,12 +155,11 @@ export default class SocketBroker implements IWebSocketBroker {
           client.send(JSON.stringify({ type: 'error', message: 'Unauthorized' }));
           return;
         }
-        if (!this.topics[topic]) {
-          this.topics[topic] = [];
+        const subscribers = this.topics.get(topic) ?? [];
+        if (!subscribers.includes(client)) {
+          subscribers.push(client);
         }
-        if (!this.topics[topic].includes(client)) {
-          this.topics[topic].push(client);
-        }
+        this.topics.set(topic, subscribers);
         client.topics.add(topic);
         if (this.adminforth.config.auth.websocketSubscribed) {
           (async () => {
@@ -201,7 +199,7 @@ export default class SocketBroker implements IWebSocketBroker {
    */
   async publish(topic: string, data: any, filterUsers?: (adminUser: AdminUser) => Promise<boolean>): Promise<number> {
     // checkDeadClients drops a dead client from `clients` at once, but from topics only after its close completes
-    const clients = (this.topics[topic] ?? []).filter((client) => this.clients.get(client.id) === client);
+    const clients = (this.topics.get(topic) ?? []).filter((client) => this.clients.get(client.id) === client);
     if (!clients.length) {
       afLogger.trace(`No clients subscribed to topic ${topic}`);
       return 0;

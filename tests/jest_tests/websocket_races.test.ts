@@ -51,7 +51,7 @@ describe('pending websocket subscriptions', () => {
     await pending;
     await f.broker.publish(TOPIC, { after: 'unsubscribe' });
 
-    expect(f.broker.topics[TOPIC]).toBeUndefined();
+    expect(f.broker.topics.get(TOPIC)).toBeUndefined();
     expect(f.client.topics.size).toBe(0);
     expect(f.subscribed).not.toHaveBeenCalled();
     expect(f.sent).toEqual([{ type: 'ready' }]);
@@ -70,7 +70,7 @@ describe('pending websocket subscriptions', () => {
     await f.broker.publish(TOPIC, {}, filter);
 
     expect(f.broker.clients.size).toBe(0);
-    expect(f.broker.topics[TOPIC]).toBeUndefined();
+    expect(f.broker.topics.get(TOPIC)).toBeUndefined();
     expect(f.client.topics.size).toBe(0);
     expect(f.subscribed).not.toHaveBeenCalled();
     expect(filter).not.toHaveBeenCalled();
@@ -89,7 +89,7 @@ describe('pending websocket subscriptions', () => {
     older.resolve(true);
     await first;
 
-    expect(f.broker.topics[TOPIC]).toBeUndefined();
+    expect(f.broker.topics.get(TOPIC)).toBeUndefined();
     expect(f.subscribed).not.toHaveBeenCalled();
     expect(f.sent).toEqual([{ type: 'ready' }, { type: 'error', message: 'Unauthorized' }]);
   });
@@ -104,13 +104,13 @@ describe('pending websocket subscriptions', () => {
     const second = f.message('subscribe');
     older.resolve(false);
     await first;
-    expect(f.broker.topics[TOPIC]).toBeUndefined();
+    expect(f.broker.topics.get(TOPIC)).toBeUndefined();
     expect(f.sent).toEqual([{ type: 'ready' }]);
     newer.resolve(true);
     await second;
     await f.broker.publish(TOPIC, { value: 1 });
 
-    expect(f.broker.topics[TOPIC]).toEqual([f.client]);
+    expect(f.broker.topics.get(TOPIC)).toEqual([f.client]);
     expect(f.subscribed).toHaveBeenCalledTimes(1);
     expect(f.sent).toEqual([{ type: 'ready' }, { type: 'message', topic: TOPIC, data: { value: 1 } }]);
   });
@@ -158,6 +158,14 @@ it('does not register a transport closed while handshake authorization was pendi
     socket.terminate();
     await new Promise<void>((resolve) => server.server.close(resolve));
   }
+});
+
+it.each(['toString', '__proto__', 'constructor'])('handles a topic named like an Object.prototype key: %s', async (topic) => {
+  const f = fixture(async () => true);
+  await f.message('unsubscribe', topic);
+  await f.message('subscribe', topic);
+
+  expect(await f.broker.publish(topic, {})).toBe(1);
 });
 
 describe('publish delivery count', () => {
