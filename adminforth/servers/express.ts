@@ -262,6 +262,9 @@ class ExpressServer implements IExpressHttpServer {
     afLogger.info(`${this.adminforth.formatAdminForth()} 🌐 WebSocket server started`);
     // Handle WebSocket connections
     wss.on('connection', async (ws, req) => {
+      // set before any await: ws emits 'error' on a malformed frame, and an unhandled one kills the process.
+      // ws closes the socket itself
+      ws.on('error', (e) => afLogger.warn(`WebSocket error: ${e.message}`));
       try {
         const cookies = await parseExpressCookie(req);
         const url = new URL(req.url, 'http://localhost');

@@ -1,4 +1,5 @@
 import { jest } from '@jest/globals';
+import net from 'node:net';
 import request from 'supertest';
 import { admin, app, closeApplication } from './authTestApp';
 
@@ -130,5 +131,20 @@ describe('websocket auth', () => {
     await new Promise((resolve) => ws.addEventListener('close', resolve, { once: true }));
 
     expect(messages).toEqual([]);
+  });
+
+  it('keeps serving after a malformed frame from an anonymous client', async () => {
+    const { hostname, port } = new URL(wsOrigin);
+    const socket = net.connect(Number(port), hostname);
+    await new Promise((resolve) => socket.once('connect', resolve));
+    socket.write('GET /afws HTTP/1.1\r\nHost: localhost\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n'
+      + 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n');
+    // text frame without the mask bit, which every client frame must have
+    socket.write(Buffer.from([0x81, 0x01, 0x41]));
+    // drain the replies, a paused socket never reaches 'close'
+    socket.resume();
+    await new Promise((resolve) => socket.once('close', resolve));
+
+    await connect(await login());
   });
 });
