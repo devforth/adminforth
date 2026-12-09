@@ -2027,6 +2027,20 @@ export interface AdminForthInputConfig {
      */
     baseUrl?: string,
 
+    /**
+     * Asks Google and other search engines not to show admin pages in search results
+     * (sends the `X-Robots-Tag: noindex` header on every admin page, public custom pages included).
+     * Default is `true`, most admin panels should not be indexed.
+     * Set it to `false` to make pages indexable, e.g. on a public demo, and hide single custom pages
+     * with their `meta.hideFromSearchEngines`:
+     *
+     * ```ts
+     * hideFromSearchEngines: false,
+     * ```
+     *
+     */
+    hideFromSearchEngines?: boolean,
+
 
     /**
      * Most of components are explicitely registered in AdminForth e.g. when you are using them in renderers, page injections and so on.
@@ -2106,6 +2120,7 @@ export interface AdminForthConfigCustomization extends Omit<AdminForthInputConfi
 export interface AdminForthConfig extends Omit<AdminForthInputConfig, 'customization' | 'resources'> {
   baseUrl: string;
   baseUrlSlashed: string;
+  hideFromSearchEngines: boolean;
 
   customization: AdminForthConfigCustomization,
 

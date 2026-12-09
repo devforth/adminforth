@@ -29,6 +29,7 @@ const DEMO_PASSWORD = 'demo';
 export const admin = 
 new AdminForth({
   baseUrl : ADMIN_BASE_URL,
+  hideFromSearchEngines: false,
   auth: {
     //loginBackgroundImage: '@@/adminforthloginimg.avif',
     usersResourceId: 'users',  // resource to get user during login

@@ -338,6 +338,14 @@ export interface AdminForthComponentDeclarationFull {
      */
     sidebarAndHeader?: 'default' | 'none' | 'preferIconOnly' | 'headerOnly',
     
+    /**
+     * Asks Google and other search engines not to show this page in search results
+     * (adds `<meta name="robots" content="noindex">` in the browser).
+     * Needed only when the root `hideFromSearchEngines` option is `false`, otherwise every admin page is hidden already.
+     * Default is `false`.
+     */
+    hideFromSearchEngines?: boolean,
+
     [key: string]: any,
   }
 }
