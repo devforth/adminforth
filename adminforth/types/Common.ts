@@ -629,6 +629,14 @@ export interface AdminForthResourceInputCommon {
           afterBreadcrumbs?: AdminForthPageInjectionDeclaration | Array<AdminForthPageInjectionDeclaration>,
           beforeActionButtons?: AdminForthPageInjectionDeclaration | Array<AdminForthPageInjectionDeclaration>,
           bottom?: AdminForthPageInjectionDeclaration | Array<AdminForthPageInjectionDeclaration>,
+          /**
+           * Custom components injected into the top-right three-dots menu on the list page.
+           *
+           * Component accepts props: `[resource, adminUser, meta, checkboxes, updateList, clearCheckboxes]`.
+           * Expose a `click()` method via `defineExpose({ click })` without `@click` in the template:
+           * ThreeDotsMenu calls the exposed `click()` on selection and closes the menu automatically
+           * (adding `@click` as well would run the handler twice).
+           */
           threeDotsDropdownItems?: AdminForthPageInjectionDeclaration | Array<AdminForthPageInjectionDeclaration>,
           customActionIcons?: AdminForthPageInjectionDeclaration | Array<AdminForthPageInjectionDeclaration>,
           customActionIconsThreeDotsMenuItems?: AdminForthPageInjectionDeclaration | Array<AdminForthPageInjectionDeclaration>,
@@ -645,6 +653,14 @@ export interface AdminForthResourceInputCommon {
           beforeBreadcrumbs?: AdminForthPageInjectionDeclaration | Array<AdminForthPageInjectionDeclaration>,
           afterBreadcrumbs?: AdminForthPageInjectionDeclaration | Array<AdminForthPageInjectionDeclaration>,
           bottom?: AdminForthPageInjectionDeclaration | Array<AdminForthPageInjectionDeclaration>,
+          /**
+           * Custom components injected into the top-right three-dots menu on the show page.
+           *
+           * Component accepts props: `[resource, adminUser, meta]`.
+           * Expose a `click()` method via `defineExpose({ click })` without `@click` in the template:
+           * ThreeDotsMenu calls the exposed `click()` on selection and closes the menu automatically
+           * (adding `@click` as well would run the handler twice).
+           */
           threeDotsDropdownItems?: AdminForthPageInjectionDeclaration | Array<AdminForthPageInjectionDeclaration>,
         },
 
@@ -657,6 +673,14 @@ export interface AdminForthResourceInputCommon {
           beforeBreadcrumbs?: AdminForthPageInjectionDeclaration | Array<AdminForthPageInjectionDeclaration>,
           afterBreadcrumbs?: AdminForthPageInjectionDeclaration | Array<AdminForthPageInjectionDeclaration>,
           bottom?: AdminForthPageInjectionDeclaration | Array<AdminForthPageInjectionDeclaration>,
+          /**
+           * Custom components injected into the top-right three-dots menu on the edit page.
+           *
+           * Component accepts props: `[resource, adminUser, meta]`.
+           * Expose a `click()` method via `defineExpose({ click })` without `@click` in the template:
+           * ThreeDotsMenu calls the exposed `click()` on selection and closes the menu automatically
+           * (adding `@click` as well would run the handler twice).
+           */
           threeDotsDropdownItems?: AdminForthPageInjectionDeclaration | Array<AdminForthPageInjectionDeclaration>,
         },
 
@@ -669,6 +693,14 @@ export interface AdminForthResourceInputCommon {
           beforeBreadcrumbs?: AdminForthPageInjectionDeclaration | Array<AdminForthPageInjectionDeclaration>,
           afterBreadcrumbs?: AdminForthPageInjectionDeclaration | Array<AdminForthPageInjectionDeclaration>,
           bottom?: AdminForthPageInjectionDeclaration | Array<AdminForthPageInjectionDeclaration>,
+          /**
+           * Custom components injected into the top-right three-dots menu on the create page.
+           *
+           * Component accepts props: `[resource, adminUser, meta]`.
+           * Expose a `click()` method via `defineExpose({ click })` without `@click` in the template:
+           * ThreeDotsMenu calls the exposed `click()` on selection and closes the menu automatically
+           * (adding `@click` as well would run the handler twice).
+           */
           threeDotsDropdownItems?: AdminForthPageInjectionDeclaration | Array<AdminForthPageInjectionDeclaration>,
         },
       }

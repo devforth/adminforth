@@ -406,6 +406,44 @@ options: {
 - `tableRowReplace` replaces the default `<tr>` for each record and receives `record`, `resource`, `adminUser`, and `meta`.
 - `customActionIcons` and `customActionIconsThreeDotsMenuItems` are per-record spots and receive `record`, `resource`, `adminUser`, `meta`, and `updateRecords`.
 
+## Three Dots Menu Items (`threeDotsDropdownItems`)
+
+- `pageInjections.{list,show,edit,create}.threeDotsDropdownItems` components are wrapped by `ThreeDotsMenu` in a clickable `DropdownMenuItem`.
+- Expose a `click()` handler with `defineExpose({ click })` and do **not** attach `@click` inside the template: `ThreeDotsMenu` calls the exposed `click()` on click or keyboard activation and closes the menu automatically. Having both `@click` in the template and `defineExpose({ click })` runs the handler twice.
+- Props received: `resource`, `adminUser`, `meta` (and on `list`: `checkboxes`, `updateList`, `clearCheckboxes`).
+
+```vue
+<template>
+  <span class="flex items-center gap-2">
+    <IconSparkles class="w-4 h-4 shrink-0 text-lightInputIconColor dark:text-darkInputIconColor" />
+    <span>\{{ $t('Run action') }}</span>
+  </span>
+</template>
+
+<script setup lang="ts">
+import { IconSparkles } from '@iconify-prerendered/vue-lucide';
+import { useAdminforth } from '@/adminforth';
+import type { AdminForthResourceCommon, AdminUser } from '@/types/Common';
+
+const { alert } = useAdminforth();
+
+defineProps<{
+  resource: AdminForthResourceCommon;
+  adminUser: AdminUser;
+  meta?: any;
+  checkboxes?: any[];
+  updateList?: () => Promise<void>;
+  clearCheckboxes?: () => void;
+}>();
+
+function click() {
+  alert({ message: 'Done', variant: 'success' });
+}
+
+defineExpose({ click });
+</script>
+```
+
 ## Practical Rules
 
 - Prefer simple string declarations until you actually need `meta`.
