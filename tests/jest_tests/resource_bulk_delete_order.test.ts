@@ -241,3 +241,27 @@ it('stops the cascade on a foreign key cycle', async () => {
   })).resolves.toEqual({ error: null });
   expect(deleted).toEqual([3, 2]);
 });
+
+it('applies onDelete of every foreign key that points to the parent', async () => {
+  const parent = { resourceId: 'parents', columns: [{ name: 'id', primaryKey: true }] } as any;
+  const child = {
+    resourceId: 'children',
+    columns: [
+      { name: 'id', primaryKey: true },
+      { name: 'owner_id', foreignResource: { resourceId: 'parents' } },
+      { name: 'parent_id', foreignResource: { resourceId: 'parents', onDelete: 'cascade' } },
+    ],
+  } as any;
+  const rows = [{ id: 'c1', owner_id: 'p1', parent_id: 'p2' }, { id: 'c2', owner_id: 'p2', parent_id: 'p1' }];
+  const deleted: any[] = [];
+  const adminforth = {
+    config: { resources: [parent, child] },
+    resource: () => ({ list: async ({ field, value }: any) => rows.filter((row) => row[field] === value) }),
+  } as any;
+
+  await expect(cascadeChildrenDelete(parent, 'p1', { adminUser: {} }, adminforth, async ({ recordId }) => {
+    deleted.push(recordId);
+    return {};
+  })).resolves.toEqual({ error: null });
+  expect(deleted).toEqual(['c2']);
+});
