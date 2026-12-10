@@ -106,7 +106,7 @@
     "ip-address": "^10.7.7",
     "jiti": "^2.7.0",
     "jsonwebtoken": "^9.0.3",
-    "listr2": "^8.2.5",
+    "listr2": "~10.1.2",
     "multer": "^2.5.0",
     "node-fetch": "^3.3.2",
     "p-limit": "^7.3.3",
