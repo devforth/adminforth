@@ -59,7 +59,7 @@ export async function isShown(
  * backendOnly, editReadonly, showIn plus its allowModifyWhenNotShowIn* escapes.
  *
  * @returns the reason the record cannot be written, or null when it can.
- */ 
+ */
 export async function recordWriteError(
   ctx: ColumnAccessContext,
   record: Record<string, any>,
