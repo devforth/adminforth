@@ -653,11 +653,11 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
         sessionDuration,
       });
       
-      if (resp?.body?.redirectTo || resp?.error) {
+      if (resp?.body?.redirectTo || resp?.error || resp?.body?.allowedLogin === false) {
         // delete all items from toReturn and add these:
         toReturn.redirectTo = resp?.body?.redirectTo;
         toReturn.allowedLogin = resp?.body?.allowedLogin;
-        toReturn.error = resp?.error;
+        toReturn.error = resp?.error ?? (resp?.body?.redirectTo ? undefined : 'Login is not allowed');
         break;
       }
     }
