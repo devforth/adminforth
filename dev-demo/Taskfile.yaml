@@ -70,6 +70,7 @@ vars:
 
   CONNECTORS:
     - "adminforth-connector-clickhouse"
+    - "adminforth-connector-duckdb"
     - "adminforth-connector-mongo"
     - "adminforth-connector-mysql"
     - "adminforth-connector-postgres"
