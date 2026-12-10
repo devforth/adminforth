@@ -50,6 +50,7 @@ const app = new AdminForth({
   menu: [
     { label: 'Users', resourceId: 'users', itemId: 'shown', badge: async () => 1 },
     { label: 'Hidden', resourceId: 'users', itemId: 'hidden', badge: hiddenBadge, visible: () => false },
+    { label: 'Empty', resourceId: 'users', itemId: 'empty', badge: async () => null },
   ],
 });
 await app.discoverDatabases();
@@ -66,7 +67,11 @@ afterAll(() => {
 
 describe('/get_menu_badges', () => {
   it('skips badges of menu items hidden from the user', async () => {
-    expect(await getBadges()).toEqual({ shown: 1 });
+    expect(await getBadges()).toEqual({ shown: 1, empty: null });
     expect(hiddenBadge).not.toHaveBeenCalled();
+  });
+
+  it('returns null for a badge whose callback returns null', async () => {
+    expect(await getBadges()).toHaveProperty('empty', null);
   });
 });
