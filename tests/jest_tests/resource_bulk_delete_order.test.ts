@@ -212,3 +212,32 @@ it('keeps the legacy four-argument cascade helper hook-aware', async () => {
   expect(deleted).toHaveLength(1);
   expect(deleted[0]).toMatchObject({ resource: child, recordId: 'c1' });
 });
+
+it('stops the cascade on a foreign key cycle', async () => {
+  const nodes = {
+    resourceId: 'nodes',
+    columns: [
+      { name: 'id', primaryKey: true },
+      { name: 'parent_id', foreignResource: { resourceId: 'nodes', onDelete: 'cascade' } },
+    ],
+  } as any;
+  // 1 and 2 are each other's parent, 3 hangs below the cycle
+  const rows = [{ id: 1, parent_id: 2 }, { id: 2, parent_id: 1 }, { id: 3, parent_id: 2 }];
+  const deleted: any[] = [];
+  let lists = 0;
+  const adminforth = {
+    config: { resources: [nodes] },
+    resource: () => ({
+      list: async ({ field, value }: any) => {
+        if (++lists > 20) throw new Error('cascade does not stop');
+        return rows.filter((row) => !deleted.includes(row.id) && String(row[field]) === String(value));
+      },
+    }),
+  } as any;
+
+  await expect(cascadeChildrenDelete(nodes, '1', { adminUser: {} }, adminforth, async ({ recordId }) => {
+    deleted.push(recordId);
+    return {};
+  })).resolves.toEqual({ error: null });
+  expect(deleted).toEqual([3, 2]);
+});
