@@ -266,8 +266,8 @@ export async function cascadeChildrenDelete(
 
   const childResources = adminforth.config.resources.filter(r =>r.columns.some(c => c.foreignResource?.resourceId === resource.resourceId));
 
-  for (const childRes of childResources) {
-    const foreignColumn = childRes.columns.find(c => c.foreignResource?.resourceId === resource.resourceId);
+  for (const [childRes, foreignColumn] of childResources.flatMap((r) => r.columns
+    .filter((c) => c.foreignResource?.resourceId === resource.resourceId).map((c) => [r, c] as const))) {
 
     if (!foreignColumn?.foreignResource?.onDelete) continue;
 
