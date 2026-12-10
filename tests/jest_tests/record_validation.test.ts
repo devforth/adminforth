@@ -168,6 +168,10 @@ describe('POST /update_record', () => {
   it('passes the whole record to custom validators', async () => {
     expect((await updateItem(recordId, { code: 'abc' })).error).toBe('Code must differ from title');
   });
+
+  it('returns the primary key of the updated record', async () => {
+    expect(await updateItem(recordId, { title: 'abcd' })).toEqual({ recordId, ok: true });
+  });
 });
 
 describe('createResourceRecord', () => {
