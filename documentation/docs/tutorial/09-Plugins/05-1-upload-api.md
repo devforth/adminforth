@@ -98,6 +98,8 @@ For files that originate in the browser (drag & drop, file input, custom SPA, et
 
 By default, files uploaded via `getUploadUrl` are treated as **temporary** and candidates for auto-deletion. They become permanent only after you commit them or write them to `pathColumnName`.
 
+`commitUrlToUpdateExistingRecord` and `commitUrlToNewRecord` accept only a `filePath` returned by `getUploadUrl` in the last 30 minutes, and each path can be committed once. Any other key is rejected, so a caller can't point a record at another file of the bucket. The issued paths are kept in the memory of the process, so with several app instances the commit request has to reach the instance which called `getUploadUrl`.
+
 ### Getting a presigned upload URL (getUploadUrl)
 
 On the backend (Express, same style as other custom APIs):
