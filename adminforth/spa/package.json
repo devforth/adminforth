@@ -41,7 +41,7 @@
     "@rushstack/eslint-patch": "^1.16.1",
     "@tailwindcss/container-queries": "^0.1.1",
     "@tailwindcss/typography": "^0.5.20",
-    "@tsconfig/node20": "^20.1.4",
+    "@tsconfig/node22": "^22.0.7",
     "@types/lodash.debounce": "^4.0.9",
     "@types/node": "^22.20.7",
     "@vitejs/plugin-vue": "^6.1.1",
