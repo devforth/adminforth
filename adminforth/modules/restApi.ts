@@ -1071,6 +1071,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
         const adminforth = this.adminforth;
 
         function processMenuItem(menuItem) {
+          if (typeof menuItem.visible === 'function' && !menuItem.visible(adminUser)) return;
           if (menuItem.badge) {
             if (typeof menuItem.badge === 'function') {
               badgeFunctions.push(async () => {
