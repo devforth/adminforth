@@ -283,10 +283,12 @@ export async function cascadeChildrenDelete(
       : childRecord[childPk];
 
     if (strategy === 'cascade') {
+      const visited: Set<string> = ((context as any).visited ?? new Set<string>()).add(`${resource.resourceId}:${primaryKey}`);
       for (const childRecord of childRecords) {
+        if (visited.has(`${childRes.resourceId}:${childRecordId(childRecord)}`)) continue;
         // Grandchildren first, then the child itself.
         const childResult = await cascadeChildrenDelete(
-          childRes, childRecordId(childRecord), context, adminforth, deleteChildWithHooks,
+          childRes, childRecordId(childRecord), { ...context, visited } as typeof context, adminforth, deleteChildWithHooks,
         );
         if (childResult?.error) {
           return childResult;
