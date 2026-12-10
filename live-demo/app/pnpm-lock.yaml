@@ -26,9 +26,6 @@ importers:
       '@adminforth/bulk-ai-flow':
         specifier: ^2.3.1
         version: 2.3.1(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
-      '@adminforth/chat-gpt':
-        specifier: ^1.0.20
-        version: 1.0.20
       '@adminforth/clone-row':
         specifier: ^1.2.25
         version: 1.2.25(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
@@ -38,9 +35,6 @@ importers:
       '@adminforth/connector-sqlite':
         specifier: ^1.0.9
         version: 1.0.9(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
-      '@adminforth/email-password-reset':
-        specifier: ^4.0.5
-        version: 4.0.5(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
       '@adminforth/foreign-inline-list':
         specifier: ^1.12.0
         version: 1.12.0(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
@@ -62,12 +56,6 @@ importers:
       '@adminforth/key-value-adapter-leveldb':
         specifier: ^1.2.5
         version: 1.2.5(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
-      '@adminforth/login-captcha':
-        specifier: ^1.3.9
-        version: 1.3.9(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
-      '@adminforth/login-captcha-adapter-cloudflare':
-        specifier: ^1.1.7
-        version: 1.1.7(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))
       '@adminforth/mcp':
         specifier: ^3.6.1
         version: 3.6.1(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))(express@5.3.0)
@@ -99,9 +87,6 @@ importers:
         specifier: ^5.3.0
         version: 5.3.0
     devDependencies:
-      dotenv:
-        specifier: ^16.6.1
-        version: 16.6.1
       prisma:
         specifier: ^6.19.3
         version: 6.19.3(typescript@5.9.3)
@@ -148,9 +133,6 @@ packages:
     peerDependencies:
       adminforth: ^4.25.0
 
-  '@adminforth/chat-gpt@1.0.20':
-    resolution: {integrity: sha512-7a1YExECWcQaAhBYJqKiex9rbEw1cS1M9EVmQwcgv2SwiqJdy+jOi1CdQ6J7ez3QTtxWeLX8BhYXgiAt6LwfVA==}
-
   '@adminforth/clone-row@1.2.25':
     resolution: {integrity: sha512-KqYF3RR1R6ElVjusA+MTrs7dhgm9QsNv6JtaBft55Eq4uCWOq3UAInRR5tmEQ/u0lZr3rJI1CKllwxCDhjcaIg==}
     peerDependencies:
@@ -166,11 +148,6 @@ packages:
   '@adminforth/connector-sqlite@1.0.9':
     resolution: {integrity: sha512-L1nsUsbuUsWjFaawi2O7vIGv9tQja02/tmXO040cIywrGUb29IM1JmpsBHNxmVhnqxyshiU6JIizLA+GooBI0g==}
     engines: {node: '>=22'}
-    peerDependencies:
-      adminforth: ^4.7.3
-
-  '@adminforth/email-password-reset@4.0.5':
-    resolution: {integrity: sha512-4rTw1tlYxgNCSfHkopQ55bjiOB3clO0PNSo0vh6xe/6zs08wAfDSJw9gDTyjKC/gW6lYHHUPzn721gGPROwSVQ==}
     peerDependencies:
       adminforth: ^4.7.3
 
@@ -208,16 +185,6 @@ packages:
 
   '@adminforth/key-value-adapter-leveldb@1.2.5':
     resolution: {integrity: sha512-cIO+Xr6UboTHNGNn0tuYlgR1i/L8S3J2Kl70too6+vWceY9uALdWYy9LjwMCPLYoy+DtfLaGeh71fNrX9YC6Rw==}
-    peerDependencies:
-      adminforth: ^4.7.3
-
-  '@adminforth/login-captcha-adapter-cloudflare@1.1.7':
-    resolution: {integrity: sha512-DW+UsSE1+7FpnFJsalZHx/NztHxkUthQh7n0Vc9WIK0QSejHXH68tLZCcgG6Z/ZjECfi3VcKwCwZZ1/3jdlOIQ==}
-    peerDependencies:
-      adminforth: ^4.7.3
-
-  '@adminforth/login-captcha@1.3.9':
-    resolution: {integrity: sha512-3YIO9uk+q+pDucsAO5tM+Ephz6c//s5VvqqprwGtpaStj0ufx4pMzrGhsJG58W5Fj8WnPI8MN7HeZwf51GWSRA==}
     peerDependencies:
       adminforth: ^4.7.3
 
@@ -3308,10 +3275,6 @@ packages:
     deprecated: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
     hasBin: true
 
-  validator@13.15.35:
-    resolution: {integrity: sha512-TQ5pAGhd5whStmqWvYF4OjQROlmv9SMFVt37qoCBdqRffuuklWYQlCNnEs2ZaIBD1kZRNnikiZOS1eqgkar0iw==}
-    engines: {node: '>= 0.10'}
-
   vary@1.1.2:
     resolution: {integrity: sha512-BNGbWLfd0eUPabhkXUVm0j8uuvREyTh5ovRa/dyow/BqAbZJyC+5fU+IzQOzmAKzYqYRAISoRhdQr3eIZ/PXqg==}
     engines: {node: '>= 0.8'}
@@ -3489,8 +3452,6 @@ snapshots:
       handlebars: 4.7.10
       zod: 4.6.7
 
-  '@adminforth/chat-gpt@1.0.20': {}
-
   '@adminforth/clone-row@1.2.25(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))':
     dependencies:
       adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
@@ -3517,13 +3478,6 @@ snapshots:
       adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
       better-sqlite3: 13.2.0
       dayjs: 1.11.23
-
-  '@adminforth/email-password-reset@4.0.5(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))':
-    dependencies:
-      '@aws-sdk/client-ses': 3.1186.0
-      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
-      validator: 13.15.35
-      zod: 4.6.7
 
   '@adminforth/foreign-inline-list@1.12.0(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))':
     dependencies:
@@ -3584,20 +3538,6 @@ snapshots:
       typescript: 5.9.3
     transitivePeerDependencies:
       - supports-color
-
-  '@adminforth/login-captcha-adapter-cloudflare@1.1.7(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))':
-    dependencies:
-      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
-      axios: 1.22.0
-      file-type: 20.5.0
-      typescript: 5.9.3
-    transitivePeerDependencies:
-      - debug
-      - supports-color
-
-  '@adminforth/login-captcha@1.3.9(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))':
-    dependencies:
-      adminforth: 4.28.2(@types/node@26.6.11)(express@5.3.0)
 
   '@adminforth/mcp@3.6.1(adminforth@4.28.2(@types/node@26.6.11)(express@5.3.0))(express@5.3.0)':
     dependencies:
@@ -6987,8 +6927,6 @@ snapshots:
   uuid@14.0.3: {}
 
   uuid@8.3.2: {}
-
-  validator@13.15.35: {}
 
   vary@1.1.2: {}
 

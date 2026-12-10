@@ -38,12 +38,6 @@ importers:
       express:
         specifier: ^5.2.1
         version: 5.2.1
-      random-words:
-        specifier: ^2.0.1
-        version: 2.0.1
-      sqlstring:
-        specifier: ^2.3.3
-        version: 2.3.3
       zod:
         specifier: ^4.3.6
         version: 4.3.6
@@ -1120,9 +1114,6 @@ packages:
     resolution: {integrity: sha512-O9gl3zCl5h5blw1KGUzQKhA5oUXSl8rwUIM5o0S3nCXMliSvy5Dzx7/DJcI+SwgICv+IneSZwhBh1oSyEHA71A==}
     engines: {node: '>=0.6'}
 
-  random-words@2.0.1:
-    resolution: {integrity: sha512-nZNJAmgcFmtJMTDDIUCm/iK4R6RydC6NvALvWhYItXQrgYGk1F7Gww416LpVROFQtfVd5TaLEf4WuSsko03N7w==}
-
   range-parser@1.2.1:
     resolution: {integrity: sha512-Hrgsx+orqoygnmhFbKaHE6c296J+HTAQXoxEF6gNupROmmGJRoyzfG3ccAveqCBrwr/2yxQ5BVd/GTl5agOwSg==}
     engines: {node: '>= 0.6'}
@@ -1181,9 +1172,6 @@ packages:
 
   scheduler@0.27.0:
     resolution: {integrity: sha512-eNv+WrVbKu1f3vbYJT/xtiF5syA5HPIMtf9IgY/nKg0sWqzAUEvqY/xm7OcZc/qafLx/iO9FgOmeSAp4v5ti/Q==}
-
-  seedrandom@3.0.5:
-    resolution: {integrity: sha512-8OwmbklUNzwezjGInmZ+2clQmExQPvomqjL7LFqOYqtmuxRgQYqOD3mHaU+MvZn5FLUeVxVfQjwLZW/n/JFuqg==}
 
   send@1.2.1:
     resolution: {integrity: sha512-1gnZf7DFcoIcajTjTwjwuDjzuz4PPcY2StKPlsGAQ1+YH20IRVrBaXSWmdjowTJ6u8Rc01PoYOGHXfP1mYcZNQ==}
@@ -2348,10 +2336,6 @@ snapshots:
       es-define-property: 1.0.1
       side-channel: 1.1.1
 
-  random-words@2.0.1:
-    dependencies:
-      seedrandom: 3.0.5
-
   range-parser@1.2.1: {}
 
   raw-body@3.0.2:
@@ -2404,8 +2388,6 @@ snapshots:
   safer-buffer@2.1.2: {}
 
   scheduler@0.27.0: {}
-
-  seedrandom@3.0.5: {}
 
   send@1.2.1:
     dependencies:
