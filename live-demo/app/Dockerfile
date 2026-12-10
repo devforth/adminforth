@@ -15,6 +15,6 @@ COPY --from=build /code/dist dist
 COPY --from=build /code/custom custom
 COPY --from=build /code/langs langs
 COPY --from=build /code/migrations migrations
-COPY --from=build /code/package.json /code/pnpm-lock.yaml /code/pnpm-workspace.yaml /code/schema.prisma ./
+COPY --from=build /code/package.json /code/pnpm-lock.yaml /code/pnpm-workspace.yaml /code/schema.prisma /code/prisma.config.ts ./
 
 CMD ["pnpm", "run", "startLive"]

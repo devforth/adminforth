@@ -35,10 +35,10 @@ export function callTsProxy(tsCode, silent=false) {
   const envPath = path.resolve(currentDirectory, ".env");
   const envLocalPath = path.resolve(currentDirectory, ".env.local");
   if (fs.existsSync(envLocalPath)) {
-    dotenv.config({ path: envLocalPath, override: true });
+    dotenv.config({ path: envLocalPath, override: true, quiet: true });
   }
   if (fs.existsSync(envPath)) {
-    dotenv.config({ path: envPath, override: true });
+    dotenv.config({ path: envPath, override: true, quiet: true });
   }
 
   process.env.HEAVY_DEBUG && console.log("🌐 Calling tsproxy with code:", path.join(currentFileFolder, "proxy.ts"));

@@ -13,7 +13,7 @@ export const admin = new AdminForth({
     usersResourceId: 'users',  // resource to get user during login
     usernameField: 'email',  // field where username is stored, should exist in resource
     passwordHashField: 'password_hash',
-    rememberMeDays: 30, // users who will check "remember me" will stay logged in for 30 days
+    rememberMeDuration: '30d', // users who will check "remember me" will stay logged in for 30 days
   },
   customization: {
     brandName: 'My Admin',
@@ -77,7 +77,7 @@ async function seedDatabase() {
     await admin.resource('aparts').create({
       id: `${i}`,
       title: `Apartment ${i}`,
-      square_meter: (Math.random() * 100).toFixed(1),
+      square_meter: +(Math.random() * 100).toFixed(1),
       price: (Math.random() * 10000).toFixed(2),
       number_of_rooms: Math.floor(Math.random() * 4) + 1,
       description: 'Next gen apartments',
