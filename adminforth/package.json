@@ -88,7 +88,7 @@
   "dependencies": {
     "@babel/parser": "^7.29.17",
     "@inquirer/prompts": "^7.10.1",
-    "@scalar/express-api-reference": "^0.9.7",
+    "@scalar/express-api-reference": "^0.10.45",
     "@types/express": "^5.0.6",
     "ajv": "^8.20.0",
     "arg": "^5.0.2",
