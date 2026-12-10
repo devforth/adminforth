@@ -22,6 +22,6 @@
     "adminforth": "link:../../adminforth",
     "supertest": "^7.3.2",
     "ts-jest": "^29.4.15",
-    "typescript": "^5.9.3"
+    "typescript": "^6.0.3"
   }
 }
