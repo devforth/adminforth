@@ -123,7 +123,7 @@
     "@types/node": "^22.20.7",
     "semantic-release": "^25.0.9",
     "semantic-release-slack-bot": "^4.0.2",
-    "typescript": "^5.4.5"
+    "typescript": "^7.0.2"
   },
   "peerDependencies": {
     "express": "^4.21.0 || ^5.0.0"
