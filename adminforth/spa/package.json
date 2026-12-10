@@ -24,7 +24,7 @@
     "apexcharts": "^4.7.0",
     "async-mutex": "^0.5.0",
     "dayjs": "^1.11.23",
-    "debounce": "^2.1.0",
+    "debounce": "^4.0.0",
     "dompurify": "^3.5.1",
     "flowbite-datepicker": "^1.2.6",
     "javascript-time-ago": "^2.6.4",
