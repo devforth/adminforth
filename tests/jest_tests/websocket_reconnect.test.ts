@@ -6,7 +6,7 @@ import ts from 'typescript';
 const TOPIC = '/test/topic';
 const websocketSource = new URL('../../adminforth/spa/src/websocket.ts', import.meta.url);
 
-async function loadWebsocket(initialCookie = '') {
+async function loadWebsocket(initialCookie = '', log: (...args: unknown[]) => void = () => {}) {
   let cookie = initialCookie;
   const sockets: BrowserSocket[] = [];
   const retryCallbacks: (() => void)[] = [];
@@ -69,7 +69,7 @@ async function loadWebsocket(initialCookie = '') {
         (windowListeners[type] ??= []).push(callback);
       },
     },
-    console: { log() {}, warn() {}, error() {} },
+    console: { log, warn() {}, error() {} },
     setTimeout(callback: () => void, delay: number) {
       retryCallbacks.push(callback);
       return setTimeout(callback, delay);
@@ -112,6 +112,15 @@ beforeEach(() => jest.useFakeTimers());
 afterEach(() => jest.useRealTimers());
 
 describe('browser websocket reconnect', () => {
+  it('does not print message bodies to the console', async () => {
+    const log = jest.fn();
+    const client = await loadWebsocket('', log);
+    client.sockets[0].ready();
+    client.sockets[0].message(TOPIC, 'approval-token-value');
+
+    expect(JSON.stringify(log.mock.calls)).not.toContain('approval-token-value');
+  });
+
   it.each([
     ['login', '', 'session=authenticated'],
     ['logout', 'session=authenticated', ''],
