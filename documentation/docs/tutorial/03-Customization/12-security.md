@@ -485,7 +485,7 @@ app.post(
   `${ADMIN_BASE_URL}/api/some-api/`,
   admin.express.authorize(async (req: any, res: any) => {
 
-    const allowed = await UserRateLimiter.consume(req.user.id);
+    const allowed = await UserRateLimiter.consume(String(req.adminUser.pk));
 
     if (!allowed) {
       res.status(429).json({
