@@ -183,7 +183,6 @@ import { IconMoon, IconSun, IconWifiOff, IconMenu, IconUser, IconLogOut } from '
 import AcceptModal from './components/AcceptModal.vue';
 import Sidebar from './components/Sidebar.vue';
 import { useRoute, useRouter } from 'vue-router';
-import { createHead } from 'unhead'
 import { getCustomComponent, handleNotAuthorized, lsKey } from '@/utils';
 import ToastStack from './components/ToastStack.vue';
 import adminforth, { initFrontedAPI, useAdminforth } from '@/adminforth';
@@ -198,7 +197,6 @@ const { menu } = useAdminforth();
 
 initFrontedAPI()
 
-createHead()
 const sideBarOpen = ref(false);
 const route = useRoute();
 const router = useRouter();
@@ -319,10 +317,6 @@ function updateAppPaddingRight() {
   appPaddingRight.value = parseInt(style.paddingRight, 10) || 0;
 }
 
-// TODO - useHead not working in this way
-// useHead({
-//   title: title.value
-// })
 watch(title, (title) => {
   document.title = title;
 })
