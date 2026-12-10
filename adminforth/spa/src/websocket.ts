@@ -70,8 +70,6 @@ async function connect () {
     if (data === 'pong') {
       return;
     }
-    console.log('🔌 AFWS message', data);
-    
     const message = JSON.parse(data);
     if (message.type === 'ready') {
       state.ready = true;
