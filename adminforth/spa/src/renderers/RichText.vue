@@ -4,6 +4,7 @@
 
 <script setup lang="ts">
 import type { AdminForthResourceColumnCommon, AdminForthResourceFrontend, AdminUser } from '@/types/Common'
+import { computed } from 'vue'
 import { protectAgainstXSS } from '@/utils/protectAgainstXSS'
 
 const props = defineProps<{
@@ -13,7 +14,7 @@ const props = defineProps<{
   resource: AdminForthResourceFrontend
   adminUser: AdminUser
 }>()
-const htmlContent = protectAgainstXSS(props.record[props.column.name])
+const htmlContent = computed(() => protectAgainstXSS(props.record[props.column.name]))
 
 </script>
 
