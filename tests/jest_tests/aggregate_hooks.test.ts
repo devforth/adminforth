@@ -99,12 +99,12 @@ afterAll(() => {
   rmSync(fixtureDir, { recursive: true, force: true });
 });
 
-function aggregate(body: Record<string, unknown>, username: string, role = 'admin') {
+function aggregate(body: Record<string, unknown>, username: string, role = 'admin', headers = {}) {
   const { handler } = endpoints.find((endpoint) => endpoint.path === '/aggregate');
   return handler({
     body: { resourceId: 'orders', ...body },
     adminUser: { pk: '1', username, dbUser: { role } },
-    headers: {},
+    headers,
     query: {},
     cookies: {},
     requestUrl: '/aggregate',
@@ -136,6 +136,13 @@ describe('aggregate list hooks', () => {
   it('stops when list.beforeDatasourceRequest returns an error', async () => {
     expect(await aggregate(totals, 'alice', 'blocked')).toEqual({ error: 'Blocked by hook' });
     expect(afterHookCalls).toEqual([]);
+  });
+
+  it('applies the X-TimeZone header to a date_trunc groupBy', async () => {
+    const groupBy = { type: 'date_trunc', field: 'amount', truncation: 'day', as: 'day' };
+    // an invalid zone shows that the header reached the timezone check
+    expect(await aggregate({ ...totals, groupBy }, 'root', 'superadmin', { 'x-timezone': 'Bad zone!' }))
+      .toEqual({ error: 'Invalid timezone "Bad zone!". Must be a valid IANA timezone name' });
   });
 
   it('passes the request and the aggregation rows to list.afterDatasourceResponse', async () => {

@@ -1814,9 +1814,9 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
         }
 
         const { aggregations, filters, groupBy } = body;
-        const userTimeZone = headers['X-TimeZone'];
+        const userTimeZone = headers['x-timezone'];
         const applyUserTimeZone = (groupByRule: any) => groupByRule?.type === 'date_trunc' && userTimeZone
-          ? { ...groupByRule, timezone: userTimeZone }
+          ? { ...groupByRule, timezone: groupByRule.timezone ?? userTimeZone }
           : groupByRule;
         const aggregateGroupBy = Array.isArray(groupBy)
           ? groupBy.map(applyUserTimeZone)
