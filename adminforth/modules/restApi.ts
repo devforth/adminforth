@@ -7,6 +7,7 @@ import {
   BeforeLoginConfirmationFunction,
   BeforeLogoutFunction,
   AdminForthResource,
+  AdminForthResourceColumn,
   AllowedActionValue,
   AllowedActions,
   AfterDataSourceResponseFunction,
@@ -2051,13 +2052,13 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
     server.endpoint({
       method: 'POST',
       path: '/get_min_max_for_columns',
-      description: 'Returns min and max values for resource columns that explicitly opt in to min/max queries. This is used to build range-based filter controls without exposing columns that do not allow the query.',
+      description: 'Returns min and max values for resource columns that explicitly opt in to min/max queries. This is used to build range-based filter controls without exposing columns that do not allow the query. Requires list access; the range covers only records the user can list (filters added by list.beforeDatasourceRequest applied, client filters ignored) and only columns the user can see in list or filter.',
       agent: {
         onlyReadsData: true,
       },
       request_schema: getMinMaxForColumnsRequestSchema,
       response_schema: getMinMaxForColumnsResponseSchema,
-      handler: async ({ body }) => {
+      handler: async ({ body, adminUser, headers, query, cookies, requestUrl }) => {
         const { resourceId } = body;
         if (!this.adminforth.statuses.dbDiscover) {
           return { error: 'Database discovery not started' };
@@ -2069,18 +2070,97 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
         if (!resource) {
           return { error: `Resource '${resourceId}' not found` };
         }
-        const item = await this.adminforth.connectors[resource.dataSource].getMinMaxForColumns({
+        // the list query is built here: client filters, sort and source never reach the access check or the hooks
+        const listQuery: any = { resourceId: resource.resourceId, source: 'list', filters: [], sort: [] };
+        const columnCtx = {
+          adminUser,
           resource,
-          columns: resource.columns.filter((col) => [
-            AdminForthDataTypes.INTEGER, 
-            AdminForthDataTypes.FLOAT,
-            AdminForthDataTypes.DATE,
-            AdminForthDataTypes.DATETIME,
-            AdminForthDataTypes.TIME,
-            AdminForthDataTypes.DECIMAL,
-          ].includes(col.type) && col.allowMinMaxQuery === true),
-        });
-        return item;
+          meta: { requestBody: listQuery, pk: undefined },
+          source: ActionCheckSource.ListRequest,
+          adminforth: this.adminforth,
+        };
+        const { allowedActions } = await interpretResource(adminUser, resource, columnCtx.meta, columnCtx.source, this.adminforth);
+        const { allowed, error } = checkAccess(AllowedActionsEnum.list, allowedActions);
+        if (!allowed) {
+          return { error };
+        }
+
+        const columns = [];
+        for (const col of resource.columns) {
+          if (
+            [
+              AdminForthDataTypes.INTEGER,
+              AdminForthDataTypes.FLOAT,
+              AdminForthDataTypes.DATE,
+              AdminForthDataTypes.DATETIME,
+              AdminForthDataTypes.TIME,
+              AdminForthDataTypes.DECIMAL,
+            ].includes(col.type) && col.allowMinMaxQuery === true
+            && !await isBackendOnly(col, columnCtx)
+            && (await isShown(col, 'list', columnCtx) || await isShown(col, 'filter', columnCtx))
+          ) {
+            columns.push(col);
+          }
+        }
+        if (!columns.length) {
+          return {};
+        }
+
+        // min/max must cover only the rows the list hooks let this user read
+        const extra = { body: listQuery, query, headers, cookies, requestUrl };
+        for (const hook of listify(resource.hooks?.list?.beforeDatasourceRequest as BeforeDataSourceRequestFunction[])) {
+          const filterTools = filtersTools.get(listQuery);
+          listQuery.filtersTools = filterTools;
+          const hookRespError = hookResponseError(await hook({
+            resource,
+            query: listQuery,
+            adminUser,
+            filtersTools: filterTools,
+            extra,
+            adminforth: this.adminforth,
+          }));
+          if (hookRespError) {
+            return hookRespError;
+          }
+        }
+        // snapshot the scope before after hooks run: they must not be able to widen it
+        const connector = this.adminforth.connectors[resource.dataSource];
+        const scope = connector.validateAndNormalizeInputFilters(listQuery.filters);
+        // as on /aggregate, a list refused in afterDatasourceResponse refuses the range too
+        for (const hook of listify(resource.hooks?.list?.afterDatasourceResponse as AfterDataSourceResponseFunction[])) {
+          const hookRespError = hookResponseError(await hook({
+            resource,
+            query: listQuery,
+            response: [],
+            adminUser,
+            extra,
+            adminforth: this.adminforth,
+          }));
+          if (hookRespError) {
+            return hookRespError;
+          }
+        }
+
+        if (!scope.subFilters.length) {
+          return await connector.getMinMaxForColumns({ resource, columns });
+        }
+        // connector min/max takes no filters, so a scoped range is read as the first row of each sort order
+        const edge = async (col: AdminForthResourceColumn, direction: AdminForthSortDirections) => {
+          const { data } = await connector.getData({
+            resource,
+            limit: 1,
+            offset: 0,
+            sort: [{ field: col.name, direction }],
+            filters: { operator: AdminForthFilterOperators.AND, subFilters: [scope, { field: col.name, operator: AdminForthFilterOperators.IS_NOT_EMPTY }] },
+            getTotals: false,
+            columns: [col],
+          });
+          return data[0]?.[col.name] ?? null;
+        };
+        return Object.fromEntries(await Promise.all(columns.map(async (col) => {
+          const [min, max] = await Promise.all([edge(col, AdminForthSortDirections.asc), edge(col, AdminForthSortDirections.desc)]);
+          return [col.name, { min, max }];
+        })));
       },
     });
     server.endpoint({

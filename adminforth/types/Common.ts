@@ -1047,6 +1047,12 @@ export interface AdminForthResourceColumnInputCommon {
    * 
    * NOTE: By default is option is `false` to prevent performance issues on large tables.
    * If you are going to set it to `true`, make sure you have a one-item index on this column (one index for each column which has it) or ensure your table will not have a large number of records.
+   *
+   * The range covers only records the user can list: it needs `list` access, applies filters added by
+   * `list.beforeDatasourceRequest` hooks, and skips columns that are `backendOnly` for the user or hidden from both list and filter.
+   * When such hook filters exist, AdminForth reads the first record sorted by this column in each direction instead,
+   * so a composite index on the scope columns plus this column (e.g. `(realtor_id, price)`) helps.
+   * Only filters added in `list.beforeDatasourceRequest` narrow the range: rows an `afterDatasourceResponse` hook drops from the response still count.
    * 
    */
   allowMinMaxQuery?: boolean,

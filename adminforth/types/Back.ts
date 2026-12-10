@@ -403,6 +403,8 @@ export interface IAdminForthDataSourceConnector {
   /**
    * Optional method which used to get min and max values for columns in resource.
    * Called only for columns which have {@link AdminForthResourceColumn.allowMinMaxQuery} set to true.
+   * Not called when `list.beforeDatasourceRequest` hooks add filters: AdminForth then reads the range with
+   * `getDataWithOriginalTypes` (limit 1, sorted by the column, plus an `isNotEmpty` filter), so that method must support `limit: 1`, a sort on the column and an `isNotEmpty` filter.
    * 
    * Internally should call {@link IAdminForthDataSourceConnector.getFieldValue} for both min and max values.
    */

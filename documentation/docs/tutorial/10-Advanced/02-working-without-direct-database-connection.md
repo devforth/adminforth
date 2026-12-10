@@ -337,7 +337,9 @@ export default class GraphQLConnector extends AdminForthBaseConnector implements
 
   /**
    * Returns min and max values for columns with `allowMinMaxQuery: true` (used by range filters).
-   * Called on every list page open, `columns` is empty array if no column has this option.
+   * Called when a list page opens for a resource that has such columns.
+   * Not called when `list.beforeDatasourceRequest` hooks add filters: AdminForth then reads the range with
+   * `getDataWithOriginalTypes` (limit 1, sorted by the column, plus an `isNotEmpty` filter), so that method must support `limit: 1`, a sort on the column and an `isNotEmpty` filter.
    * Instead of separate API method we take first record sorted in both directions.
    * Returns: { "amount": { "min": 5, "max": 990 } }
    */
