@@ -1,4 +1,5 @@
 allowBuilds:
+  '@parcel/watcher': true
   better-sqlite3: true
   # its postinstall only fetches a native binding that the optional dependencies already provide
   unrs-resolver: false
