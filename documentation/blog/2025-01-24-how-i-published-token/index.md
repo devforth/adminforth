@@ -41,7 +41,7 @@ steps:
       - VAULT_TOKEN
 
   release:
-    image: node:20
+    image: node:24
     when:
       - event: push
     commands:

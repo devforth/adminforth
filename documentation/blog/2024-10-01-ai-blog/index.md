@@ -29,12 +29,12 @@ Our tech stack will include:
 
 ## Prerequirements
 
-We will use Node v20, if you not have it installed, we recommend [NVM](https://github.com/nvm-sh/nvm?tab=readme-ov-file#install--update-script)
+We will use Node v24, if you not have it installed, we recommend [NVM](https://github.com/nvm-sh/nvm?tab=readme-ov-file#install--update-script)
 
 ```bash
-nvm install 20
-nvm alias default 20
-nvm use 20
+nvm install 24
+nvm alias default 24
+nvm use 24
 ```
 
 ## Step 1: Create a new AdminForth project
@@ -972,7 +972,7 @@ While this will work fine, it might give slower serving then if you would route 
 Open `Dockerfile` in root project directory (`ai-blog`) and put in the following content:
 
 ```dockerfile title="./Dockerfile"
-FROM node:20-slim
+FROM node:24-slim
 EXPOSE 3500
 WORKDIR /app
 RUN apt-get update && apt-get install -y supervisor
