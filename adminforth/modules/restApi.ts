@@ -241,7 +241,7 @@ const getResourceDataRequestSchema: AnySchemaObject = {
     source: {
       type: 'string',
       enum: ['show', 'list', 'edit'],
-      description: 'Target UI context. Show and edit requests should use direct field filters that identify a single record.',
+      description: 'Target UI context. Show and edit requests take exactly one eq filter per primary key column and return at most that record.',
     },
     limit: {
       type: 'integer',
@@ -1346,7 +1346,18 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
         }
 
         const meta = { requestBody: body, pk: undefined };
-        if ((source === 'edit' || source === 'show') && body.filters) {
+        if (source === 'edit' || source === 'show') {
+          // the show permission is checked for the record these filters name, so the read may not reach any other row
+          const pkFieldNames = primaryKeyColumnNames(resource);
+          const filters = body.filters ?? [];
+          const namesOneRecord = filters.length === pkFieldNames.length && pkFieldNames.every((name) => (
+            filters.some((f) => f.field === name && f.operator === AdminForthFilterOperators.EQ)
+          ));
+          if (!namesOneRecord) {
+            return { error: 'Show and edit requests take exactly one eq filter per primary key column' };
+          }
+          body.limit = 1;
+          body.offset = 0;
           if (isCompositePrimaryKey(resource)) {
             const pkFieldNames = primaryKeyColumnNames(resource);
             const pkValues = pkFieldNames.reduce((acc, name) => {
