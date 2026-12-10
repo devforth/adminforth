@@ -455,5 +455,5 @@ adminforth version
 **Example Output:**
 
 ```
-AdminForth CLI version: 1.6.2
+AdminForth CLI version: 4.28.3
 ```
