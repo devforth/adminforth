@@ -10,7 +10,7 @@ export default {
       name: 'id',
       primaryKey: true,
       fillOnCreate: ({ initialRecord, adminUser }) => Math.random().toString(36).substring(7),
-      showIn: ['list', 'filter', 'show'],
+      showIn: { edit: false, create: false },
     },
     {
       name: 'email',
@@ -27,7 +27,7 @@ export default {
     {
       name: 'created_at',
       type: AdminForthDataTypes.DATETIME,
-      showIn: ['list', 'filter', 'show'],
+      showIn: { edit: false, create: false },
       fillOnCreate: ({ initialRecord, adminUser }) => (new Date()).toISOString(),
     },
     {
@@ -43,7 +43,7 @@ export default {
       required: { create: true }, // make required only on create page
       editingNote: { edit: 'Leave empty to keep password unchanged' },
       type: AdminForthDataTypes.STRING,
-      showIn: ['create', 'edit'], // to show field only on create and edit pages
+      showIn: { all: false, create: true, edit: true }, // to show field only on create and edit pages
       masked: true, // to show stars in input field
 
       minLength: 8,
@@ -52,7 +52,7 @@ export default {
         AdminForth.Utils.PASSWORD_VALIDATORS.UP_LOW_NUM,
       ],
     },
-    { name: 'password_hash', backendOnly: true, showIn: [] }
+    { name: 'password_hash', backendOnly: true, showIn: { all: false } }
   ],
   hooks: {
     create: {
@@ -62,9 +62,9 @@ export default {
       }
     },
     edit: {
-      beforeSave: async ({ record, adminUser, resource }) => {
-        if (record.password) {
-          record.password_hash = await AdminForth.Utils.generatePasswordHash(record.password);
+      beforeSave: async ({ updates, adminUser, resource }) => {
+        if (updates.password) {
+          updates.password_hash = await AdminForth.Utils.generatePasswordHash(updates.password);
         }
         return { ok: true }
       },

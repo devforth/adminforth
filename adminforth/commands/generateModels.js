@@ -8,7 +8,7 @@ import { getAdminInstance } from "../commands/createCustomComponent/configLoader
 const envFileArg = process.argv.find((arg) => arg.startsWith("--env-file="));
 const envFilePath = envFileArg ? envFileArg.split("=")[1] : ".env";
 
-dotenv.config({ path: envFilePath });
+dotenv.config({ path: envFilePath, quiet: true });
 
 async function generateModels() {
   const currentDirectory = process.cwd();

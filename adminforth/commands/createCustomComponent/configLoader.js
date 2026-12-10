@@ -4,8 +4,8 @@ import chalk from 'chalk';
 import jiti from 'jiti';
 import dotenv, { config } from "dotenv";
 
-dotenv.config({ path: '.env.local', override: true });
-dotenv.config({ path: '.env', override: true });
+dotenv.config({ path: '.env.local', override: true, quiet: true });
+dotenv.config({ path: '.env', override: true, quiet: true });
 
 export async function getAdminInstance() {
   const configFileName = 'index.ts';

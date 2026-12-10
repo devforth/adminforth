@@ -6,7 +6,7 @@ export default {
     dataSource: 'maindb', 
     table: 'audit_logs',
     columns: [
-      { name: 'id', primaryKey: true, required: false, fillOnCreate: ({initialRecord}: any) => randomUUID(), showIn: ['show'] },
+      { name: 'id', primaryKey: true, required: false, fillOnCreate: ({initialRecord}: any) => randomUUID(), showIn: { all: false, show: true } },
       { name: 'created_at', required: false },
       { name: 'resource_id', required: false },
       { name: 'user_id', required: false, 
@@ -14,7 +14,7 @@ export default {
           resourceId: 'users',
         } },
       { name: 'action', required: false },
-      { name: 'diff', required: false, type: AdminForthDataTypes.JSON, showIn: ['show'] },
+      { name: 'diff', required: false, type: AdminForthDataTypes.JSON, showIn: { all: false, show: true } },
       { name: 'record_id', required: false },
     ],
     options: {
