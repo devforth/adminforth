@@ -312,6 +312,7 @@ const getMenuBadgesResponseSchema: AnySchemaObject = {
     anyOf: [
       { type: 'string' },
       { type: 'number' },
+      { type: 'null' },
     ],
   },
 };
