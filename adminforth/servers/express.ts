@@ -205,7 +205,7 @@ class ExpressServer implements IExpressHttpServer {
           res.status(400).send('Invalid path');
           return;
         }
-        const fullPath = path.join(codeInjector.getServeDir(), replaceAtStart(req.url, prefix));
+        const fullPath = path.join(codeInjector.getServeDir(), replaceAtStart(req.path, prefix));
         res.sendFile(
           fullPath,
           {
@@ -218,7 +218,7 @@ class ExpressServer implements IExpressHttpServer {
             }
           }
         , (err) => {
-          if (err && err.message.includes('ENOENT')) {
+          if (err && !res.headersSent) {
             res.status(404).send('Not found');
           }
         });
