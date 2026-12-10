@@ -20,7 +20,6 @@
     "@iconify-prerendered/vue-heroicons": "^0.28.1721921294",
     "@iconify-prerendered/vue-humbleicons": "^0.28.1754108846",
     "@iconify-prerendered/vue-lucide": "^0.28.1754804139",
-    "@unhead/vue": "^1.9.12",
     "@vueuse/core": "^15.0.0",
     "apexcharts": "^4.7.0",
     "async-mutex": "^0.5.0",
@@ -35,7 +34,6 @@
     "tailwind-merge": "^3.7.0",
     "unhead": "^1.9.12",
     "vue": "^3.5.44",
-    "vue-diff": "^1.2.4",
     "vue-i18n": "^11.4.14",
     "vue-router": "^5.4.0"
   },
