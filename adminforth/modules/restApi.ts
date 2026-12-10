@@ -2380,7 +2380,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
             return {
               recordId: isCompositePrimaryKey(resource)
                 ? encodeRecordId(resource, { ...oldRecord, ...record })
-                : record.id,
+                : { ...oldRecord, ...record }[connector.getPrimaryKey(resource)],
               ok: true
             }
         }
