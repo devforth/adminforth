@@ -28,6 +28,8 @@ document.addEventListener('wheel', (e) => {
 
 // after a redeploy an open tab still asks for lazy chunks of the old build, which are gone: reload into the new build
 window.addEventListener('vite:preloadError', () => {
+  if (Date.now() - Number(sessionStorage.getItem('afPreloadReloadAt')) < 30_000) return;
+  sessionStorage.setItem('afPreloadReloadAt', String(Date.now()));
   window.location.reload();
 });
 
