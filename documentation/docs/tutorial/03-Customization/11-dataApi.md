@@ -54,7 +54,7 @@ await users.create(record);
 
 `asUser()` is the level for anything that came from a request. It enforces the
 resource ACL, applies the column access rules (`backendOnly`, `editReadonly`,
-`showIn` and its `allowModifyWhenNotShowIn*` / `fillOnCreate` escapes), strips
+`showIn` and its `allowModifyWhenNotShowIn*` escapes), strips
 columns the user may not read out of results, and runs the resource lifecycle
 hooks — including the row-scoping `beforeDatasourceRequest` hooks that express
 multi-tenancy. Use it in plugin endpoints: you do not have to remember the

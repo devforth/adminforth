@@ -670,7 +670,7 @@ export default {
 
 A difference between `fillOnCreate` and `suggestOnCreate`:
 
-* `fillOnCreate` is called on the backend when the record is saved to a database. Value returned by `fillOnCreate` will be saved to the database. 
+* `fillOnCreate` is called on the backend when the record is saved to a database. Value returned by `fillOnCreate` will be saved to the database. A create request which passes its own value for the column is rejected, unless the column has `allowModifyWhenNotShowInCreate: true`.
 * `suggestOnCreate` is just a single value that will be substituted in create form. User can change it before saving the record.
 * `fillOnCreate` should be used when `showIn.create` is a `false` value because if it is `true`, the input will be shown in the create form but then(during actual save to db) it will be overwritten by the value returned by `fillOnCreate`.
 * `suggestOnCreate` should be used with `showIn.create` set to true because if it is not set, the input will not be shown in the create form and default suggestion will not make sense.

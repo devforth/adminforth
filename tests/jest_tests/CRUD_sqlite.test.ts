@@ -186,7 +186,23 @@ describe('POST /create_record', () => {
         },
       });
     expect(res.status).toEqual(200);
-    expect(res.body.error).toBe(`Field \"photos\" cannot be modified as it is restricted from creation (showIn.create is false). If you need to set this hidden field during creation, either configure column.fillOnCreate or set column.allowModifyWhenNotShowInCreate = true.`);
+    expect(res.body.error).toBe(`Field \"photos\" cannot be modified as it is restricted from creation (showIn.create is false). If you need to set this hidden field during creation, set column.allowModifyWhenNotShowInCreate = true.`);
+  });
+
+  it('does not let the client override a fillOnCreate column hidden from create', async () => {
+    const res = await agent
+      .set('Cookie', authCookie)
+      .post('/adminapi/v1/create_record')
+      .send({
+        ...requestBody,
+        resourceId: 'cars_sl',
+        record: {
+          ...requestBody.record,
+          created_at: '2000-01-01T00:00:00.000Z',
+        },
+      });
+    expect(res.status).toEqual(200);
+    expect(res.body.error).toBe(`Field "created_at" cannot be modified as it is restricted from creation (showIn.create is false). If you need to set this hidden field during creation, set column.allowModifyWhenNotShowInCreate = true.`);
   });
 
   it('throw an error, that model is doesn`t fit regex', async () => {

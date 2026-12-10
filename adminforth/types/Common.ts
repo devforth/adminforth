@@ -974,7 +974,8 @@ export interface AdminForthResourceColumnInputCommon {
   showIn?: ShowInResolved,
 
   /**
-   * Called on the backend when the record is saved to a database. Value returned by `fillOnCreate` will be saved to the database. 
+   * Called on the backend when the record is saved to a database. Value returned by `fillOnCreate` will be saved to the database.
+   * A create request may pass its own value only when `allowModifyWhenNotShowInCreate` is set, then `fillOnCreate` is not called.
    */
   fillOnCreate?: FillOnCreateFunction,
 

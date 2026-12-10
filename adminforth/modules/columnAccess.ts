@@ -56,7 +56,7 @@ export async function isShown(
 
 /**
  * Checks every field the caller wants to write against the column rules which restrict writing:
- * backendOnly, editReadonly, showIn plus its allowModifyWhenNotShowIn* / fillOnCreate escapes.
+ * backendOnly, editReadonly, showIn plus its allowModifyWhenNotShowIn* escapes.
  *
  * @returns the reason the record cannot be written, or null when it can.
  */
@@ -79,10 +79,12 @@ export async function recordWriteError(
     const shown = await isShown(column, mode, ctx);
 
     if (mode === 'create') {
-      if (!shown && !column.fillOnCreate && !column.allowModifyWhenNotShowInCreate) {
+      // fillOnCreate is not an escape: the connector skips it when a value is passed, so a client value
+      // would replace the server fill of e.g. an owner or tenant column
+      if (!shown && !column.allowModifyWhenNotShowInCreate) {
         return `Field "${fieldName}" cannot be modified as it is restricted from creation `
-          + `(showIn.create is false). If you need to set this hidden field during creation, either `
-          + `configure column.fillOnCreate or set column.allowModifyWhenNotShowInCreate = true.`;
+          + `(showIn.create is false). If you need to set this hidden field during creation, `
+          + `set column.allowModifyWhenNotShowInCreate = true.`;
       }
       continue;
     }
