@@ -137,7 +137,7 @@ For example we can prevent the user to see Apartments created by other users. Su
         }
 
         // this function will skip existing realtor_id filter if it supplied already from UI or previous hook, and will add new one for realtor_id
-        query.filterTools.replaceOrAddTopFilter(Filters.EQ('realtor_id', adminUser.dbUser.id))
+        query.filtersTools.replaceOrAddTopFilter(Filters.EQ('realtor_id', adminUser.dbUser.id))
        
         return { ok: true };
       },
@@ -232,6 +232,10 @@ The `aggregate` API, which agents and [MCP clients](/docs/tutorial/Plugins/mcp/)
   },
 }
 ```
+
+### Range filters
+
+For resources with `allowMinMaxQuery` columns, the list page also requests each column's min and max to build range sliders in the filter panel. That request runs `list.beforeDatasourceRequest` and then `list.afterDatasourceResponse` (with an empty `response`). The hook gets `query.source` set to `'list'` and empty `query.filters` and `query.sort`: filters the user picked in the UI are ignored. Filters your hook adds, like the `realtor_id` filter above, limit the range, so a user can't see the extremes of records the list hides from them. If either hook returns an error, the request returns that error and the filter shows plain From/To inputs without a slider. Resources without `allowMinMaxQuery` columns don't run these hooks for this request. Only filters added in `list.beforeDatasourceRequest` narrow the range: rows an `afterDatasourceResponse` hook drops from `response` still count, so add row scope as filters.
 
 ### Dropdown list of foreignResource
 

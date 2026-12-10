@@ -1,8 +1,8 @@
 <template>
   <div class="flex flex-wrap gap-2">
     <input
-      :min="minFormatted"
-      :max="maxFormatted"
+      :min="min != null ? minFormatted : undefined"
+      :max="max != null ? maxFormatted : undefined"
       type="number" aria-describedby="helper-text-explanation"
       class="flex-1 bg-lightRangePickerInputBackground border border-lightRangePickerInputBorder text-lightRangePickerInputText placeholder-lightRangePickerInputPlaceholder text-sm rounded-default shadow-customLight focus:outline-none focus:ring-[3px] focus:ring-lightInputFocusRing focus:border-lightInputFocusBorder block w-20 px-2.5 py-1.5 leading-5 dark:bg-darkRangePickerInputBackground dark:border-darkRangePickerInputBorder dark:placeholder-darkRangePickerInputPlaceholder dark:text-darkRangePickerInputText dark:focus:ring-darkInputFocusRing dark:focus:border-darkInputFocusBorder"
       :placeholder="$t('From')"
@@ -10,15 +10,16 @@
     >
     <p>_</p>
     <input
-      :min="minFormatted"
-      :max="maxFormatted"
+      :min="min != null ? minFormatted : undefined"
+      :max="max != null ? maxFormatted : undefined"
       type="number" aria-describedby="helper-text-explanation"
       class="flex-1 bg-lightRangePickerInputBackground border border-lightRangePickerInputBorder text-lightRangePickerInputText placeholder-lightRangePickerInputPlaceholder text-sm rounded-default shadow-customLight focus:outline-none focus:ring-[3px] focus:ring-lightInputFocusRing focus:border-lightInputFocusBorder block w-20 px-2.5 py-1.5 leading-5 dark:bg-darkRangePickerInputBackground dark:border-darkRangePickerInputBorder dark:placeholder-darkRangePickerInputPlaceholder dark:text-darkRangePickerInputText dark:focus:ring-darkInputFocusRing dark:focus:border-darkInputFocusBorder"
       :placeholder="$t('To')"
       v-model="end"
     >
 
-    <div v-if="min !== undefined && max !== undefined" class="w-full px-2.5">
+    <!-- no slider for an empty or single-value range: RangePicker divides by (max - min) -->
+    <div v-if="min != null && max != null && minFormatted < maxFormatted" class="w-full px-2.5">
       <RangePicker
         :dot-size="20"
         height="7.99px"
