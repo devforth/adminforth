@@ -383,7 +383,7 @@ hooks: {
       afterSave: async ({ record, adminUser, resource, adminforth }: { record: any, adminUser: AdminUser, resource: AdminForthResource, adminforth: any }) => {
 
         await adminforth.runAction({
-          actionId: 'Toggle listed',
+          actionId: 'testToggle listedAction',
           resourceId: resource.resourceId,
           recordId: record.id,
           adminUser,
