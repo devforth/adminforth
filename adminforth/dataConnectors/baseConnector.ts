@@ -518,6 +518,7 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
       if (value === "" || value === null) {
         return this.setFieldValue(field, null);
       }
+      value = typeof value === "string" && /^-?\d+$/.test(value.trim()) && Number.isSafeInteger(Number(value)) ? Number(value) : value;
       if (!Number.isFinite(value)) {
         throw new Error(`Value is not an integer. Field ${field.name} with type is ${field.type}, but got value: ${value} with type ${typeof value}`);
       }
