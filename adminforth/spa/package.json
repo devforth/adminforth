@@ -43,7 +43,7 @@
     "@tailwindcss/typography": "^0.5.20",
     "@tsconfig/node20": "^20.1.4",
     "@types/lodash.debounce": "^4.0.9",
-    "@types/node": "^20.12.5",
+    "@types/node": "^22.20.7",
     "@vitejs/plugin-vue": "^6.1.1",
     "@vue/eslint-config-typescript": "^13.0.0",
     "@vue/tsconfig": "^0.9.1",
