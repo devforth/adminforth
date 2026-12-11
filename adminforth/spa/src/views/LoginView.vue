@@ -62,7 +62,7 @@
                             <Input 
                               v-model="username"
                               autocomplete="username"  
-                              type="username" 
+                              type="text" 
                               name="username" 
                               id="username" 
                               ref="usernameInput"
