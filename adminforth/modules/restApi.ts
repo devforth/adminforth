@@ -1886,17 +1886,13 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
         const targetResourceIds = columnConfig.foreignResource.resourceId ? [columnConfig.foreignResource.resourceId] : columnConfig.foreignResource.polymorphicResources.filter(pr => pr.resourceId !== null).map((pr) => pr.resourceId);
         const targetResources = targetResourceIds.map((trId) => this.adminforth.config.resources.find((res) => res.resourceId == trId));
 
-        // request filters are applied to the target resources, so their columns are what has to be readable
+        // request filters and sort are applied to the target resources, so their columns are what has to be readable
         for (const targetResource of targetResources) {
-          const filterError = await filterColumnsReadableError({
-            adminUser,
-            resource: targetResource,
-            meta,
-            source: ActionCheckSource.ListRequest,
-            adminforth: this.adminforth,
-          }, body.filters);
-          if (filterError) {
-            return { error: filterError };
+          const targetCtx = { adminUser, resource: targetResource, meta, source: ActionCheckSource.ListRequest, adminforth: this.adminforth };
+          const readError = await filterColumnsReadableError(targetCtx, body.filters)
+            ?? await sortColumnsReadableError(targetCtx, body.sort || []);
+          if (readError) {
+            return { error: readError };
           }
         }
 
