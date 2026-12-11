@@ -1023,6 +1023,7 @@ class CodeInjector implements ICodeInjector {
        `/assets/favicon.png`
     );
 
+    indexHtmlContent = indexHtmlContent.replace('<!-- /* IMPORTANT:ADMINFORTH HEAD */ -->', `<script>document.documentElement.classList.toggle('dark', (${JSON.stringify(this.adminforth.config.customization.singleTheme ?? null)} ?? localStorage.getItem(${JSON.stringify(`af_${this.adminforth.config.customization.brandNameSlug}_theme`)})) === 'dark');</script>\n    <!-- /* IMPORTANT:ADMINFORTH HEAD */ -->`);
     // inject heads to index.html
     const headItems = this.adminforth.config.customization?.customHeadItems;
     if(headItems){
