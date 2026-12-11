@@ -145,6 +145,13 @@ describe('filters on backendOnly columns', () => {
     expect(result).toEqual(passwordHashError);
   });
 
+  it('get_resource_foreign_data rejects a sort on them', async () => {
+    const result = await call('/get_resource_foreign_data', {
+      resourceId: 'posts', column: 'user_id', limit: 10, offset: 0, sort: [{ field: 'password_hash', direction: 'asc' }],
+    });
+    expect(result).toEqual({ error: 'Sort: column "password_hash" cannot be used (backendOnly is true).' });
+  });
+
   it('aggregate rejects them', async () => {
     const result = await call('/aggregate', {
       resourceId: 'users', aggregations: { total: { operation: 'count' } }, filters: [passwordHashFilter],

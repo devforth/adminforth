@@ -364,7 +364,7 @@ onUnmounted(() => {
 })
 
 onBeforeMount(()=>{
-  theme.value = window.localStorage.getItem(lsKey('theme')) || 'light';
+  theme.value = document.documentElement.classList.contains('dark') ? 'dark' : window.localStorage.getItem(lsKey('theme')) || 'light';
   document.documentElement.classList.toggle('dark', theme.value === 'dark');
 })
 

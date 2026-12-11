@@ -1023,6 +1023,7 @@ class CodeInjector implements ICodeInjector {
        `/assets/favicon.png`
     );
 
+    indexHtmlContent = indexHtmlContent.replace('<!-- /* IMPORTANT:ADMINFORTH HEAD */ -->', `<script>document.documentElement.classList.toggle('dark', (${JSON.stringify(this.adminforth.config.customization.singleTheme ?? null)} ?? localStorage.getItem(${JSON.stringify(`af_${this.adminforth.config.customization.brandNameSlug}_theme`)})) === 'dark');</script>\n    <!-- /* IMPORTANT:ADMINFORTH HEAD */ -->`);
     // inject heads to index.html
     const headItems = this.adminforth.config.customization?.customHeadItems;
     if(headItems){
@@ -1125,11 +1126,11 @@ class CodeInjector implements ICodeInjector {
     const EXCLUDE_PACKS = ['@iconify-prerendered/vue-flowbite', '@iconify-prerendered/vue-lucide'];
 
     const allPacksFiltered = allPacks.filter((pack) => {
-      return !EXCLUDE_PACKS.some((exclude) => pack.startsWith(exclude));
+      return !EXCLUDE_PACKS.some((exclude) => pack === exclude || pack.startsWith(`${exclude}@`));
     })
     const allPacksUnique = Array.from(new Set(allPacksFiltered));
 
-    return { hash: fullHash, icons, packages: allPacksUnique };
+    return { hash: `${fullHash}::packs>${hashify(allPacksUnique)}`, icons, packages: allPacksUnique };
   }
 
   /**
