@@ -257,7 +257,8 @@ class ExpressServer implements IExpressHttpServer {
     }
 
     this.server = http.createServer(this.expressApp);
-    const wss = new WebSocketServer({ server: this.server, path: `${base}/afws` });
+    // the SPA sends only subscribe, unsubscribe and ping frames, and anyone can open the socket without a session
+    const wss = new WebSocketServer({ server: this.server, path: `${base}/afws`, maxPayload: 64 * 1024 });
     afLogger.info(`${this.adminforth.formatAdminForth()} 🚂 Using express v${expressVersion}`);
     afLogger.info(`${this.adminforth.formatAdminForth()} 🌐 WebSocket server started`);
     // Handle WebSocket connections

@@ -5,6 +5,9 @@ import { afLogger } from '../modules/logger.js';
 
 const PUBLISH_FILTER_CONCURRENCY = 10;
 const REAUTHORIZE_CONCURRENCY = 10;
+// anonymous sockets may subscribe to /opentopic/ topics, and every subscription is kept in memory
+const MAX_TOPIC_LENGTH = 512;
+const MAX_TOPICS_PER_CLIENT = 1000;
 
 export default class SocketBroker implements IWebSocketBroker {
   clients = new Map<string, IWebSocketClient>();
@@ -133,6 +136,11 @@ export default class SocketBroker implements IWebSocketBroker {
       const topic = payload.topic;
 
       if (payload.type === 'subscribe') {
+        if (topic.length > MAX_TOPIC_LENGTH
+          || (!client.topics.has(topic) && !pendingSubscriptions.has(topic) && client.topics.size + pendingSubscriptions.size >= MAX_TOPICS_PER_CLIENT)) {
+          client.close();
+          return;
+        }
         // Only the latest subscribe intent may commit after asynchronous authorization.
         const subscription = {};
         pendingSubscriptions.set(topic, subscription);
