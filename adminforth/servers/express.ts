@@ -561,14 +561,15 @@ class ExpressServer implements IExpressHttpServer {
 
     const openApiJsonPath = `${base}/api/v1/openapi.json`;
 
-    this.expressApp.get(openApiJsonPath, (req, res) => {
+    // the schema maps the whole admin API and its exact version, so only signed-in admins get it
+    this.expressApp.get(openApiJsonPath, this.authorize((req, res) => {
       res.json(this.adminforth.openApi.renderOpenApiDocument());
-    });
+    }));
 
-    this.expressApp.use(`${base}/api-docs`, apiReference({
+    this.expressApp.use(`${base}/api-docs`, this.authorize(apiReference({
       url: openApiJsonPath,
       theme: 'saturn',
-    }));
+    })));
   }
 
   endpoint(options: IAdminForthAuthenticatedEndpointOptions): void;

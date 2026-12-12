@@ -435,7 +435,7 @@ app.get(`${ADMIN_BASE_URL}/api/dashboard/`,
 
 Install and import Zod before using this pattern: `pnpm add zod` or `npm install zod`, then `import * as z from 'zod';`. `admin.express.withSchema(...)` will convert the Zod schema to OpenAPI for you.
 
-If you created the app with the CLI defaults, start it and open `http://localhost:3500/api-docs` in your browser to see this custom method in the generated API docs.
+If you created the app with the CLI defaults, start it and open `http://localhost:3500/api-docs` in your browser while signed in to the admin panel to see this custom method in the generated API docs.
 
 
 > ☝️ Please note that we are using `admin.express.authorize` middleware to check if the user is logged in. If you want to make this endpoint public, you can remove this middleware. If user is not logged in, the request will return 401 Unauthorized status code, and protect our statistics from leak.
