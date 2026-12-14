@@ -967,10 +967,9 @@ export default {
   label: 'Agent Checkpoints',
   recordLabel: (record) => record.id,
   options: {
-    allowedActions: {
-      create: false,
-      edit: false,
-    },
+    // The agent reads and writes checkpoints through its own code, and rows hold the conversation
+    // state of every user, so nobody should reach this table through the resource API.
+    allowedActions: { all: false },
   },
   columns: [
     {
