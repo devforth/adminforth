@@ -103,6 +103,11 @@ export default {
       showIn: { create: false, edit: false },
     },
   ],
+  options: {
+    // Each row decides which user an OAuth login signs in as: the plugin manages rows through
+    // its own endpoints, so nobody should reach this table through the resource API.
+    allowedActions: { all: false },
+  },
 } satisfies AdminForthResourceInput;
 ```
 
