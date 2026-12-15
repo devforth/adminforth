@@ -28,15 +28,13 @@ pnpm add @adminforth/connector-postgres
 pnpm add @adminforth/connector-mysql
 ```
 
-Options of the [mysql2](https://sidorares.github.io/node-mysql2/docs) pool can be passed as query parameters of the datasource URL, and they take precedence over the connector defaults.
+Options of the [mysql2](https://sidorares.github.io/node-mysql2/docs) pool can be passed as query parameters of the datasource URL. `connectionLimit`, `waitForConnections` and `timezone` are set by the connector and can't be changed this way.
 
-If MySQL starts to fail queries with `Can't create more than max_prepared_stmt_count statements`, limit the prepared statements each pooled connection keeps:
+Each pooled connection keeps at most 100 prepared statements (`maxPreparedStatements`). The connector prepares one statement per distinct SQL text, and every page offset, sort or filter shape of a list is a distinct text. Without a limit they pile up until the MySQL server refuses new ones for every app on it (`max_prepared_stmt_count`, 16382 by default). To change the limit, set it in the URL:
 
 ```
-mysql://user:password@host:3306/database?maxPreparedStatements=100
+mysql://user:password@host:3306/database?maxPreparedStatements=500
 ```
-
-The connector prepares one statement per distinct SQL text, and every page offset, sort or filter shape of a list is a distinct text. mysql2 keeps up to 16000 of them on each of the 10 pooled connections, while the MySQL server allows 16382 in total by default (`max_prepared_stmt_count`), shared with every other app on that server.
 
 ### Clickhouse
 ```bash
