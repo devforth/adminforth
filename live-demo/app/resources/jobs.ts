@@ -103,6 +103,7 @@ const jobsResource: AdminForthResourceInput = {
       statusField: 'status',
       nameField: 'name',
       jobHandlerField: 'job_handler_name',
+      levelDbPath: './db/background-jobs-dbs/',
     })
   ]
 };
