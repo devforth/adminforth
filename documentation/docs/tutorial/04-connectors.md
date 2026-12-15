@@ -28,7 +28,7 @@ pnpm add @adminforth/connector-postgres
 pnpm add @adminforth/connector-mysql
 ```
 
-Options of the [mysql2](https://sidorares.github.io/node-mysql2/docs) pool can be passed as query parameters of the datasource URL. `connectionLimit`, `waitForConnections` and `timezone` are set by the connector and can't be changed this way.
+Options of the [mysql2](https://sidorares.github.io/node-mysql2/docs) pool can be passed as query parameters of the datasource URL, for example `connectionLimit` (10 by default). `timezone` is always `Z`, because the connector stores and reads dates in UTC.
 
 Each pooled connection keeps at most 100 prepared statements (`maxPreparedStatements`). The connector prepares one statement per distinct SQL text, and every page offset, sort or filter shape of a list is a distinct text. Without a limit they pile up until the MySQL server refuses new ones for every app on it (`max_prepared_stmt_count`, 16382 by default). To change the limit, set it in the URL:
 
