@@ -53,7 +53,7 @@ new AdminForth({
 
 The format is `requests/period`, where period can use `s`, `m`, `h`, or `d`.
 Because rate limits are keyed by client IP, configure `auth.clientIpHeader` when AdminForth runs behind a trusted CDN or reverse proxy. See [Trusting client IP addresses](#trusting-client-ip-addresses).
-> It is important to provide '`auth.clientIpHeader`, because otherwise adminforth will automatically detect client IP in headers and if you don't use proxy, hacker can change IP like `x-forwarded-for: 1.1.1.1` in request headers and skip rate limit 
+> Without `auth.clientIpHeader` AdminForth trusts `X-Forwarded-For` and similar headers only from proxies on private addresses. If such a proxy passes the client's `x-forwarded-for: 1.1.1.1` through unchanged, the client can still change its IP and skip the rate limit.
 
 
 ## Password strength
@@ -165,9 +165,9 @@ This function is used for:
 - Securely logging user actions e.g. in Audit Log plugin
 - Can be used by your own code e.g. hooks to write first login/last login IP address to db
 
-By default it takes the last IP address from `X-Forwarded-For` header. Proxies append the address of their client to the end of this header and keep everything the client sent before it, so the last address is the one added by your nearest proxy.
-If there is no such header or it has a private address, AdminForth uses the address of the TCP connection, which is the client itself when there is no proxy in front of the app.
-AdminForth does not understand whether this header can be trusted or no. If there is no proxy in front of the app, the whole header comes from the client and might be spoofed like this:
+By default it takes the last IP address from `X-Forwarded-For` header, but only when the request comes from a private address, which means a proxy in your network sent it. Proxies append the address of their client to the end of this header and keep everything the client sent before it, so the last address is the one added by your nearest proxy.
+When the request comes from a public address, the client is connected directly, so AdminForth ignores the headers and uses the address of the TCP connection. It also uses this address when the header has no valid IP or has a private one.
+AdminForth cannot check how your proxy fills the header. If the proxy passes `X-Forwarded-For` from the client unchanged, the client can spoof it like this:
 
 ```
 curl -H "X-Forwarded-For: <made-out IP>" http://your-server/api...
@@ -181,7 +181,7 @@ If you are using proxying CDN like Cloudflare in front of your app, which is pro
 
 1) Make sure you see "orange cloud icon" in Cloudflare on domain serving app to proxy all traffic through Cloudflare.
 
-2) Set config auth.clientIpHeader to the header that CDN uses to pass client IP address. 
+2) Set config auth.clientIpHeader to the header that CDN uses to pass client IP address. Without it AdminForth ignores the headers that come from the public addresses of the CDN and sees every user as the CDN itself.
 For Cloudflare it is `CF-Connecting-IP`: 
 
 ```ts ./index.ts

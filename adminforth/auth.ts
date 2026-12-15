@@ -66,6 +66,11 @@ class AdminForthAuth implements IAdminForthAuth {
 
   getClientIp(headers: object) {
     const clientIpHeader = this.adminforth.config.auth.clientIpHeader;
+    const peerIp = unmapIpv4(getRequestContext()?.remoteAddress ?? null);
+    // forwarding headers are written by the client itself unless a proxy on an internal address sent the request
+    if (!clientIpHeader && peerIp && !isIpPrivate(peerIp)) {
+      return peerIp;
+    }
 
     const headersLower = Object.keys(headers).reduce((acc, key) => {
       acc[key.toLowerCase()] = headers[key];
@@ -91,9 +96,9 @@ class AdminForthAuth implements IAdminForthAuth {
        headersLower['x-host'] ||
        null;
     }
-    if (!ip || isIpPrivate(ip)) {
-      // no proxy header or an internal address in it, so the client is connected directly
-      ip = unmapIpv4(getRequestContext()?.remoteAddress ?? null);
+    if (!(Address4.isValid(ip) || Address6.isValid(ip)) || isIpPrivate(ip)) {
+      // no usable address in the headers, so the client is connected directly
+      ip = peerIp;
     }
     if (isIpPrivate(ip)) {
       return null;
