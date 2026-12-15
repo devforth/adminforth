@@ -189,8 +189,8 @@ export function transformObject(obj, parentKey = '', result = {}) {
   }
   //remove 'Default' from keys
   for (const key in result) {
-    if (key.includes('Main')) {
-      const newKey = key.replace('Main', '');
+    if (key.endsWith('Main')) {
+      const newKey = key.replace(/Main$/, '');
       result[newKey] = result[key];
       delete result[key];
     }
