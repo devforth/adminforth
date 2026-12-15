@@ -380,6 +380,17 @@ const getResourceForeignDataResponseSchema: AnySchemaObject = createErrorOrSucce
   additionalProperties: true,
 });
 
+// column normalize functions and password hashing expect strings
+const loginRequestSchema: AnySchemaObject = {
+  type: 'object',
+  required: ['username', 'password'],
+  properties: {
+    username: { type: 'string' },
+    password: { type: 'string' },
+  },
+  additionalProperties: true,
+};
+
 const getMinMaxForColumnsRequestSchema: AnySchemaObject = {
   type: 'object',
   required: ['resourceId'],
@@ -709,6 +720,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
       agent: {
         hiddenFromAgents: true,
       },
+      request_schema: loginRequestSchema,
       handler: async ({ body, response, headers, query, cookies, requestUrl, tr }) => {
        
         const INVALID_MESSAGE = await tr('Invalid username or password', 'errors');
