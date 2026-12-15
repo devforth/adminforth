@@ -158,7 +158,9 @@ export function deepMerge(target, source) {
 
   for (let key in source) {
       if (source.hasOwnProperty(key)) {
-          if (typeof source[key] === 'object' && source[key] !== null) {
+          if (Array.isArray(source[key])) {
+              target[key] = source[key];
+          } else if (typeof source[key] === 'object' && source[key] !== null) {
               if (!target[key]) {
                   target[key] = {};
               }

@@ -44,7 +44,7 @@ function renderPage(adminforth: IAdminForth, title: string, body: string) {
     :root { ${tokenVars(colors, 0)} color-scheme: light; }
     :root.dark { ${tokenVars(colors, 1)} color-scheme: dark; }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 14px/20px ${fontFamily.sans.join(', ')}; -webkit-font-smoothing: antialiased; }
+    body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 14px/20px ${[fontFamily.sans].flat(2).filter((f) => typeof f === 'string').join(', ')}; -webkit-font-smoothing: antialiased; }
     main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 32px 16px; }
     h1 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.015em; }
     p { margin: 0; }
