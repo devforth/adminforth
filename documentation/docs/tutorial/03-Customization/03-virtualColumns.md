@@ -220,9 +220,9 @@ query.filters = [
 ```
 
 Notes:
-- `insecureRawNoSQL` is Mongo-only. For SQL databases, use `insecureRawSQL`.
+- `insecureRawNoSQL` works on MongoDB (a Mongo filter object) and Qdrant (a Qdrant filter condition). For SQL databases, use `insecureRawSQL`.
 - If both `field`/`operator`/`value` and `insecureRawNoSQL` are present in one filter object, validation will fail.
-- `insecureRawSQL` is ignored by the Mongo connector.
+- A Mongo connector which declares its filter capabilities (see the [filter operator contract](./11-dataApi.md#filter-operator-contract)) throws on `insecureRawSQL`. Older Mongo connector versions ignore it, so the rest of the filter still applies without that condition.
 
 
 
