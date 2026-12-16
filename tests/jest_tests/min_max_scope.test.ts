@@ -35,7 +35,7 @@ delete (globalThis as any).adminforth;
 const app = new AdminForth({
   baseUrl: '',
   auth: { usersResourceId: 'users', usernameField: 'email', passwordHashField: 'password_hash' },
-  dataSources: [{ id: 'sqlite', url: `sqlite://${dbPath}` }],
+  dataSources: [{ id: 'sqlite', url: `sqlite://${dbPath}` }, { id: 'contract', url: `sqlite://${dbPath}` }],
   resources: [
     {
       resourceId: 'users',
@@ -109,6 +109,20 @@ const app = new AdminForth({
         allowedActions: { list: ({ meta }) => (meta.requestBody.filters ?? []).some((f) => f.field === 'owner' && f.value === 'a') },
       },
     },
+    ...['sqlite', 'contract'].map((dataSource) => ({
+      resourceId: `no_owners_${dataSource}`,
+      table: 'items',
+      dataSource,
+      columns: [{ name: 'id', primaryKey: true }, { name: 'owner' }, { name: 'price', allowMinMaxQuery: true }],
+      hooks: {
+        list: {
+          beforeDatasourceRequest: async ({ query }) => {
+            query.filters = { operator: 'or', subFilters: [] };
+            return { ok: true };
+          },
+        },
+      },
+    })),
     {
       resourceId: 'plain',
       table: 'items',
@@ -194,6 +208,20 @@ describe('get_min_max_for_columns', () => {
 
   it('keeps the scope even if an afterDatasourceResponse hook clears query.filters', async () => {
     expect((await minMax('admin', {}, { 'x-clear-filters': '1' })).price).toEqual({ min: 10, max: 20 });
+  });
+
+  it('reads an empty or scope as no rows on a contract connector and as no scope on others', async () => {
+    expect(await minMax('admin', { resourceId: 'no_owners_sqlite' })).toEqual({ price: { min: 5, max: 100 } });
+
+    const connector = app.connectors.contract;
+    const calls: any[] = [];
+    Object.assign(connector, {
+      filterCapabilities: { contract: 1 },
+      getData: async (params: any) => { calls.push(params.filters); return { data: [], total: 0 }; },
+      getMinMaxForColumns: async () => { throw new Error('unscoped min/max'); },
+    });
+    expect(await minMax('admin', { resourceId: 'no_owners_contract' })).toEqual({ price: { min: null, max: null } });
+    expect(calls.map((filters) => filters.subFilters[0])).toEqual([{ operator: 'or', subFilters: [] }, { operator: 'or', subFilters: [] }]);
   });
 
   it('returns {} without running hooks for a resource with no range columns', async () => {
