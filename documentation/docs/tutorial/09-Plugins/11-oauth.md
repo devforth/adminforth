@@ -730,7 +730,7 @@ plugins: [
     //diff-add
     filePath: ({ originalFilename, originalExtension, contentType, record }) => {
       //diff-add
-      return `aparts/${new Date().getFullYear()}/${originalFilename}.${originalExtension}`
+      return `aparts/${new Date().getFullYear()}/${randomUUID()}-${originalFilename}.${originalExtension}`
       //diff-add
     },
     //diff-add
