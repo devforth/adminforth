@@ -1074,6 +1074,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
       description: 'Computes the current menu badge values for the authenticated admin user. Static badges are returned directly, and dynamic badge callbacks are resolved for all configured menu items, including nested items.',
       agent: {
         onlyReadsData: true,
+        callsExternalServices: false,
       },
       response_schema: getMenuBadgesResponseSchema,
       handler: async ({ adminUser }) => {
@@ -1122,6 +1123,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
       description: 'Returns the definition of a single resource. The response includes translated labels, column metadata, allowed actions, visible bulk actions, frontend action metadata, and resource options after permission checks and removal of backend-only internals.',
       agent: {
         onlyReadsData: true,
+        callsExternalServices: false,
       },
       request_schema: getResourceRequestSchema,
       response_schema: getResourceResponseSchema,
@@ -1337,6 +1339,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
       description: 'Loads resource rows for list, show, or edit views. The endpoint validates access, applies request hooks, filters, sorting, pagination, record labels, and row click URLs, then returns the final dataset with resource options.',
       agent: {
         onlyReadsData: true,
+        callsExternalServices: false,
       },
       request_schema: getResourceDataRequestSchema,
       response_schema: getResourceDataResponseSchema,
@@ -1809,6 +1812,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
       description: 'Performs aggregation queries (sum, count, avg, min, max, median) on a resource, with optional grouping by field value or date truncation. Requires list and show access to the resource, and only accepts columns the user can read on the show view: backend-only columns and columns hidden from the show view are rejected. Runs the resource list.beforeDatasourceRequest and list.afterDatasourceResponse hooks.',
       agent: {
         onlyReadsData: true,
+        callsExternalServices: false,
       },
       request_schema: aggregateRequestSchema,
       response_schema: aggregateResponseSchema,
@@ -1855,6 +1859,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
       description: 'Loads dropdown options for a foreign-key column. It resolves the referenced resource or polymorphic resources, applies optional search text, hook-injected filters, pagination, and per-record labels, then returns sanitized option items.',
       agent: {
         onlyReadsData: true,
+        callsExternalServices: false,
       },
       request_schema: getResourceForeignDataRequestSchema,
       response_schema: getResourceForeignDataResponseSchema,
@@ -2065,6 +2070,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
       description: 'Returns min and max values for resource columns that explicitly opt in to min/max queries. This is used to build range-based filter controls without exposing columns that do not allow the query. Requires list access; the range covers only records the user can list (filters added by list.beforeDatasourceRequest applied, client filters ignored) and only columns the user can see in list or filter.',
       agent: {
         onlyReadsData: true,
+        callsExternalServices: false,
       },
       request_schema: getMinMaxForColumnsRequestSchema,
       response_schema: getMinMaxForColumnsResponseSchema,
@@ -2179,6 +2185,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
       description: 'Creates a new record in the specified resource. The endpoint validates create permissions, required fields, hidden or backend-only field rules, polymorphic foreign keys, and resource hooks before persisting and returning the created primary key.',
       agent: {
         requiresHumanApproval: true,
+        callsExternalServices: false,
       },
       request_schema: createRecordRequestSchema,
       response_schema: createRecordResponseSchema,
@@ -2283,6 +2290,8 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
       description: 'Updates an existing record by primary key. The endpoint validates edit permissions, current record existence, hidden, backend-only, and read-only field rules, polymorphic foreign keys, and resource hooks before saving changes.',
       agent: {
         requiresHumanApproval: true,
+        idempotent: true,
+        callsExternalServices: false,
       },
       request_schema: updateRecordRequestSchema,
       response_schema: updateRecordResponseSchema,
@@ -2399,6 +2408,8 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
       description: 'Deletes an existing record by primary key. The endpoint validates delete permissions, loads the current record, executes configured cascade child deletion, and then removes the record.',
       agent: {
         requiresHumanApproval: true,
+        idempotent: true,
+        callsExternalServices: false,
       },
       request_schema: deleteRecordRequestSchema,
       response_schema: deleteRecordResponseSchema,
@@ -2452,6 +2463,12 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
     server.endpoint({
         method: 'POST',
         path: '/start_bulk_action',
+        // runs the built-in bulk actions, like "Delete checked"
+        agent: {
+          requiresHumanApproval: true,
+          idempotent: true,
+          callsExternalServices: false,
+        },
         handler: async ({ body, adminUser, tr, query, headers, cookies, requestUrl, response }) => {
             const { resourceId, actionId, recordIds } = body;
             const resource = this.adminforth.config.resources.find((res) => res.resourceId == resourceId);
@@ -2495,6 +2512,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
       method: 'POST',
       path: '/start_custom_action',
       description: 'Executes a custom resource action for a single record. The endpoint validates the resource, action existence, and action permissions, then either returns a redirect URL or executes the action handler and returns its result together with action context.',
+      // the action code is the app's own and may call any service, so callsExternalServices keeps the MCP default
       agent: {
         requiresHumanApproval: true,
       },
@@ -2561,6 +2579,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
       method: 'POST',
       path: '/start_custom_bulk_action',
       description: 'Executes a custom resource action in bulk mode for multiple records. The endpoint validates the resource, action existence, bulk handler availability, and permissions, then runs the bulk handler and returns its result together with action context.',
+      // the action code is the app's own and may call any service, so callsExternalServices keeps the MCP default
       agent: {
         requiresHumanApproval: true,
       },
@@ -2617,6 +2636,10 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
       method: 'POST',
       path: '/validate_columns',
       description: 'Runs server-side custom validators for editable columns in a resource form. Only validators defined on submitted columns are executed, and the response maps each invalid column to its validation result.',
+      agent: {
+        onlyReadsData: true,
+        callsExternalServices: false,
+      },
       request_schema: validateColumnsRequestSchema,
       response_schema: validateColumnsResponseSchema,
       handler: async ({ body, adminUser, query, headers, cookies, requestUrl, response }) => {

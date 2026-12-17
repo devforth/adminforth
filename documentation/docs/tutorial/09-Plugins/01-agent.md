@@ -770,7 +770,7 @@ type AgentToolMeta = {
 - `idempotent: true` declares that calling the endpoint again with the same arguments changes nothing more, like updating or deleting a record. MCP clients receive the `idempotentHint` annotation.
 - `callsExternalServices: true` declares that the endpoint works with services outside your admin panel, like an AI image generator or an email provider. MCP clients receive the `openWorldHint` annotation.
 
-The MCP server sets every annotation of a tool: a flag that is not set gives `false`, and the `title` annotation is made from the tool name, for example `Get resource data`.
+The MCP server sets every annotation of a tool, and the `title` annotation is made from the tool name, for example `Get resource data`. A flag that is not set gives the MCP default: `destructiveHint` and `openWorldHint` are `true`, `readOnlyHint` and `idempotentHint` are `false`. So set `requiresHumanApproval: false` on an endpoint that changes data but cannot destroy it, and `callsExternalServices: false` on an endpoint that works only with your admin panel. Endpoints with `onlyReadsData: true` always get `destructiveHint: false`.
 
 To keep a whole resource away from the agent, set `options.agent: { hiddenFromAgents: true }` on it, as described in [MCP Server](/docs/tutorial/Plugins/mcp/). The plugin does it for its own session, turn and checkpoint resources.
 
