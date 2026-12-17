@@ -244,6 +244,7 @@ export default {
       passwordField: 'password',
       adapter: fakeEmailAdapter,
       emailConfirmedField: 'email_confirmed', // Enable email confirmation
+      expectedOrigin: process.env.RESET_PASSWORD_ORIGIN || 'http://localhost:3123',
     }),
     new EmailPasswordResetPlugin({
       emailField: 'email',

@@ -109,6 +109,14 @@ export default {
      //diff-add
       sendFrom: 'noreply@yourapp.com',
      //diff-add
+      // Required: the origin is never taken from the request, so an attacker
+     //diff-add
+      // cannot make the plugin email a valid invite link to a host they control.
+     //diff-add
+      // Pass an array if the panel is served on multiple origins.
+     //diff-add
+      expectedOrigin: 'https://admin.example.com',
+     //diff-add
       adapter: new EmailAdapterAwsSes({
      //diff-add
         region: 'us-east-1',
@@ -172,6 +180,7 @@ export default {
       emailField: 'email',
       sendFrom: 'noreply@yourapp.com',
       passwordField: 'password',
+      expectedOrigin: 'https://admin.example.com',
       adapter: new EmailAdapterAwsSes(/* ... */),
       //diff-add
       emailConfirmedField: 'email_confirmed', // Enable email confirmation
@@ -200,6 +209,7 @@ import EmailAdapterMailgun from "@adminforth/email-adapter-mailgun";
       emailField: 'email',
       passwordField: 'password',
       sendFrom: 'noreply@yourapp.com',
+      expectedOrigin: 'https://admin.example.com',
       //diff-add
       adapter: new EmailAdapterMailgun({
       //diff-add
