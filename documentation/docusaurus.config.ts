@@ -49,6 +49,7 @@ const config: Config = {
   ],
 
   headTags: [
+    { tagName: 'link', attributes: { rel: 'describedby', type: 'text/plain', href: '/llms.txt' } },
     {
       tagName: 'script',
       attributes: {},
