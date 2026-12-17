@@ -146,7 +146,7 @@ The plugin adds **MCP Settings** under the user profile. **Connect agent** opens
 
 ## OAuth sign-in
 
-When an agent calls the MCP endpoint without a token, the server answers `401` with a `WWW-Authenticate` header that leads the agent to the OAuth metadata. The agent then opens the browser on the consent page `/mcp-authorize`. If the user is not logged in, AdminForth shows its login page first, including two-factor authentication if it is enabled, and returns to the consent page. The consent page has a **Read only** checkbox, see [Read-only mode](#read-only-mode). After the user clicks **Allow**, the agent gets an access token and a refresh token and the connection appears in **MCP Settings** under the client's name.
+When an agent calls the MCP endpoint without a token, the server answers `401` with a `WWW-Authenticate` header that leads the agent to the OAuth metadata. The agent then opens the browser on the consent page `/mcp-authorize`. If the user is not logged in, AdminForth shows its login page first, including two-factor authentication if it is enabled, and returns to the consent page. The consent page has two steps: first the user sees which client asks to connect and where the browser returns, then chooses its access with the **Read only** checkbox, see [Read-only mode](#read-only-mode). After the user clicks **Allow full access** or **Allow read-only access**, the agent gets an access token and a refresh token and the connection appears in **MCP Settings** under the client's name.
 
 The plugin is an OAuth 2.1 authorization server for public clients:
 
@@ -265,9 +265,9 @@ The MCP server sends agents short rules in its instructions: to treat record val
 - `analyze-data` – counts, sums, trends and other statistics;
 - `mutate-data` – create, update and delete records and run actions.
 
-Skills from `custom/skills/<skill_name>/SKILL.md` of your project and of other plugins are served the same way. See [Define skills instructions](/docs/tutorial/Plugins/agent/#define-skills-instructions) for the format.
+Skills from `custom/skills/<skill_name>/SKILL.md` of your project and of other plugins are served the same way. See [Define skills instructions](/docs/tutorial/Plugins/agent/#define-skills-instructions) for the format. A skill with `changesData: true` in its frontmatter is hidden from [read-only connections](#read-only-mode).
 
-Tools that change data, such as `delete_record`, are marked as destructive for MCP clients, and their descriptions repeat that the agent must get a confirmation in chat, even when the client itself does not ask for approval.
+Every tool that is not marked with `agent: { onlyReadsData: true }` counts as one that changes data, so a new endpoint of your project or of a plugin asks for a confirmation without extra settings. Such tools are marked as destructive for MCP clients, and their descriptions repeat that the agent must get a confirmation in chat, even when the client itself does not ask for approval. Mark an endpoint that only reads data with `onlyReadsData: true`, so the agent calls it without asking.
 
 ## Actions that require 2FA
 
@@ -315,9 +315,9 @@ Tool responses are trimmed to save the agent's context:
 
 ## Read-only mode
 
-A read-only connection lets an agent only read data. **Read only** is checked by default when you create an auth secret in **MCP Settings** and on the consent page when you connect an agent with OAuth sign-in. The mode is stored in `read_only` and cannot be changed later: create a new auth secret or connect the agent again instead.
+A read-only connection lets an agent only read data. **Read only** is unchecked by default when you create an auth secret in **MCP Settings** and on the consent page when you connect an agent with OAuth sign-in. The mode is stored in `read_only`. Users switch it for each of their connections with the **Read only** toggle in **MCP Settings**. Turning it off asks for a confirmation, and the agent has to reconnect to get the tools that change data.
 
-To make every connection read-only, set `readOnly: true` in the plugin options. The **Read only** checkbox then stays checked and locked, the consent page says that the agent can only read data, and new auth secrets and OAuth connections are stored as read-only, so they stay read-only if you remove the option later:
+To make every connection read-only, set `readOnly: true` in the plugin options. The **Read only** checkbox then stays checked and locked, the consent page says that agents can only read data and offers only **Allow read-only access**, and new auth secrets and OAuth connections are stored as read-only, so they stay read-only after you remove the option until their users turn **Read only** off in **MCP Settings**:
 
 ```ts
 new AdminForthMcpPlugin({
@@ -338,6 +338,8 @@ new AdminForthMcpPlugin({
 A connection is read-only when either the option or its stored `read_only` value says so.
 
 In read-only mode the server exposes only endpoints marked with `agent: { onlyReadsData: true }`, such as `get_resource`, `get_resource_data`, and `aggregate`. Creating, updating, and deleting records and running actions are not available. To make your own endpoint available in read-only mode, mark it with `onlyReadsData: true`.
+
+The server instructions tell the agent why it cannot change data, so it gives the user the right next step. For a connection the user made read-only, the agent tells them to turn off **Read only** for it in **MCP Settings** and reconnect. When the `readOnly` option makes the connection read-only, the agent says that only an administrator can allow changes. Rules and skills that only apply to changing data, such as the confirmation rule and `mutate-data`, are left out of read-only connections.
 
 ## Audit attribution
 
