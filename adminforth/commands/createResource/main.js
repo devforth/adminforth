@@ -11,7 +11,6 @@ export default async function createResource(args) {
     export async function exec() {
       await admin.discoverDatabases();
       const allTables = await admin.getAllTables();
-      setTimeout(process.exit); 
       return allTables;
     }
   `);
@@ -44,7 +43,6 @@ export default async function createResource(args) {
     export async function exec() {
       await admin.discoverDatabases();
       const columns = await admin.getAllColumnsInTable("${table.table}", "${table.db}");
-      setTimeout(process.exit);
       return columns;
     }
   `);
