@@ -120,10 +120,13 @@ export default class OperationalResource implements IOperationalResource {
   }
 
   async count(filter?: IAdminForthSingleFilter | IAdminForthAndOrFilter | Array<IAdminForthSingleFilter | IAdminForthAndOrFilter> | undefined): Promise<number> {
-    return await this.dataConnector.getCount({
-      resource: this.resourceConfig,
-      filters: this.dataConnector.validateAndNormalizeInputFilters(filter),
-    });
+    const filters = this.dataConnector.validateAndNormalizeInputFilters(filter);
+    const validation = this.dataConnector.validateAndNormalizeFilters(filters, this.resourceConfig);
+    if (!validation.ok) {
+      throw new Error(validation.error);
+    }
+    // getCount normalizes on its own, and normalizing twice is not idempotent
+    return await this.dataConnector.getCount({ resource: this.resourceConfig, filters });
   }
 
   async create(recordValues: any): Promise<CreateResourceRecordResult & { ok: boolean; createdRecord: any }> {

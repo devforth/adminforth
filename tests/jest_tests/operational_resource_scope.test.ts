@@ -115,6 +115,7 @@ function setup(resourceId = 'users') {
       return [{ total: 1 }];
     },
     validateAndNormalizeInputFilters: (filter) => filter,
+    validateAndNormalizeFilters: () => ({ ok: true, error: '' }),
     getRecordByPrimaryKey: async (_resource, recordId) => {
       calls.connectorGetByPk++;
       if (recordId === 'missing') {

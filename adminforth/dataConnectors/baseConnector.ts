@@ -3,7 +3,8 @@ import {
   AdminForthResourceColumn,
   IAdminForthSort, IAdminForthSingleFilter, IAdminForthAndOrFilter,
   AdminForthConfig,
-  IAggregationRule, IGroupByRule, IGroupByDateTrunc
+  IAggregationRule, IGroupByRule, IGroupByDateTrunc,
+  IAdminForthFilterCapabilities,
 } from "../types/Back.js";
 
 import type { AdminUser } from "../types/Common.js"
@@ -14,6 +15,7 @@ import { AdminForthDataTypes, AdminForthFilterOperators, AdminForthSortDirection
 import { randomUUID } from "crypto";
 import dayjs from "dayjs";
 import { afLogger } from '../modules/logger.js';
+import { COMPARISON_OPERATORS } from './filters.js';
 
 type AdminForthFilterNode = IAdminForthSingleFilter | IAdminForthAndOrFilter;
 type AdminForthFilterInput = AdminForthFilterNode | AdminForthFilterNode[];
@@ -23,6 +25,15 @@ type AdminForthFilterNormalizationResult = {
   error: string;
   normalizedFilters?: AdminForthFilterInput;
 };
+
+const RAW_FILTER_KEYS = ['insecureRawSQL', 'insecureRawNoSQL'] as const;
+
+// JSON.parse keeps "__proto__" as an own key, and the compiled object spread (Object.assign) turns it into the copy's prototype
+function protoKeyError(node: object): string | undefined {
+  if (Object.prototype.hasOwnProperty.call(node, '__proto__')) {
+    return `Filter can't have a "__proto__" key: ${JSON.stringify(node)}`;
+  }
+}
 
 function polymorphicFilterableFields(resource: AdminForthResource): Set<string> | null {
   const resources = global.adminforth?.config?.resources;
@@ -99,6 +110,8 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
    * (i.e. which uses pkValues argument of updateRecordOriginalValues/deleteRecord instead of getPrimaryKey()).
    */
   supportsCompositePrimaryKey: boolean = false;
+
+  filterCapabilities?: IAdminForthFilterCapabilities;
 
   /**
    * Returns name of first primary key column.
@@ -196,7 +209,11 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
   }
 
   cloneFilterNode(filter: AdminForthFilterNode): AdminForthFilterNode {
-    if ((filter as IAdminForthAndOrFilter).subFilters) {
+    const protoError = protoKeyError(filter);
+    if (protoError) {
+      throw new Error(protoError);
+    }
+    if (Array.isArray((filter as IAdminForthAndOrFilter).subFilters)) {
       const complexFilter = filter as IAdminForthAndOrFilter;
       return {
         ...complexFilter,
@@ -246,8 +263,8 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
         const normalizedSingleFilter = normalizedFilter as IAdminForthSingleFilter;
 
         // in case column isArray and enumerator/foreign resource - IN filter must be transformed into OR filter
-        if (normalizedSingleFilter.field && normalizedSingleFilter.operator == AdminForthFilterOperators.IN) {
-          const column = resource.dataSourceColumns.find((col) => col.name == normalizedSingleFilter.field);
+        if (!this.filterCapabilities && normalizedSingleFilter.field && normalizedSingleFilter.operator == AdminForthFilterOperators.IN) {
+          const column = resource.dataSourceColumns.find((col) => col.name === normalizedSingleFilter.field);
           if (column.isArray?.enabled && (column.enum || column.foreignResource)) {
             normalizedFilter = {
               operator: AdminForthFilterOperators.OR,
@@ -264,7 +281,15 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
       return { ok: true, error: '', normalizedFilters };
     }
 
+    const protoError = protoKeyError(filters);
+    if (protoError) {
+      return { ok: false, error: protoError };
+    }
+    const capabilities = this.filterCapabilities;
     const filtersAsSingle = filters as IAdminForthSingleFilter;
+    if ((filters as IAdminForthAndOrFilter).subFilters &&(filtersAsSingle.field || filtersAsSingle.insecureRawSQL || filtersAsSingle.insecureRawNoSQL)) {
+      return { ok: false, error: `Field "subFilters" should not be specified in filter object alongside "field", "insecureRawSQL" or "insecureRawNoSQL": ${JSON.stringify(filters)}` };
+    }
     if (filtersAsSingle.field) {
       const normalizedFilter = this.cloneFilterNode(filters) as IAdminForthSingleFilter;
 
@@ -274,6 +299,9 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
       }
       // Either compare with value or with rightField (field-to-field). If rightField is set, value must be undefined.
       const comparingWithRightField = normalizedFilter.rightField !== undefined && normalizedFilter.rightField !== null;
+      if (typeof normalizedFilter.field !== 'string' || (comparingWithRightField && typeof normalizedFilter.rightField !== 'string')) {
+        return { ok: false, error: `Fields "field" and "rightField" should be strings in filter object: ${JSON.stringify(filters)}` };
+      }
       const isEmptyOperator = normalizedFilter.operator === AdminForthFilterOperators.IS_EMPTY || normalizedFilter.operator === AdminForthFilterOperators.IS_NOT_EMPTY;
       
       if (!comparingWithRightField && !isEmptyOperator && normalizedFilter.value === undefined) {
@@ -294,9 +322,36 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
       AdminForthFilterOperators.NIN, AdminForthFilterOperators.IS_EMPTY, AdminForthFilterOperators.IS_NOT_EMPTY].includes(normalizedFilter.operator)) {
         return { ok: false, error: `Field "operator" has wrong value in filter object: ${JSON.stringify(filters)}` };
       }
-      const fieldObj = resource.dataSourceColumns.find((col) => col.name == normalizedFilter.field);
+      if (capabilities?.operators && !capabilities.operators.includes(normalizedFilter.operator)) {
+        return { ok: false, error: `Operator '${normalizedFilter.operator}' is not supported by ${this.constructor.name}: ${JSON.stringify(filters)}` };
+      }
+      if (capabilities && comparingWithRightField && !capabilities.rightField) {
+        return { ok: false, error: `Field "rightField" is not supported by ${this.constructor.name}: ${JSON.stringify(filters)}` };
+      }
+      if (capabilities && comparingWithRightField && !COMPARISON_OPERATORS.includes(normalizedFilter.operator)) {
+        return { ok: false, error: `Field "rightField" works only with operators ${COMPARISON_OPERATORS.join(', ')}: ${JSON.stringify(filters)}` };
+      }
+      if (capabilities?.contract) {
+        const missingColumn = [normalizedFilter.field, normalizedFilter.rightField]
+          .find((name) => name != null && !resource.dataSourceColumns.some((col) => col.name === name));
+        if (missingColumn) {
+          const similar = suggestIfTypo(resource.dataSourceColumns.map((col) => col.name), missingColumn);
+          throw new Error(
+            `Filter on '${missingColumn}': resource '${resource.resourceId}' has no such data source column ` +
+            `(filters on virtual or polymorphic sibling columns must be replaced in a hook). ${similar ? `Did you mean '${similar}'?` : ''}`
+          );
+        }
+      }
+      if (comparingWithRightField
+        && !resource.dataSourceColumns.some((col) => col.name === normalizedFilter.rightField)
+        && !resource.columns.find((col) => col.name === normalizedFilter.rightField)?.virtual
+        && !polymorphicFilterableFields(resource)?.has(normalizedFilter.rightField)) {
+        const similar = suggestIfTypo(resource.dataSourceColumns.map((col) => col.name), normalizedFilter.rightField);
+        throw new Error(`Field '${normalizedFilter.rightField}' not found in resource '${resource.resourceId}'. ${similar ? `Did you mean '${similar}'?` : ''}`);
+      }
+      const fieldObj = resource.dataSourceColumns.find((col) => col.name === normalizedFilter.field);
       if (!fieldObj) {
-        const resourceColumn = resource.columns.find((col) => col.name == normalizedFilter.field);
+        const resourceColumn = resource.columns.find((col) => col.name === normalizedFilter.field);
         if (resourceColumn?.virtual) {
           return { ok: true, error: '', normalizedFilters: normalizedFilter };
         }
@@ -305,7 +360,7 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
 
         const polymorphicFields = polymorphicFilterableFields(resource);
         const rightFieldAllowed = !comparingWithRightField
-          || resource.dataSourceColumns.some((col) => col.name == normalizedFilter.rightField)
+          || resource.dataSourceColumns.some((col) => col.name === normalizedFilter.rightField)
           || !!polymorphicFields?.has(normalizedFilter.rightField as string);
         if (polymorphicFields?.has(normalizedFilter.field) && rightFieldAllowed) {
           afLogger.trace(`Field '${normalizedFilter.field}' not in resource '${resource.resourceId}' but valid on a polymorphic sibling, allowing query to proceed.`);
@@ -313,12 +368,21 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
         }
         throw new Error(`Field '${normalizedFilter.field}' not found in resource '${resource.resourceId}'. ${similar ? `Did you mean '${similar}'?` : ''}`);
       }
-      // value normalization
+      // with the contract null and STRING '' skip conversion: it can turn null on JSON columns into 'null', and STRING '' into NULL
+      const isText = fieldObj.type === AdminForthDataTypes.STRING || fieldObj.type === AdminForthDataTypes.TEXT;
+      const normalizeValue = (value: any) => {
+        if (capabilities?.contract && (value === null || (value === '' && fieldObj.type === AdminForthDataTypes.STRING))) {
+          return value;
+        }
+        // MySQL compares a text column with a number as numbers, so '500 apples' would equal 500
+        const textValue = capabilities?.contract && isText && ['number', 'bigint', 'boolean'].includes(typeof value) ? String(value) : value;
+        return this.validateAndSetFieldValue(fieldObj, textValue);
+      };
       if (comparingWithRightField) {
         // ensure rightField exists in resource
-        const rightFieldObj = resource.dataSourceColumns.find((col) => col.name == normalizedFilter.rightField);
+        const rightFieldObj = resource.dataSourceColumns.find((col) => col.name === normalizedFilter.rightField);
         if (!rightFieldObj) {
-          const rightResourceColumn = resource.columns.find((col) => col.name == normalizedFilter.rightField);
+          const rightResourceColumn = resource.columns.find((col) => col.name === normalizedFilter.rightField);
           if (rightResourceColumn?.virtual) {
             return { ok: true, error: '', normalizedFilters: normalizedFilter };
           }
@@ -337,9 +401,12 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
         if (!Array.isArray(normalizedFilter.value)) {
           return { ok: false, error: `Value for operator '${normalizedFilter.operator}' should be an array, in filter object: ${JSON.stringify(filters) }` };
         }
-        if (normalizedFilter.value.length === 0) {
+        if (capabilities && fieldObj.isArray?.enabled && !capabilities.arrayMembership) {
+          return { ok: false, error: `Operator '${normalizedFilter.operator}' on array column '${fieldObj.name}' is not supported by ${this.constructor.name}: ${JSON.stringify(filters)}` };
+        }
+        if (normalizedFilter.value.length === 0 && !capabilities) {
           // nonsense, and some databases might not accept IN []
-          const colType = resource.dataSourceColumns.find((col) => col.name == normalizedFilter.field)?.type;
+          const colType = resource.dataSourceColumns.find((col) => col.name === normalizedFilter.field)?.type;
           if (colType === AdminForthDataTypes.STRING || colType === AdminForthDataTypes.TEXT) {
             normalizedFilter.value = [randomUUID()];
             return { ok: true,  error: '', normalizedFilters: normalizedFilter };
@@ -347,9 +414,19 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
             return { ok: false, error: `Value for operator '${normalizedFilter.operator}' should not be empty array, in filter object: ${JSON.stringify(filters) }` };
           }
         }
-        normalizedFilter.value = normalizedFilter.value.map((val: any) => this.validateAndSetFieldValue(fieldObj, val));
+        if (!(capabilities?.arrayMembership && fieldObj.isArray?.enabled)) {
+          // items of an array column are compared with array items as they are
+          normalizedFilter.value = normalizedFilter.value.map(normalizeValue);
+        } else if (normalizedFilter.value.some((item: any) => item !== null && typeof item === 'object' && !(item instanceof Date))) {
+          return { ok: false, error: `Items of '${normalizedFilter.operator}' on array column '${fieldObj.name}' must be single values, not arrays or objects: ${JSON.stringify(filters)}` };
+        }
+      } else if (capabilities?.contract && (normalizedFilter.operator === AdminForthFilterOperators.LIKE || normalizedFilter.operator === AdminForthFilterOperators.ILIKE)) {
+        // a LIKE value is a substring, not a column value, so it is not converted
+        if (normalizedFilter.value === null) {
+          return { ok: false, error: `Value for operator '${normalizedFilter.operator}' should not be null, in filter object: ${JSON.stringify(filters)}` };
+        }
       } else {
-        normalizedFilter.value = this.validateAndSetFieldValue(fieldObj, normalizedFilter.value);
+        normalizedFilter.value = normalizeValue(normalizedFilter.value);
       }
 
       return { ok: true, error: '', normalizedFilters: normalizedFilter };
@@ -363,6 +440,10 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
       if (normalizedFilter.value !== undefined) {
         return { ok: false, error: `Field "value" should not be specified in filter object alongside "insecureRawSQL" or "insecureRawNoSQL": ${JSON.stringify(filters)}` };
       }
+      const undeclaredRawKey = capabilities && RAW_FILTER_KEYS.find((key) => normalizedFilter[key] && !capabilities[key]);
+      if (undeclaredRawKey) {
+        return { ok: false, error: `Field "${undeclaredRawKey}" is not supported by ${this.constructor.name}: ${JSON.stringify(filters)}` };
+      }
       return { ok: true, error: '', normalizedFilters: normalizedFilter };
     } else if ((filters as IAdminForthAndOrFilter).subFilters) {
       const complexFilter = filters as IAdminForthAndOrFilter;
@@ -373,6 +454,9 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
       }
       if (![AdminForthFilterOperators.AND, AdminForthFilterOperators.OR].includes(complexFilter.operator)) {
         return { ok: false, error: `Field "operator" has wrong value in filter object: ${JSON.stringify(filters)}` };
+      }
+      if (!Array.isArray(complexFilter.subFilters)) {
+        return { ok: false, error: `Field "subFilters" should be an array in filter object: ${JSON.stringify(filters)}` };
       }
 
       const subFiltersValidation = this.validateAndNormalizeFilters(complexFilter.subFilters, resource);

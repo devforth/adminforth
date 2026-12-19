@@ -2157,7 +2157,8 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
           }
         }
 
-        if (!scope.subFilters.length) {
+        // under the filter contract an empty or group matches nothing, it is not a missing scope
+        if (!scope.subFilters.length && (scope.operator === AdminForthFilterOperators.AND || !connector.filterCapabilities?.contract)) {
           return await connector.getMinMaxForColumns({ resource, columns });
         }
         // connector min/max takes no filters, so a scoped range is read as the first row of each sort order

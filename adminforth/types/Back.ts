@@ -285,13 +285,40 @@ export interface IAdminForthAndOrFilter {
 }
 
 export interface IAdminForthSort {
-  field: string, 
-  direction: AdminForthSortDirections 
+  field: string,
+  direction: AdminForthSortDirections
+}
+
+/**
+ * Filter features a connector declares. Core rejects filters which use anything not declared, with a clear error,
+ * passes `in`/`nin` lists as given (also empty ones), and does not rewrite `in` on array columns into `like`.
+ * Connectors which do not declare capabilities get filters as before.
+ */
+export interface IAdminForthFilterCapabilities {
+  /**
+   * Version of the filter contract the connector implements (see "Filter operator contract" in the Data API docs).
+   * With it core passes `null`, STRING `''`, items of array columns and `like`/`ilike` values without `setFieldValue`
+   * (other values still go through it), and rejects filters on columns the data source does not have.
+   */
+  contract?: 1;
+  /** Supported field operators, all when omitted. `and` and `or` groups are always supported. */
+  operators?: AdminForthFilterOperators[];
+  /** Field-to-field comparison with `rightField` (eq, ne, gt, gte, lt, lte). */
+  rightField?: boolean;
+  insecureRawSQL?: boolean;
+  insecureRawNoSQL?: boolean;
+  /** `in`/`nin` on array columns ({@link AdminForthResourceColumn.isArray}) match array items. Without it they are rejected. */
+  arrayMembership?: boolean;
 }
 
 export interface IAdminForthDataSourceConnector {
 
   client: any;
+
+  /**
+   * Optional. Filter features the connector supports, see {@link IAdminForthFilterCapabilities}.
+   */
+  filterCapabilities?: IAdminForthFilterCapabilities;
 
   /**
    * Function to setup client connection to database.
@@ -460,6 +487,11 @@ export interface IAdminForthDataSourceConnector {
 export interface IAdminForthDataSourceConnectorBase extends IAdminForthDataSourceConnector {
 
   validateAndNormalizeInputFilters(filter: IAdminForthSingleFilter | IAdminForthAndOrFilter | Array<IAdminForthSingleFilter | IAdminForthAndOrFilter> | undefined): IAdminForthAndOrFilter;
+
+  /**
+   * Checks filters against the resource columns and {@link IAdminForthDataSourceConnector.filterCapabilities}.
+   */
+  validateAndNormalizeFilters(filters: IAdminForthAndOrFilter, resource: AdminForthResource): { ok: boolean, error: string };
 
   /**
    * Returns name of first column marked as primaryKey.
