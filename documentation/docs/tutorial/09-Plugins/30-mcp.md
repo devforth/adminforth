@@ -315,6 +315,8 @@ Tool responses are trimmed to save the agent's context:
 
 A tool whose endpoint has a `response_schema` lists it as its `outputSchema` and returns its output both as JSON text and as `structuredContent`. MCP does not say which of the two a client gives the model, and clients differ, so each holds the whole output. Clients on the 2025-11-25 protocol revision accept only an object as `structuredContent`, so when the schema root is not an object they get the output as `{ "result": <output> }`.
 
+A tool call fails, `isError: true`, when its endpoint answers with an HTTP status of 400 or more, or returns a non-empty `error` or `ok: false`, the way the admin panel reads a response. A failed call has no `structuredContent`. `error: null` is not a failure, so a status object can keep it while nothing failed. Give the error of something else, like the last run of a background job, another name, such as `syncError`, or every call that reports it fails. A record save that a `beforeSave` hook stopped with `{ ok: false, error: null }` is a success, as in the admin panel.
+
 ## Read-only mode
 
 A read-only connection lets an agent only read data. **Read only** is unchecked by default when you create an auth secret in **MCP Settings** and on the consent page when you connect an agent with OAuth sign-in. The mode is stored in `read_only`. Users switch it for each of their connections with the **Read only** toggle in **MCP Settings**. Turning it off asks for a confirmation, and the agent has to reconnect to get the tools that change data.
