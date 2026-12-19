@@ -311,7 +311,9 @@ Tool responses are trimmed to save the agent's context:
 
 - `get_resource` returns only the column properties needed to read, filter and aggregate records. The agent passes `detailed: true` to get every column property and the resource actions before it creates or updates records or runs actions.
 - `get_resource_data` rows leave out columns with `null`, empty array and empty object values, and datetimes come without milliseconds.
-- Tool outputs are serialized as YAML instead of JSON.
+- Tool outputs are serialized as compact JSON, which takes fewer tokens than YAML or indented JSON.
+
+A tool whose endpoint has a `response_schema` lists it as its `outputSchema` and returns its output both as JSON text and as `structuredContent`. MCP does not say which of the two a client gives the model, and clients differ, so each holds the whole output. Clients on the 2025-11-25 protocol revision accept only an object as `structuredContent`, so when the schema root is not an object they get the output as `{ "result": <output> }`.
 
 ## Read-only mode
 
