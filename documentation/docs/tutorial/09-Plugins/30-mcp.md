@@ -313,9 +313,9 @@ Tool responses are trimmed to save the agent's context:
 - `get_resource_data` rows leave out columns with `null`, empty array and empty object values, and datetimes come without milliseconds.
 - Tool outputs are serialized as compact JSON, which takes fewer tokens than YAML or indented JSON.
 
-A tool whose endpoint has a `response_schema` lists it as its `outputSchema` and returns its output both as JSON text and as `structuredContent`. MCP does not say which of the two a client gives the model, and clients differ, so each holds the whole output. Clients on the 2025-11-25 protocol revision accept only an object as `structuredContent`, so when the schema root is not an object they get the output as `{ "result": <output> }`.
+Tools return their output only as JSON text, with no `outputSchema` and `structuredContent`: ChatGPT gives the model both, so every result would take its tokens twice, and every client reads the text when there is no `structuredContent`.
 
-A tool call fails, `isError: true`, when its endpoint answers with an HTTP status of 400 or more, or returns a non-empty `error` or `ok: false`, the way the admin panel reads a response. A failed call has no `structuredContent`. `error: null` is not a failure, so a status object can keep it while nothing failed. Give the error of something else, like the last run of a background job, another name, such as `syncError`, or every call that reports it fails. A record save that a `beforeSave` hook stopped with `{ ok: false, error: null }` is a success, as in the admin panel.
+A tool call fails, `isError: true`, when its endpoint answers with an HTTP status of 400 or more, or returns a non-empty `error` or `ok: false`, the way the admin panel reads a response. `error: null` is not a failure, so a status object can keep it while nothing failed. Give the error of something else, like the last run of a background job, another name, such as `syncError`, or every call that reports it fails. A record save that a `beforeSave` hook stopped with `{ ok: false, error: null }` is a success, as in the admin panel.
 
 ## Read-only mode
 
