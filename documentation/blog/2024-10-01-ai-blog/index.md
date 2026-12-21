@@ -40,14 +40,16 @@ nvm use 24
 ## Step 1: Create a new AdminForth project
 
 ```bash
-npx adminforth create-app --app-name ai-blog
+npx adminforth create-app --app-name ai-blog --use-npm
 ```
+
+Keep the default SQLite database and answer `Yes` when asked to include Prisma migrations.
 
 Add modules:
 
 ```bash
 cd ai-blog
-npm i @adminforth/upload @adminforth/rich-editor @adminforth/text-complete @adminforth/chat-gpt slugify http-proxy @adminforth/image-generation-adapter-openai @adminforth/completion-adapter-openai-responses
+npm i @adminforth/upload @adminforth/storage-adapter-amazon-s3 @adminforth/rich-editor @adminforth/text-complete @adminforth/image-generation-adapter-openai @adminforth/completion-adapter-openai-responses slugify http-proxy
 ```
 
 
@@ -101,7 +103,7 @@ Go to bucket settings, Permissions, Object ownership and select "ACLs Enabled" a
 
 ### Edit .env file in project directory
 
-Create `.env` file with the following content:
+Open `.env` file, `create-app` already put `ADMINFORTH_SECRET` there, and add:
 
 ```bash title=".env"
 OPENAI_API_KEY=...
@@ -133,7 +135,6 @@ Open `./schema.prisma` and put next content there:
 ```yaml title="./schema.prisma" 
 datasource db {
   provider = "sqlite"
-  url      = env("PRISMA_DATABASE_URL")
 }
 
 model adminuser {
@@ -210,7 +211,7 @@ Open `index.ts` file in root directory and update it with the following content:
 import express from 'express';
 import AdminForth, { Filters, Sorts, logger } from 'adminforth';
 import userResource from './resources/adminuser.js';
-import postResource from './resources/posts.js';
+import postResource from './resources/post.js';
 import contentImageResource from './resources/content-image.js';
 import httpProxy from 'http-proxy';
 
@@ -249,7 +250,7 @@ export const admin = new AdminForth({
   },
   dataSources: [{
     id: 'maindb',
-    url:  process.env.DATABASE_URL?.replace('file:', 'sqlite://'),
+    url: process.env.DATABASE_URL,
   }],
   resources: [
     userResource,
@@ -303,7 +304,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     posts.forEach((p: any) => {
       const author = authors[p.authorId];
       p.author = { 
-        publicName: author.publicName, 
+        publicName: author.public_name,
         avatar: `https://${process.env.AWS_S3_BUCKET}.s3.${process.env.AWS_S3_REGION}.amazonaws.com/${author.avatar}`
       };
       p.picture = `https://${process.env.AWS_S3_BUCKET}.s3.${process.env.AWS_S3_REGION}.amazonaws.com/${p.picture}`;
@@ -352,6 +353,8 @@ Open `./resources/adminuser.ts` file with following content:
 import AdminForth, { AdminForthDataTypes } from 'adminforth';
 import { randomUUID } from 'crypto';
 import UploadPlugin from '@adminforth/upload';
+import AdminForthAdapterS3Storage from '@adminforth/storage-adapter-amazon-s3';
+import ImageGenerationAdapterOpenAI from '@adminforth/image-generation-adapter-openai';
 
 export default {
   dataSource: 'maindb',
@@ -421,15 +424,15 @@ export default {
   ],
   hooks: {
     create: {
-      beforeSave: async ({ record, adminUser, resource }) => {
-        record.passwordHash = await AdminForth.Utils.generatePasswordHash(record.password);
+      beforeSave: async ({ record }: { record: any }) => {
+        record.password_hash = await AdminForth.Utils.generatePasswordHash(record.password);
         return { ok: true };
       }
     },
     edit: {
-      beforeSave: async ({ record, adminUser, resource }) => {
-        if (record.password) {
-          record.passwordHash = await AdminForth.Utils.generatePasswordHash(record.password);
+      beforeSave: async ({ updates }: { updates: any }) => {
+        if (updates.password) {
+          updates.password_hash = await AdminForth.Utils.generatePasswordHash(updates.password);
         }
         return { ok: true }
       },
@@ -438,23 +441,25 @@ export default {
   plugins: [
     new UploadPlugin({
       pathColumnName: 'avatar',
-      s3Bucket: process.env.AWS_S3_BUCKET,
-      s3Region: process.env.AWS_S3_REGION,
+      storageAdapter: new AdminForthAdapterS3Storage({
+        bucket: process.env.AWS_S3_BUCKET as string,
+        region: process.env.AWS_S3_REGION as string,
+        accessKeyId: process.env.AWS_ACCESS_KEY_ID as string,
+        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY as string,
+        s3ACL: 'public-read', // ACL which will be set to uploaded file
+        strictContentType: true,
+      }),
       allowedFileExtensions: ['jpg', 'jpeg', 'png', 'gif', 'webm','webp'],
       maxFileSize: 1024 * 1024 * 20, // 20MB
-      s3AccessKeyId: process.env.AWS_ACCESS_KEY_ID,
-      s3SecretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-      s3ACL: 'public-read', // ACL which will be set to uploaded file
-      s3Path: (
+      filePath: (
         { originalFilename, originalExtension }: {originalFilename: string, originalExtension: string }
       ) => `user-avatars/${new Date().getFullYear()}/${randomUUID()}/${originalFilename}.${originalExtension}`,
       generation: {
-        provider: 'openai',
         countToGenerate: 2,
-        openAiOptions: {
-          model: 'gpt-4o',
-          apiKey: process.env.OPENAI_API_KEY,
-        },
+        adapter: new ImageGenerationAdapterOpenAI({
+          openAiApiKey: process.env.OPENAI_API_KEY as string,
+        }),
+        outputSize: '1024x1024',
       },
     }),
   ],
@@ -462,14 +467,15 @@ export default {
 ```
 
 
-Create `posts.ts` file in res directory with following content:
+Create `post.ts` file in `resources` directory with following content:
 
 ```ts title="./resources/post.ts"
 import { AdminUser, AdminForthDataTypes } from 'adminforth';
 import { randomUUID } from 'crypto';
 import UploadPlugin from '@adminforth/upload';
 import RichEditorPlugin from '@adminforth/rich-editor';
-import ChatGptPlugin from '@adminforth/chat-gpt';
+import TextCompletePlugin from '@adminforth/text-complete';
+import AdminForthAdapterS3Storage from '@adminforth/storage-adapter-amazon-s3';
 import slugify from 'slugify';
 import CompletionAdapterOpenAIResponses from "@adminforth/completion-adapter-openai-responses";
 import ImageGenerationAdapterOpenAI from '@adminforth/image-generation-adapter-openai';
@@ -553,9 +559,9 @@ export default {
       },
     },
     edit: {
-      beforeSave: async ({ record, adminUser }: { record: any, adminUser: AdminUser }) => {
-        if (record.title) {
-          record.slug = slugify(record.title, { lower: true });
+      beforeSave: async ({ updates }: { updates: any }) => {
+        if (updates.title) {
+          updates.slug = slugify(updates.title, { lower: true });
         }
         return { ok: true };
       },
@@ -564,24 +570,26 @@ export default {
   plugins: [
     new UploadPlugin({
       pathColumnName: 'picture',
-      s3Bucket: process.env.AWS_S3_BUCKET,
-      s3Region: process.env.AWS_S3_REGION,
+      storageAdapter: new AdminForthAdapterS3Storage({
+        bucket: process.env.AWS_S3_BUCKET as string,
+        region: process.env.AWS_S3_REGION as string,
+        accessKeyId: process.env.AWS_ACCESS_KEY_ID as string,
+        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY as string,
+        s3ACL: 'public-read', // ACL which will be set to uploaded file
+        strictContentType: true,
+      }),
       allowedFileExtensions: ['jpg', 'jpeg', 'png', 'gif', 'webm','webp'],
       maxFileSize: 1024 * 1024 * 20, // 20MB
-      s3AccessKeyId: process.env.AWS_ACCESS_KEY_ID,
-      s3SecretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-      s3ACL: 'public-read', // ACL which will be set to uploaded file
-      s3Path: (
+      filePath: (
         { originalFilename, originalExtension }: {originalFilename: string, originalExtension: string }
       ) => `post-previews/${new Date().getFullYear()}/${randomUUID()}/${originalFilename}.${originalExtension}`,
       generation: {
         countToGenerate: 2,
         adapter: new ImageGenerationAdapterOpenAI({
           openAiApiKey: process.env.OPENAI_API_KEY as string,
-          model: 'gpt-image-1', 
         }),
-        fieldsForContext: ['title'],
-        outputSize: '1536x1024'
+        outputSize: '1536x1024',
+        generationPrompt: 'Generate a picture for a blog post titled "{{title}}"',
       },
     }),
     new RichEditorPlugin({
@@ -589,10 +597,6 @@ export default {
       completion: {
         adapter: new CompletionAdapterOpenAIResponses({
           openAiApiKey: process.env.OPENAI_API_KEY as string,
-          model: 'gpt-4o',
-          expert: {
-            temperature: 0.7
-          }
         }),
         expert: {
           debounceTime: 250,
@@ -605,10 +609,11 @@ export default {
         attachmentResourceIdFieldName: 'resourceId',
       },
     }),
-    new ChatGptPlugin({
-      openAiApiKey: process.env.OPENAI_API_KEY,
-      model: 'gpt-4o',
+    new TextCompletePlugin({
       fieldName: 'title',
+      adapter: new CompletionAdapterOpenAIResponses({
+        openAiApiKey: process.env.OPENAI_API_KEY as string,
+      }),
       expert: {
         debounceTime: 250,
       }
@@ -617,13 +622,14 @@ export default {
 }
 ```
 
-Also create `content-image.ts` file in `res` directory with following content:
+Also create `content-image.ts` file in `resources` directory with following content:
 
 ```ts title="./resources/content-image.ts"
 
 import { AdminForthDataTypes } from 'adminforth';
 import { randomUUID } from 'crypto';
 import UploadPlugin from '@adminforth/upload';
+import AdminForthAdapterS3Storage from '@adminforth/storage-adapter-amazon-s3';
 
 export default {
   table: 'contentImage',
@@ -671,14 +677,17 @@ export default {
   plugins: [
     new UploadPlugin({
       pathColumnName: 'img',
-      s3Bucket: process.env.AWS_S3_BUCKET,
-      s3Region: process.env.AWS_S3_REGION,
+      storageAdapter: new AdminForthAdapterS3Storage({
+        bucket: process.env.AWS_S3_BUCKET as string,
+        region: process.env.AWS_S3_REGION as string,
+        accessKeyId: process.env.AWS_ACCESS_KEY_ID as string,
+        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY as string,
+        s3ACL: 'public-read', // ACL which will be set to uploaded file
+        strictContentType: true,
+      }),
       allowedFileExtensions: ['jpg', 'jpeg', 'png', 'gif', 'webm','webp'],
       maxFileSize: 1024 * 1024 * 20, // 20MB
-      s3AccessKeyId: process.env.AWS_ACCESS_KEY_ID,
-      s3SecretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-      s3ACL: 'public-read', // ACL which will be set to uploaded file
-      s3Path: (
+      filePath: (
         { originalFilename, originalExtension }: {originalFilename: string, originalExtension: string }
       ) => `post-content/${new Date().getFullYear()}/${randomUUID()}/${originalFilename}.${originalExtension}`,
     }),
@@ -703,15 +712,15 @@ Now let's initialize our seo-facing frontend.
 In the root directory of your admin app (`ai-blog`) and create a new folder `seo` and run:
 
 ```bash
-npx nuxi@latest init seo
+npx nuxi@latest init seo --template minimal --packageManager npm
 cd seo
 npm install -D sass-embedded
 npm run dev
 ```
 
-Edit `app.vue`: 
+Edit `app/app.vue`: 
 
-```html title="./seo/app.vue"
+```html title="./seo/app/app.vue"
 <template>
   <div id="app">
     <NuxtPage />
@@ -754,9 +763,9 @@ $grColor5: #695BE9;
 ```
 
 
-Add folder `pages` and create `index.vue`:
+Add folder `app/pages` and create `index.vue`:
 
-```html title="./seo/pages/index.vue"
+```html title="./seo/app/pages/index.vue"
 <template>
   <div class="container">
     <PostCard 
@@ -817,9 +826,9 @@ onMounted(async () => {
 </script>
 ```
 
-Finally, create `PostCard.vue` component:
+Finally, create `app/PostCard.vue` component:
 
-```html title="./seo/PostCard.vue"
+```html title="./seo/app/PostCard.vue"
 <template>
   <div class="post-card">
     <img v-if="props.post.picture" :src="props.post.picture" alt="post image" />
@@ -975,7 +984,8 @@ Open `Dockerfile` in root project directory (`ai-blog`) and put in the following
 FROM node:24-slim
 EXPOSE 3500
 WORKDIR /app
-RUN apt-get update && apt-get install -y supervisor
+# make and g++: npm compiles better-sqlite3 from its binding.gyp on install
+RUN apt-get update && apt-get install -y supervisor make g++
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY seo/package.json seo/package-lock.json seo/
@@ -983,6 +993,7 @@ RUN cd seo && npm ci
 COPY . .
 
 RUN npx adminforth bundle
+RUN npm run build
 RUN cd seo && npm run build
 
 RUN cat > /etc/supervisord.conf <<EOF
@@ -1031,6 +1042,7 @@ node_modules
 seo/node_modules
 .git
 db
+.db.sqlite
 *.tar
 .terraform*
 terraform*
@@ -1280,7 +1292,7 @@ terraform apply -auto-approve
 
 > ☝️ To destroy and  stop billing run `terraform destroy -auto-approve`
 
-> ☝️ To check logs run `ssh -i ~/.ssh/id_rsa ec2-user@$(terraform output instance_public_ip)`, then `sudo docker logs -n100 -f aiblog`
+> ☝️ To check logs run `ssh -i ~/.ssh/id_rsa ec2-user@$(terraform output instance_public_ip)`, then `sudo docker logs -n100 -f blogapp`
 
 Terraform config will build the Docker image locally and then copy it to the EC2 instance. This approach saves build resources (CPU/RAM) on the EC2 instance, though it increases network traffic (the image might be around 200MB). If you prefer to build the image directly on the EC2 instance, you can slightly adjust the configuration: remove `null_resource.build_image` and modify `null_resource.remote_commands` to perform the build remotely. However, note that building the image on a `t3.small` instance may still consume significant resources and can interfere with running applications. To avoid potential downtime or performance issues, building the image locally remains the recommended approach.
 
@@ -1304,7 +1316,6 @@ Cloudflare proxy: orange (enabled)
 ## Useful links
 
 * [Full source code of the project](https://github.com/devforth/adminforth-example-ai-blog)
-* [Live demo of AI BLog](https://blog-demo.adminforth.dev/admin/resource/post)
 * [AdminForth documentation](https://adminforth.dev/docs/tutorial/gettingStarted/)
 * [AdminForth GitHub](https://github.com/devforth/adminforth)
 * [Nuxt.js documentation](https://nuxt.com/docs/getting-started/introduction)
