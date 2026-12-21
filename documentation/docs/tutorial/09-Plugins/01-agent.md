@@ -599,6 +599,7 @@ Create a renderer in your app custom folder:
         {{ totalToolCalls }} tool calls,
         {{ totalUncachedInputTokens.toLocaleString() }} uncached input tokens,
         {{ totalCachedInputTokens.toLocaleString() }} cached input tokens,
+        {{ totalCacheWriteInputTokens.toLocaleString() }} cache write input tokens,
         {{ totalOutputTokens.toLocaleString() }} output tokens
       </div>
     </div>
@@ -619,6 +620,7 @@ type DebugToolCall = {
 type DebugSequence = {
   uncachedInputTokens?: number;
   cachedInputTokens?: number;
+  cacheWriteInputTokens?: number;
   outputTokens?: number;
   cachedTokens: number;
   promptTokens: number;
@@ -641,6 +643,9 @@ const totalUncachedInputTokens = computed(() =>
 );
 const totalCachedInputTokens = computed(() =>
   debugSequences.value.reduce((sum, sequence) => sum + sequenceCachedInputTokens(sequence), 0),
+);
+const totalCacheWriteInputTokens = computed(() =>
+  debugSequences.value.reduce((sum, sequence) => sum + (sequence.cacheWriteInputTokens ?? 0), 0),
 );
 const totalOutputTokens = computed(() =>
   debugSequences.value.reduce((sum, sequence) => sum + sequenceOutputTokens(sequence), 0),
