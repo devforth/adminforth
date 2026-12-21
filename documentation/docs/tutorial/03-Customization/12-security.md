@@ -241,12 +241,8 @@ server {
 Some fields should never be accessed on frontend. For example, `hashed_password` field which is always created using CLI initial app, should never be passed to frontend due to security reasons.
 If any user of system can read `hashed_password` of another user, it can lead to account compromise.
 
-To eliminate it we have 2 options:
-
-1) Do not list `password_hash` in the `columns` array of the resource. Basic mantra: If AdminForth knows nothing about field it will never pass this field to frontend and will never "touch" it in any way.
-2) Define `password_hash` in columns way but set `backendOnly`. This allows adminforth to provide full support for this field in backend but will never pass it to frontend.
-
-The second option is more explicit and should be preferred. This option is used by default in CLI-bootstrapped projects:
+To eliminate it, define such field in `columns` and set `backendOnly`. This allows AdminForth to provide full support for this field in backend but will never pass it to frontend, and it can't be used in filters, sorting or writes coming from frontend.
+CLI-bootstrapped projects define `password_hash` in this way:
 
 ```ts
 {
@@ -256,6 +252,8 @@ The second option is more explicit and should be preferred. This option is used 
   backendOnly: true,  // will never go to frontend
 }
 ```
+
+> ☝️ The column set in `auth.passwordHashField` is always `backendOnly: true`: AdminForth sets it even if the column is declared without it, and declares the column itself if it is missing in the users resource.
 
 #### Dynamically hide fields depending on user ACL / role
 

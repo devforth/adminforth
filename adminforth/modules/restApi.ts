@@ -28,7 +28,7 @@ import { afLogger } from "./logger.js";
 import { ADMINFORTH_VERSION, listify, md5hash, getLoginPromptHTML, hookResponseError, parseLooseJson, RateLimiter, checkShowIf } from './utils.js';
 
 import AdminForthAuth from "../auth.js";
-import { ActionCheckSource, AdminForthActionFront, AdminForthConfigMenuItem, AdminForthDataTypes, AdminForthFilterOperators, AdminForthResourceColumnInputCommon, AdminForthResourceFrontend, AdminForthResourcePages,
+import { ActionCheckSource, AdminForthActionFront, AdminForthConfigMenuItem, AdminForthDataTypes, AdminForthFilterOperators, AdminForthResourceColumnInputCommon, AdminForthResourceFrontend,
   AdminForthSortDirections,
    AdminUser, AllowedActionsEnum,
    AnnouncementBadgeResponse,
@@ -751,17 +751,6 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
           response.setStatus(401);
           await this.processAfterLoginFailed(normalizedUsername, null, 'rejected', extra);
           return loginAttemptError;
-        }
-
-        // if there is no passwordHashField, in columns, add it, with backendOnly and showIn: []
-        if (!userResource.dataSourceColumns.find((col) => col.name === this.adminforth.config.auth.passwordHashField)) {
-          userResource.dataSourceColumns.push({
-            name: this.adminforth.config.auth.passwordHashField,
-            backendOnly: true,
-            showIn: Object.values(AdminForthResourcePages).reduce((acc, page) => { return { ...acc, [page]: false } }, {} as ShowInResolved),
-            type: AdminForthDataTypes.STRING,
-          });
-          afLogger.info(`Adding passwordHashField to userResource, ${userResource}`);
         }
 
         const userRecord = (

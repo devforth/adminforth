@@ -46,7 +46,7 @@ export default {
   columns: [
     { name: 'id', primaryKey: true },
     { name: 'email', required: true },
-    { name: 'password_hash', showIn: { all: false } }, // Hide from UI
+    { name: 'password_hash', showIn: { all: false }, backendOnly: true }, // never goes to frontend
 
     { name: 'role' },
 
@@ -169,7 +169,7 @@ export default {
   columns: [
     { name: 'id', primaryKey: true },
     { name: 'email', required: true },
-    { name: 'password_hash', showIn: { all: false } },
+    { name: 'password_hash', showIn: { all: false }, backendOnly: true },
     { name: 'role' },
     //diff-add
     { name: 'email_confirmed', type: AdminForthDataTypes.BOOLEAN },
