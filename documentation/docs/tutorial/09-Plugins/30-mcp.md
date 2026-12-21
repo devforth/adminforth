@@ -311,7 +311,11 @@ Tool responses are trimmed to save the agent's context:
 
 - `get_resource` returns only the column properties needed to read, filter and aggregate records. The agent passes `detailed: true` to get every column property and the resource actions before it creates or updates records or runs actions.
 - `get_resource_data` rows leave out columns with `null`, empty array and empty object values, and datetimes come without milliseconds.
-- Tool outputs are serialized as YAML instead of JSON.
+- Tool outputs are serialized as compact JSON, which takes fewer tokens than YAML or indented JSON.
+
+Tools return their output only as JSON text, with no `outputSchema` and `structuredContent`: ChatGPT gives the model both, so every result would take its tokens twice, and every client reads the text when there is no `structuredContent`.
+
+A tool call fails, `isError: true`, when its endpoint answers with an HTTP status of 400 or more, or returns a non-empty `error` or `ok: false`, the way the admin panel reads a response. `error: null` is not a failure, so a status object can keep it while nothing failed. Give the error of something else, like the last run of a background job, another name, such as `syncError`, or every call that reports it fails. A record save that a `beforeSave` hook stopped with `{ ok: false, error: null }` is a success, as in the admin panel.
 
 ## Read-only mode
 
