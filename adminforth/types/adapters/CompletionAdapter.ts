@@ -63,6 +63,7 @@ export interface CompletionAdapter {
     used_tokens?: {
       input_uncached: number;
       input_cached: number;
+      input_cache_write?: number;
       output: number;
     };
   }>;
