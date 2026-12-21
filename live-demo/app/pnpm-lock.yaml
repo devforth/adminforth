@@ -10,7 +10,7 @@ importers:
     dependencies:
       '@adminforth/agent':
         specifier: ^3.8.0
-        version: 3.8.0(@adminforth/mcp@3.7.0(adminforth@4.28.22(@types/node@26.6.12)(express@5.3.0))(express@5.3.0))(@opentelemetry/api@1.9.1)(adminforth@4.28.22(@types/node@26.6.12)(express@5.3.0))(openai@7.76.0(@aws-sdk/credential-provider-node@3.973.0)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.3)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vue@3.5.38(typescript@7.0.2))(ws@8.23.3)
+        version: 3.8.0(@adminforth/mcp@3.10.4(adminforth@4.28.22(@types/node@26.6.12)(express@5.3.0))(express@5.3.0))(@opentelemetry/api@1.9.1)(adminforth@4.28.22(@types/node@26.6.12)(express@5.3.0))(openai@7.76.0(@aws-sdk/credential-provider-node@3.973.0)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.3)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vue@3.5.38(typescript@7.0.2))(ws@8.23.3)
       '@adminforth/audio-adapter-openai':
         specifier: ^1.3.8
         version: 1.3.8(@aws-sdk/credential-provider-node@3.973.0)(@smithy/signature-v4@5.7.6)(adminforth@4.28.22(@types/node@26.6.12)(express@5.3.0))(undici@7.30.5)(ws@8.23.3)(zod@4.6.7)
@@ -57,8 +57,8 @@ importers:
         specifier: ^1.2.6
         version: 1.2.6(adminforth@4.28.22(@types/node@26.6.12)(express@5.3.0))
       '@adminforth/mcp':
-        specifier: ^3.7.0
-        version: 3.7.0(adminforth@4.28.22(@types/node@26.6.12)(express@5.3.0))(express@5.3.0)
+        specifier: ^3.10.4
+        version: 3.10.4(adminforth@4.28.22(@types/node@26.6.12)(express@5.3.0))(express@5.3.0)
       '@adminforth/rich-editor':
         specifier: ^3.0.8
         version: 3.0.8(adminforth@4.28.22(@types/node@26.6.12)(express@5.3.0))
@@ -208,8 +208,8 @@ packages:
     peerDependencies:
       adminforth: ^4.7.3
 
-  '@adminforth/mcp@3.7.0':
-    resolution: {integrity: sha512-EHUEMr1S/USj8R1oD8KTm1kctVNtp5Uf/T8yiZ51co9NPEh9McSVf+WoQ+tHJq/qI2t6J6oPknYwXsAJQk/+iw==}
+  '@adminforth/mcp@3.10.4':
+    resolution: {integrity: sha512-NWOveexBc3ktMVAUXsarwmIUrQh/AlNFEImUMMAdV3ZRyOcyFjFbMUGjmC9iikrDbsNSr5FdXUVIEj9aYjG5uA==}
     engines: {node: ^22.12.0 || ^24.0.0 || ^26.0.0}
     peerDependencies:
       adminforth: ^4.22.0
@@ -741,12 +741,12 @@ packages:
     resolution: {integrity: sha512-z8QBKqdfXLPzkLQuG4xp8hrVEMm1PZ1IgxMN2sMbJiFiAKOWXnAzogXn2W4aqIBlP1ea6U5yiqVquvUNM1Cj6Q==}
     engines: {node: '>=20'}
 
-  '@modelcontextprotocol/core@2.5.0':
-    resolution: {integrity: sha512-rnEcZtyZm/TLb0jmeeHpq4vRGFqUWjwx/6Jrlp3Bd41xAIDD6V27h8E+551bI6NjRIBybN74dUA5rWdKlKeD4A==}
+  '@modelcontextprotocol/core@2.6.0':
+    resolution: {integrity: sha512-FQ6rdYfD52Nn+wQCUYi+QpHNvFfiBobEcWyUYsWCo4gbmwHoaDwaTTjRQccRW7d4MtfQgdG1JlNlkGh5OzR5bA==}
     engines: {node: '>=20'}
 
-  '@modelcontextprotocol/server@2.5.0':
-    resolution: {integrity: sha512-+dFfxiExDbgLF9rvHgEHbgXUwtl2aGjHNcnPZpnlakm8CSqGj6a47tOJhHAvyk2dwiwZurvtszEtmfrfn3iI5g==}
+  '@modelcontextprotocol/server@2.6.0':
+    resolution: {integrity: sha512-pNAHpwuJ7EhB70XxG3EQOiRSe7/LMA70OaHzK38xnoUaSl/tVxTlqE2OR3fHDcwJsPyS6wNqLMlT4pvWiG7iFg==}
     engines: {node: '>=20'}
 
   '@noble/hashes@2.4.0':
@@ -3643,9 +3643,9 @@ packages:
 
 snapshots:
 
-  '@adminforth/agent@3.8.0(@adminforth/mcp@3.7.0(adminforth@4.28.22(@types/node@26.6.12)(express@5.3.0))(express@5.3.0))(@opentelemetry/api@1.9.1)(adminforth@4.28.22(@types/node@26.6.12)(express@5.3.0))(openai@7.76.0(@aws-sdk/credential-provider-node@3.973.0)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.3)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vue@3.5.38(typescript@7.0.2))(ws@8.23.3)':
+  '@adminforth/agent@3.8.0(@adminforth/mcp@3.10.4(adminforth@4.28.22(@types/node@26.6.12)(express@5.3.0))(express@5.3.0))(@opentelemetry/api@1.9.1)(adminforth@4.28.22(@types/node@26.6.12)(express@5.3.0))(openai@7.76.0(@aws-sdk/credential-provider-node@3.973.0)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.3)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vue@3.5.38(typescript@7.0.2))(ws@8.23.3)':
     dependencies:
-      '@adminforth/mcp': 3.7.0(adminforth@4.28.22(@types/node@26.6.12)(express@5.3.0))(express@5.3.0)
+      '@adminforth/mcp': 3.10.4(adminforth@4.28.22(@types/node@26.6.12)(express@5.3.0))(express@5.3.0)
       '@langchain/core': 1.5.5(@opentelemetry/api@1.9.1)(openai@7.76.0(@aws-sdk/credential-provider-node@3.973.0)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.3)(zod@4.6.7))(ws@8.23.3)
       '@langchain/langgraph': 1.7.10(@langchain/core@1.5.5(@opentelemetry/api@1.9.1)(openai@7.76.0(@aws-sdk/credential-provider-node@3.973.0)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.3)(zod@4.6.7))(ws@8.23.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
       '@langchain/langgraph-checkpoint': 1.2.3(@langchain/core@1.5.5(@opentelemetry/api@1.9.1)(openai@7.76.0(@aws-sdk/credential-provider-node@3.973.0)(@smithy/signature-v4@5.7.6)(undici@7.30.5)(ws@8.23.3)(zod@4.6.7))(ws@8.23.3))
@@ -3793,9 +3793,9 @@ snapshots:
       adminforth: 4.28.22(@types/node@26.6.12)(express@5.3.0)
       level: 10.0.0
 
-  '@adminforth/mcp@3.7.0(adminforth@4.28.22(@types/node@26.6.12)(express@5.3.0))(express@5.3.0)':
+  '@adminforth/mcp@3.10.4(adminforth@4.28.22(@types/node@26.6.12)(express@5.3.0))(express@5.3.0)':
     dependencies:
-      '@modelcontextprotocol/server': 2.5.0
+      '@modelcontextprotocol/server': 2.6.0
       adminforth: 4.28.22(@types/node@26.6.12)(express@5.3.0)
       express: 5.3.0
       yaml: 2.9.1
@@ -4369,13 +4369,13 @@ snapshots:
     dependencies:
       zod: 4.6.7
 
-  '@modelcontextprotocol/core@2.5.0':
+  '@modelcontextprotocol/core@2.6.0':
     dependencies:
       zod: 4.6.7
 
-  '@modelcontextprotocol/server@2.5.0':
+  '@modelcontextprotocol/server@2.6.0':
     dependencies:
-      '@modelcontextprotocol/core': 2.5.0
+      '@modelcontextprotocol/core': 2.6.0
       '@opentelemetry/api': 1.9.1
       zod: 4.6.7
 
