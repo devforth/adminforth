@@ -6,50 +6,6 @@ clone:
       depth: 5
 
 steps:
-  init-secrets:
-    when:
-      - event: push
-    image: infisical/cli:0.42.3
-    environment:
-      INFISICAL_TOKEN:
-        from_secret: VAULT_TOKEN
-    commands:
-      - infisical export --domain https://vault.devforth.io/api --format=dotenv-export --env="prod" > /woodpecker/deploy.vault.env
-
-
-  release:
-    image: node:24-bookworm
-    when:
-      - event: push
-    commands:
-      - corepack enable
-      - corepack install --global pnpm@11.24.0
-      - export $(cat /woodpecker/deploy.vault.env | xargs)
-      - cd adminforth
-      - pnpm install
-      - /bin/bash ../live-demo/deploy/buildRelease.sh
-      - pnpm audit --audit-level=critical
-      
-      - pnpm exec semantic-release
-
-  slack-on-success:
-    when:
-      - event: push
-        status: success
-    image: curlimages/curl
-    commands:
-      - export $(cat /woodpecker/deploy.vault.env | xargs)
-      - cd live-demo/deploy && /bin/sh buildSlackNotify.sh success
-
-  slack-on-failure:
-    when:
-      - event: push
-        status: failure
-    image: curlimages/curl
-    commands:
-      - export $(cat /woodpecker/deploy.vault.env | xargs)
-      - cd live-demo/deploy && /bin/sh buildSlackNotify.sh failure
-
   build-live-demo:
     when:
       - event: push

@@ -1,0 +1,76 @@
+name: Release
+
+on:
+  push:
+    branches: [main, next, test]
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    environment: npm-release
+    defaults:
+      run:
+        working-directory: adminforth   # the package lives in a subfolder
+    permissions:
+      contents: write        # git tag and GitHub release
+      issues: write          # @semantic-release/github: comments and the failure issue
+      pull-requests: write   # @semantic-release/github: comments on released PRs
+      id-token: write        # npm trusted publishing (OIDC) and provenance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          check-latest: true
+          package-manager-cache: false
+      - run: corepack enable && corepack install --global pnpm@11.24.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: npm audit signatures
+      - run: pnpm audit --audit-level=critical
+      - name: Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
+        run: pnpm exec semantic-release
+
+  notify:
+    needs: release
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Notify developers channel
+        # values go through env, never inline in the script: a commit message must not run as shell code
+        env:
+          DEVELOPERS_SLACK_WEBHOOK: ${{ secrets.DEVELOPERS_SLACK_WEBHOOK }}
+          RESULT: ${{ needs.release.result }}
+          REPO: ${{ github.event.repository.name }}
+          BRANCH: ${{ github.ref_name }}
+          AUTHOR: ${{ github.event.sender.login }}
+          AVATAR: ${{ github.event.sender.avatar_url }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          COMMIT_URL: ${{ github.event.head_commit.url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          commit="_${COMMIT_MESSAGE%%$'\n'*}_ (<$COMMIT_URL|${GITHUB_SHA::8}>)"
+
+          if [ "$RESULT" = success ]; then
+            color="#36a64f"
+            text="Did a build without issues on \`$REPO/$BRANCH\`. Commit: $commit"
+          else
+            color="#8A1C12"
+            text="Broke \`$REPO/$BRANCH\` with commit $commit. <$RUN_URL|Build log>"
+          fi
+
+          jq -n --arg user "$AUTHOR" --arg icon "$AVATAR" --arg color "$color" --arg text "$text" \
+            '{username: $user, icon_url: $icon, attachments: [{color: $color, text: $text, mrkdwn_in: ["text"]}]}' \
+          | curl -sS --fail-with-body -H 'Content-Type: application/json' --data @- "$DEVELOPERS_SLACK_WEBHOOK"

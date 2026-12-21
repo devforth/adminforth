@@ -21,12 +21,16 @@ export default function LayoutWrapper(props: Props): ReactNode {
     : undefined,
   };
 
+  // docusaurus-plugin-llms writes a .md copy of every doc but the API ones (ignoreFiles: ['api/**'])
+  const markdownUrl = metadata.id.startsWith('api/') ? undefined : `${metadata.permalink.replace(/\/$/, '')}.md`;
+
   return (
     <>
       <Head>
         <script type="application/ld+json">{JSON.stringify(schema)}</script>
         <meta name="twitter:title" content={metadata.title} />
         <meta name="twitter:description" content={metadata.description} />
+        {markdownUrl && <link rel="alternate" type="text/markdown" href={markdownUrl} />}
       </Head>
       <Layout {...props} />
     </>

@@ -171,7 +171,7 @@ export const admin = new AdminForth({
     },
     {
       id: 'mysql',
-      url: 'mysql://demo:demo@localhost:3307/dev_demo',
+      url: 'mysql://demo:demo@localhost:3307/dev_demo?allowPublicKeyRetrieval=true',
     },
     {
       id: 'clickhouse',

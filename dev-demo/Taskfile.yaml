@@ -67,6 +67,7 @@ vars:
     - "adminforth-completion-adapter-google-gemini"
     - "adminforth-audio-adapter-openai"
     - "adminforth-key-value-adapter-resource"
+    - "adminforth-email-adapter-smtp"
 
   CONNECTORS:
     - "adminforth-connector-clickhouse"

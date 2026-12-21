@@ -455,6 +455,16 @@ export default class ConfigValidator implements IConfigValidator {
       if (!res.columns) {
         res.columns = [];
       }
+      // connectors write only declared columns, and the password hash must never leave the server
+      if (res.resourceId === this.inputConfig.auth?.usersResourceId) {
+        const passwordHashField = this.inputConfig.auth.passwordHashField;
+        const passwordHashColumn = resInput.columns.find((c) => c.name === passwordHashField);
+        if (passwordHashColumn) {
+          passwordHashColumn.backendOnly = true;
+        } else {
+          resInput.columns.push({ name: passwordHashField, showIn: { all: false }, backendOnly: true });
+        }
+      }
       res.columns = resInput.columns.map((inCol: AdminForthResourceColumnInput, inColIndex) => {
         const col: Partial<AdminForthResourceColumn> = { 
           ...inCol, showIn: undefined, editingNote: undefined, required: undefined, 
@@ -1054,7 +1064,24 @@ export default class ConfigValidator implements IConfigValidator {
     const errors = [];
     const warnings = [];
 
-    const newConfig: Partial<AdminForthConfig> = { 
+    // checked before resources: the users resource normalization relies on them
+    const { auth } = this.inputConfig;
+    if (auth) {
+      if ('resourceId' in auth) {
+        throw new Error(removedInV4('auth.resourceId', 'auth.usersResourceId'));
+      }
+      if (!auth.usersResourceId) {
+        throw new Error('No config.auth.usersResourceId defined');
+      }
+      if (!auth.passwordHashField) {
+        throw new Error('No config.auth.passwordHashField defined');
+      }
+      if (!auth.usernameField) {
+        throw new Error('No config.auth.usernameField defined');
+      }
+    }
+
+    const newConfig: Partial<AdminForthConfig> = {
       ...this.inputConfig,
       customization: this.validateAndNormalizeCustomization(errors),
       resources: this.validateAndNormalizeResources(errors, warnings),
@@ -1147,18 +1174,6 @@ export default class ConfigValidator implements IConfigValidator {
     // AUTH checks
 
     if (newConfig.auth) {
-      if ('resourceId' in newConfig.auth) {
-        throw new Error(removedInV4('auth.resourceId', 'auth.usersResourceId'));
-      }
-      if (!newConfig.auth.usersResourceId) {
-        throw new Error('No config.auth.usersResourceId defined');
-      }
-      if (!newConfig.auth.passwordHashField) {
-        throw new Error('No config.auth.passwordHashField defined');
-      }
-      if (!newConfig.auth.usernameField) {
-        throw new Error('No config.auth.usernameField defined');
-      }
       if (newConfig.auth.loginBackgroundImage) {
         errors.push(...this.checkCustomFileExists(newConfig.auth.loginBackgroundImage));
       }

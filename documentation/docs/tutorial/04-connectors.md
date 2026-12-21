@@ -36,6 +36,12 @@ Each pooled connection keeps at most 100 prepared statements (`maxPreparedStatem
 mysql://user:password@host:3306/database?maxPreparedStatements=500
 ```
 
+MySQL 8+ authenticates with `caching_sha2_password`, which over a connection without TLS needs the server's RSA public key. mysql2 does not fetch it by default and fails with `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`. In production connect over TLS; for a local database without TLS, allow fetching the key in the URL:
+
+```
+mysql://user:password@localhost:3306/database?allowPublicKeyRetrieval=true
+```
+
 ### Clickhouse
 ```bash
 pnpm add @adminforth/connector-clickhouse
