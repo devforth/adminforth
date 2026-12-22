@@ -664,6 +664,7 @@ export default {
       name: 'postId',
       foreignResource: {
         resourceId: 'post',
+        onDelete: 'cascade' as const,
       },
       showIn: {
         edit: false,

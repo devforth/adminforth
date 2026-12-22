@@ -582,7 +582,7 @@ The value must match the provider name (case-insensitive). AdminForth will immed
 
 The provider name is derived from the adapter class name — for example `AdminForthAdapterOauth2Google` → `google`, `AdminForthAdapterOauth2Clerk` → `clerk`.
 
-If the specified provider is not found, an error toast is shown on the login page. If `start_oauth` is provided without a value (`?start_oauth`), nothing happens and the regular login form is displayed.
+If the specified provider is not found, an error toast is shown on the login page. If `start_oauth` is provided without a value (`?start_oauth`), a warning toast is shown and the regular login form is displayed.
 
 ## Fill user full name
 
