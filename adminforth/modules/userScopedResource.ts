@@ -224,7 +224,7 @@ export default class UserScopedResource implements IScopedOperationalResource {
       await stripReadForbiddenColumns(this.columnCtx(ActionCheckSource.ShowRequest), record);
     }
     await this.runReadHooks('show', 'afterDatasourceResponse', query, records);
-    return record;
+    return record && (records[0] ?? null);
   }
 
   async list(

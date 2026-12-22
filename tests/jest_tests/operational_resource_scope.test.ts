@@ -261,6 +261,29 @@ describe('OperationalResource access tiers', () => {
     expect(scoped.calls).toMatchObject({ acl: 1, beforeList: 1, afterList: 1 });
   });
 
+  it('respects a record removed or replaced by a show hook, but not one added to an empty response', async () => {
+    const { resource } = setup();
+    const scoped = resource.asUser({} as any);
+    const useHook = (hook: (response: any[]) => void) => {
+      resource.resourceConfig.hooks.show = {
+        afterDatasourceResponse: [async ({ response }) => {
+          hook(response);
+          return { ok: true };
+        }],
+      } as any;
+    };
+    expect(await scoped.get([])).toEqual({ id: 1, name: 'John' });
+
+    useHook((response) => { response.length = 0; });
+    expect(await scoped.get([])).toBeNull();
+
+    useHook((response) => { response[0] = { id: 1, name: 'J.' }; });
+    expect(await scoped.get([])).toEqual({ id: 1, name: 'J.' });
+
+    useHook((response) => { response.push({ id: 'total' }); });
+    expect(await scoped.get([{ field: 'id', operator: 'eq', value: 2 }] as any)).toBeNull();
+  });
+
   it('normalizes scoped hook filters to arrays for list, aggregate, and count', async () => {
     const { resource } = setup();
     const hookFiltersSeen: any[] = [];
