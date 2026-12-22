@@ -13,14 +13,14 @@
     <BreadcrumbsWithButtons>
       <!-- save and cancle -->
       <Button @click="() => {cancelButtonClicked = true; $router.back()}"
-        class="af-cancel-button h-[2.125rem] px-3"
+        class="af-cancel-button h-8.5 px-3"
         variant="secondary"
       >
         {{ $t('Cancel') }}
       </Button>
       <Button  
         @click="() => saveRecord()"
-        class="af-save-button h-[2.125rem] px-3 text-lightCreateViewSaveButtonText hover:text-lightCreateViewSaveButtonTextHover dark:text-darkCreateViewSaveButtonText dark:hover:text-darkCreateViewSaveButtonTextHover"
+        class="af-save-button h-8.5 px-3 text-lightCreateViewSaveButtonText hover:text-lightCreateViewSaveButtonTextHover dark:text-darkCreateViewSaveButtonText dark:hover:text-darkCreateViewSaveButtonTextHover"
         variant="primary"
         :disabled="saving || (validatingMode && !isValid) || resourceFormRef?.isValidating"
       > 

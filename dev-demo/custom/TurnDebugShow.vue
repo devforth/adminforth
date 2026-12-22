@@ -10,25 +10,25 @@
             Sequence-by-sequence trace for this turn.
           </div>
         </div>
-        <div class="rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm dark:bg-slate-800 dark:text-slate-200">
+        <div class="rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-700 shadow-xs dark:bg-slate-800 dark:text-slate-200">
           {{ debugSequences.length }} sequence{{ debugSequences.length === 1 ? '' : 's' }}
         </div>
       </div>
 
       <div class="mt-4 grid gap-3 md:grid-cols-4">
-        <div class="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-800">
+        <div class="rounded-lg bg-white p-3 shadow-xs dark:bg-slate-800">
           <div class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Tool Calls</div>
           <div class="mt-1 text-2xl font-semibold text-slate-900 dark:text-white">{{ totalToolCalls }}</div>
         </div>
-        <div class="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-800">
+        <div class="rounded-lg bg-white p-3 shadow-xs dark:bg-slate-800">
           <div class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Final Text Sequences</div>
           <div class="mt-1 text-2xl font-semibold text-slate-900 dark:text-white">{{ finalTextSequences }}</div>
         </div>
-        <div class="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-800">
+        <div class="rounded-lg bg-white p-3 shadow-xs dark:bg-slate-800">
           <div class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Tool Sequences</div>
           <div class="mt-1 text-2xl font-semibold text-slate-900 dark:text-white">{{ toolCallSequences }}</div>
         </div>
-        <div class="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-800">
+        <div class="rounded-lg bg-white p-3 shadow-xs dark:bg-slate-800">
           <div class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Cached Prompt Tokens</div>
           <div class="mt-1 text-2xl font-semibold text-slate-900 dark:text-white">{{ formatNumber(totalCachedTokens) }}</div>
         </div>
@@ -45,7 +45,7 @@
     <details
       v-for="sequence in debugSequences"
       :key="sequence.sequenceId"
-      class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900"
+      class="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-700 dark:bg-slate-900"
     >
       <summary class="cursor-pointer list-none">
         <div class="flex flex-wrap items-start justify-between gap-3">
@@ -242,7 +242,7 @@
       </section>
     </details>
 
-    <details class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+    <details class="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-700 dark:bg-slate-900">
       <summary class="flex cursor-pointer items-center justify-between gap-3 text-sm font-semibold text-slate-900 dark:text-white">
         <span>Raw JSON</span>
         <button
@@ -253,7 +253,7 @@
           {{ copyLabel('raw-json') }}
         </button>
       </summary>
-      <pre class="mt-4 max-h-[32rem] overflow-auto rounded-lg bg-slate-950 p-4 text-xs leading-6 text-slate-100 whitespace-pre-wrap">{{ rawJson }}</pre>
+      <pre class="mt-4 max-h-128 overflow-auto rounded-lg bg-slate-950 p-4 text-xs leading-6 text-slate-100 whitespace-pre-wrap">{{ rawJson }}</pre>
     </details>
   </div>
 </template>

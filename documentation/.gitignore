@@ -11,6 +11,7 @@
 # AFCL previews, built by `npm run build:afcl`
 /afcl-preview/node_modules
 /afcl-preview/examples
+/afcl-preview/tailwind.config.mjs
 /static/afcl-preview
 
 # Misc

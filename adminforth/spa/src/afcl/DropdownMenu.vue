@@ -80,7 +80,7 @@ const currentPlacement = computed(() => flipped.value ? OPPOSITE_PLACEMENT[props
 const rootClasses = computed(() => mergeClasses('afcl-dropdown-menu relative inline-block', attrs.class as ClassNameValue));
 
 const contentClasses = computed(() => mergeClasses(
-  'afcl-dropdown-menu-content z-50 w-max min-w-[11rem] max-w-xs p-1 rounded-lg text-sm text-left',
+  'afcl-dropdown-menu-content z-50 w-max min-w-44 max-w-xs p-1 rounded-lg text-sm text-left',
   'bg-lightDropdownOptionsBackground text-lightDropdownOptionsText shadow-popover',
   'dark:bg-darkDropdownOptionsBackground dark:text-darkDropdownOptionsText dark:shadow-darkPopover',
   props.teleportToBody ? 'fixed overflow-y-auto' : ['absolute', PLACEMENT_CLASSES[currentPlacement.value]],

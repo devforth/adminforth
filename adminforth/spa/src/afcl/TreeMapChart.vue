@@ -108,7 +108,9 @@ onUnmounted(() => {
 });
 </script>
 
-<style lang="scss">
+<style>
+@reference "@/index.css";
+
 :root {
   --afcl-treemap-text: #FFFFFF;
 }
@@ -126,8 +128,8 @@ onUnmounted(() => {
     color: var(--afcl-treemap-text) !important;
   }
 
-  // the light apexcharts tooltip has a white background but no text color, so in the dark theme
-  // it inherits the light page text; the tooltip is an ink layer and takes the Tooltip tokens
+  /* the light apexcharts tooltip has a white background but no text color, so in the dark theme
+     it inherits the light page text; the tooltip is an ink layer and takes the Tooltip tokens */
   .apexcharts-tooltip.apexcharts-theme-light {
     @apply border-none rounded-md text-lightTooltipText bg-lightTooltipBackground shadow-popover dark:text-darkTooltipText dark:bg-darkTooltipBackground dark:shadow-darkPopover;
 

@@ -5,7 +5,7 @@
     role="alert"
 >
     <div class="relative w-8 h-8 flex items-center justify-center">
-        <div class="absolute af-toast-icon inline-flex items-center justify-center flex-shrink-0 rounded-lg w-full h-full" :class="variantConfig.iconClass">
+        <div class="absolute af-toast-icon inline-flex items-center justify-center shrink-0 rounded-lg w-full h-full" :class="variantConfig.iconClass">
             <component :is="variantConfig.icon" class="w-4 h-4" aria-hidden="true" />
         </div>
         <svg v-if="hasTimer" class="absolute inset-0 w-full h-full rotate-180">
@@ -31,13 +31,13 @@
         </div>
         <div v-if="toast.buttons" class="flex mt-2 gap-2 w-full ml-3">
             <div v-for="button in toast.buttons" class="af-toast-button rounded-md bg-lightButtonsBackground hover:bg-lightButtonsHover text-lightButtonsText dark:bg-darkPrimary dark:hover:bg-darkButtonsBackground  dark:text-darkButtonsText">
-                <button @click="onButtonClick(button.value)" class="px-2 py-1 rounded hover:bg-black/5 dark:hover:bg-white/10 text-sm">
+                <button @click="onButtonClick(button.value)" class="px-2 py-1 rounded-sm hover:bg-black/5 dark:hover:bg-white/10 text-sm">
                     {{ button.label }}
                 </button>
             </div>
         </div>
     </div>
-    <button @click="closeToast" type="button" class="ms-auto -mx-1.5 -my-1.5 bg-lightToastCloseIconBackground text-lightToastCloseIcon hover:text-lightToastCloseIconHover rounded-default focus:outline-none focus-visible:ring-[3px] focus-visible:ring-lightToastCloseIconFocusRing p-1.5 hover:bg-lightToastCloseIconBackgroundHover inline-flex items-center justify-center h-8 w-8 dark:text-darkToastCloseIcon dark:hover:text-darkToastCloseIconHover dark:bg-darkToastCloseIconBackground dark:hover:bg-darkToastCloseIconBackgroundHover dark:focus-visible:ring-darkToastCloseIconFocusRing" >
+    <button @click="closeToast" type="button" class="ms-auto -mx-1.5 -my-1.5 bg-lightToastCloseIconBackground text-lightToastCloseIcon hover:text-lightToastCloseIconHover rounded-default focus:outline-hidden focus-visible:ring-[3px] focus-visible:ring-lightToastCloseIconFocusRing p-1.5 hover:bg-lightToastCloseIconBackgroundHover inline-flex items-center justify-center h-8 w-8 dark:text-darkToastCloseIcon dark:hover:text-darkToastCloseIconHover dark:bg-darkToastCloseIconBackground dark:hover:bg-darkToastCloseIconBackgroundHover dark:focus-visible:ring-darkToastCloseIconFocusRing" >
         <IconX class="w-3.5 h-3.5" />
     </button>
 </div>

@@ -1,0 +1,29 @@
+/* Tailwind 4 dropped these v3 defaults; custom components of apps and plugins still rely on them */
+@layer base {
+  *, ::after, ::before, ::backdrop, ::file-selector-button { border-color: var(--color-gray-200, currentcolor); }
+  input::placeholder, textarea::placeholder { color: var(--color-gray-400); }
+  button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
+}
+
+/* native parts the browser draws itself (page scrollbar, date picker popups) follow the dark theme */
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.af-button-shadow {
+  box-shadow: 0 1px 1px rgb(24 24 27 / 0.05);
+}
+
+/* a spinner inside a button is drawn in the text color of the button, so it reads on ink and on a brand color alike */
+.afcl-button .af-spinner, .afcl-link-button .af-spinner {
+  .af-spinner-arc { fill: currentColor; }
+  .af-spinner-track { fill: currentColor; opacity: 0.2; }
+}
+
+*{
+  -moz-user-select: none;
+}

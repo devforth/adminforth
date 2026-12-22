@@ -31,7 +31,7 @@
       :class="{
         'opacity-0 ms-0 translate-x-4 flex-none': isSidebarIconOnly && !isSidebarHovering,
         'opacity-100 ms-3 translate-x-0 flex-1': !isSidebarIconOnly || (isSidebarIconOnly && isSidebarHovering),
-        '!ms-0': isChild && !item.icon && !isSidebarIconOnly,
+        'ms-0!': isChild && !item.icon && !isSidebarIconOnly,
       }"
       :style="isSidebarIconOnly ? { 
         minWidth: isChild 
@@ -47,14 +47,14 @@
     <span class="absolute flex items-center justify-center right-1 top-1/2 -translate-y-1/2" v-if="(item.badge || item.badge === 0) && showExpandedBadge ">
       <Tooltip v-if="item.badgeTooltip">
         <div class="af-badge inline-flex items-center justify-center h-5 px-1.5 ms-2 text-[11px] font-medium tabular-nums rounded-full bg-lightAnnouncementBG dark:bg-darkAnnouncementBG 
-        fill-lightAnnouncementText dark:fill-darkAnnouncementText text-lightAnnouncementText dark:text-darkAnnouncementText min-w-[1.25rem] max-w-[3rem]">{{ item.badge }}</div>
+        fill-lightAnnouncementText dark:fill-darkAnnouncementText text-lightAnnouncementText dark:text-darkAnnouncementText min-w-5 max-w-12">{{ item.badge }}</div>
         <template #tooltip>
           {{ item.badgeTooltip }}
         </template>
       </Tooltip>
       <template v-else>
         <div class="af-badge inline-flex items-center justify-center h-5 px-1.5 ms-2 text-[11px] font-medium tabular-nums rounded-full bg-lightAnnouncementBG dark:bg-darkAnnouncementBG 
-        fill-lightAnnouncementText dark:fill-darkAnnouncementText text-lightAnnouncementText dark:text-darkAnnouncementText min-w-[1.25rem] max-w-[3rem]">{{ item.badge }}</div>
+        fill-lightAnnouncementText dark:fill-darkAnnouncementText text-lightAnnouncementText dark:text-darkAnnouncementText min-w-5 max-w-12">{{ item.badge }}</div>
       </template>
     </span>
     <div v-if="(item.badge || item.badge === 0) && isSidebarIconOnly && !isSidebarHovering"  class="af-badge absolute right-0.5 bottom-1 -translate-y-1/2 inline-flex items-center justify-center h-2 w-2 text-sm font-medium rounded-full bg-lightAnnouncementBG dark:bg-darkAnnouncementBG 

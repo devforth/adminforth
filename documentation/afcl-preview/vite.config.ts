@@ -1,7 +1,6 @@
 import { defineConfig, type Plugin } from 'vite';
 import vue from '@vitejs/plugin-vue';
-import tailwindcss from 'tailwindcss';
-import autoprefixer from 'autoprefixer';
+import tailwindcss from '@tailwindcss/vite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +16,12 @@ const spaDir = path.join(previewDir, '../../adminforth/spa');
 const spaSrc = path.join(spaDir, 'src');
 const afclDir = path.join(spaSrc, 'afcl');
 const stubs = path.join(previewDir, 'stubs.ts');
+
+// @config of preview.css needs a file: the default theme of an app, as codeInjector writes it for an app
+fs.writeFileSync(path.join(previewDir, 'tailwind.config.mjs'), `export default ${JSON.stringify({
+  content: [`${spaSrc}/{afcl,components}/**/*.{vue,ts}`, `${previewDir}/{mount.ts,examples/*.vue}`],
+  theme: { extend: new StylesGenerator({}).mergeStyles() },
+})};\n`);
 
 const PREVIEW_RE = /<AfclPreview id="([^"]+)"[^>]*>([\s\S]*?)<\/AfclPreview>/g;
 const CODE_BLOCK_RE = /```(\w+)[^\n]*\n([\s\S]*?)```/g;
@@ -79,27 +84,16 @@ export default defineConfig({
   // mount.js is loaded by the docs pages, so the URLs of its chunks and fonts are absolute
   base: '/afcl-preview/',
   // custom element mode puts the styles of a component into the component, Vue adds them to the shadow root of the example
-  plugins: [docsExamples(), vue({ customElement: true })],
+  plugins: [tailwindcss(), docsExamples(), vue({ customElement: true })],
   resolve: {
     alias: [
       // the core store and frontend API bring the router and API client along, previews get stand-ins
       { find: /^.*\/stores\/core$/, replacement: stubs },
       { find: '@/adminforth', replacement: stubs },
+      // `@reference "@/index.css"` of AFCL components gets the theme of the previews
+      { find: '@/index.css', replacement: path.join(previewDir, 'preview.css') },
       { find: '@', replacement: spaSrc },
     ],
-  },
-  css: {
-    postcss: {
-      plugins: [
-        tailwindcss({
-          content: [`${spaSrc}/{afcl,components}/**/*.{vue,ts}`, `${previewDir}/{mount.ts,examples/*.vue}`],
-          // the dark class is on the custom element of an example, its styles live in its shadow root
-          darkMode: ['variant', ':host(.dark) &'],
-          theme: { extend: new StylesGenerator({}).mergeStyles() },
-        }),
-        autoprefixer(),
-      ],
-    },
   },
   build: {
     outDir: '../static/afcl-preview',

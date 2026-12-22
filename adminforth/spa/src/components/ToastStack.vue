@@ -1,6 +1,6 @@
 <template>
   <!-- the padding leaves room for the shadows, the list scrolls inside max-h -->
-  <div class="af-toast-stack fixed bottom-0 z-[100] flex flex-col-reverse max-h-[50vh] overflow-y-auto p-5 pointer-events-none [scrollbar-width:none] [mask-image:linear-gradient(transparent,black_1.25rem)]">
+  <div class="af-toast-stack fixed bottom-0 z-100 flex flex-col-reverse max-h-[50vh] overflow-y-auto p-5 pointer-events-none scrollbar-none mask-[linear-gradient(transparent,black_1.25rem)]">
     <TransitionGroup
       tag="ol"
       class="relative shrink-0 w-96 max-w-[calc(100vw-2.5rem)] pointer-events-auto transition-[height] duration-300 ease-out"

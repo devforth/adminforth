@@ -5,7 +5,7 @@
     :role="dangerous ? 'alertdialog' : 'dialog'"
     :aria-labelledby="titleId"
     :beforeCloseFunction="() => { modalStore.onAcceptFunction(false); modalStore.isOpened = false; }"
-    backgroundCustomClasses="z-[998]"
+    backgroundCustomClasses="z-998"
   >
     <div class="flex flex-col gap-3 px-5 py-[18px]">
       <div class="flex items-start gap-3">

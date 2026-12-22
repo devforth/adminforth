@@ -33,7 +33,7 @@ Now create file `ApartsPie.vue` in the `custom` folder of your project:
 
 ```html title="./custom/ApartsPie.vue"
 <template>
-    <div class="max-w-sm w-full bg-white rounded-lg shadow dark:bg-gray-800 p-4 md:p-4 mb-5">
+    <div class="max-w-sm w-full bg-white rounded-lg shadow-sm dark:bg-gray-800 p-4 md:p-4 mb-5">
       <PieChart
         v-if="data.length"
         :data="rooms" 
@@ -383,7 +383,7 @@ A minimal page which implements the contract:
 <template>
   <div class="flex items-center justify-center min-h-screen bg-lightHtml dark:bg-darkHtml">
     <Spinner v-if="oauthRedirecting" class="w-10 h-10" />
-    <div v-show="!oauthRedirecting" class="w-full max-w-[400px] p-6 bg-lightLoginViewBackground dark:bg-darkLoginViewBackground rounded-default shadow">
+    <div v-show="!oauthRedirecting" class="w-full max-w-[400px] p-6 bg-lightLoginViewBackground dark:bg-darkLoginViewBackground rounded-default shadow-sm">
       <component
         v-for="(c, index) in coreStore.config?.loginPageInjections.panelHeader"
         :key="`panel-header-${index}`"
@@ -696,7 +696,7 @@ Minimal component example (decorate default row with a border):
 
 ```vue title="/custom/ApartRowRenderer.vue"
 <template>
-  <tr class="border border-gray-200 dark:border-gray-700 rounded-sm">
+  <tr class="border border-gray-200 dark:border-gray-700 rounded-xs">
     <slot />
   </tr>
   
@@ -806,7 +806,7 @@ The header lays out by its own width, not by the width of the screen, because th
 
 Buttons of bulk actions show up in a floating bar in place of the pagination when rows are checked, so they never push the components, the buttons or the table around.
 
-The header is a Tailwind [size container](https://github.com/tailwindlabs/tailwindcss-container-queries) named `header`, so a component can follow it with `@4xl/header:` variants. For example, a search input fills its row on a narrow header and gets a fixed width in the single row of a wide one:
+The header is a Tailwind [size container](https://tailwindcss.com/docs/responsive-design#container-queries) named `header`, so a component can follow it with `@4xl/header:` variants. For example, a search input fills its row on a narrow header and gets a fixed width in the single row of a wide one:
 
 ```html title="./custom/UniversalQuickSearch.vue"
 <template>

@@ -15,11 +15,11 @@ export const PICKER_BOX_OPEN_CLASSES = `
 `;
 
 export const PICKER_TEXT_CLASSES = `
-  text-sm leading-5 tabular-nums focus:outline-none disabled:cursor-not-allowed
+  text-sm leading-5 tabular-nums focus:outline-hidden disabled:cursor-not-allowed
   text-lightDatePickerButtonText placeholder-lightDatePickerPlaceHolder
   dark:text-darkDatePickerButtonText dark:placeholder-darkDatePickerPlaceHolder
 `;
 
 export const PICKER_ICON_CLASSES = `
-  absolute inset-y-0 start-2.5 my-auto w-4 h-4 pointer-events-none text-lightDatePickerIcon dark:text-darkDatePickerIcon
+  absolute inset-y-0 inset-s-2.5 my-auto w-4 h-4 pointer-events-none text-lightDatePickerIcon dark:text-darkDatePickerIcon
 `;

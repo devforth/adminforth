@@ -1,6 +1,6 @@
 <template>
   <div class="min-h-screen bg-slate-100 p-6 dark:bg-slate-900">
-    <div class="mx-auto w-full max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+    <div class="mx-auto w-full max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-700 dark:bg-slate-800">
       <h1 class="text-xl font-semibold text-slate-900 dark:text-white">
         Public page
       </h1>

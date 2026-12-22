@@ -22,7 +22,7 @@
           <PieChart class="w-36 shrink-0" :data="topCountries" :options="pieOptions('pie')" />
           <ul :class="LEGEND_CLASS">
             <li v-for="country in topCountries" :key="country.label" class="flex items-center gap-2">
-              <span class="h-2 w-2 shrink-0 rounded-sm" :style="{ backgroundColor: country.color }"></span>
+              <span class="h-2 w-2 shrink-0 rounded-xs" :style="{ backgroundColor: country.color }"></span>
               <CountryFlag :countryCode="country.label" size="sm" />
               {{ country.label }}
               <span :class="LEGEND_VALUE_CLASS">{{ country.amount }}</span>
@@ -43,7 +43,7 @@
           </div>
           <ul :class="LEGEND_CLASS">
             <li v-for="rooms in apartsCountsByRooms" :key="rooms.label" class="flex items-center gap-2">
-              <span class="h-2 w-2 shrink-0 rounded-sm" :style="{ backgroundColor: rooms.color }"></span>
+              <span class="h-2 w-2 shrink-0 rounded-xs" :style="{ backgroundColor: rooms.color }"></span>
               {{ rooms.label }}
               <span :class="LEGEND_VALUE_CLASS">{{ rooms.amount }}</span>
             </li>
@@ -76,7 +76,7 @@
         <dl class="flex flex-wrap gap-x-8 gap-y-2">
           <div v-for="total in countTotals" :key="total.label">
             <dt class="flex items-center gap-1.5 text-xs text-lightCardDescription dark:text-darkCardDescription">
-              <span class="h-2 w-2 rounded-sm" :style="{ backgroundColor: total.color }"></span>
+              <span class="h-2 w-2 rounded-xs" :style="{ backgroundColor: total.color }"></span>
               {{ total.label }}
             </dt>
             <dd :class="VALUE_CLASS">{{ total.value }}</dd>

@@ -12,14 +12,14 @@
     <BreadcrumbsWithButtons>
       <!-- save and cancle -->
       <Button @click="() => {cancelButtonClicked = true; $router.back()}"
-        class="h-[2.125rem] px-3 text-lightEditViewButtonText dark:text-darkEditViewButtonText"
+        class="h-8.5 px-3 text-lightEditViewButtonText dark:text-darkEditViewButtonText"
         variant="secondary"
       >
         {{ $t('Cancel') }}
       </Button>
       <Button
         @click="() => saveRecord()"
-        class="h-[2.125rem] px-3 text-sm text-lightEditViewSaveButtonText hover:text-lightEditViewSaveButtonTextHover dark:text-darkEditViewSaveButtonText dark:hover:text-darkEditViewSaveButtonTextHover"
+        class="h-8.5 px-3 text-sm text-lightEditViewSaveButtonText hover:text-lightEditViewSaveButtonTextHover dark:text-darkEditViewSaveButtonText dark:hover:text-darkEditViewSaveButtonTextHover"
         :disabled="saving || (validatingMode && !isValid) || resourceFormRef?.isValidating"
         variant="primary"
       >

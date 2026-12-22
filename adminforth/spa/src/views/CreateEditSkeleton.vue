@@ -6,7 +6,7 @@
         :key="i"
         class="flex items-center h-[58px]"
       >
-        <div class="w-56 flex-shrink-0 px-5 flex items-center">
+        <div class="w-56 shrink-0 px-5 flex items-center">
           <Skeleton class="w-24 h-[10px]" />
         </div>
 

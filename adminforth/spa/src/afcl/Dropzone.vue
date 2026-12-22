@@ -39,7 +39,7 @@
                 class="text-sm text-lightDropzoneIcon dark:text-darkDropzoneIcon  bg-lightDropzoneBackgroundHover dark:bg-darkDropzoneBackgroundHover rounded-default 
                       flex items-center gap-1 px-2 py-1 group"
               >
-                <IconFile class="w-4 h-4 flex-shrink-0" />
+                <IconFile class="w-4 h-4 shrink-0" />
                 <span
                   class="truncate max-w-[200px]"
                   :title="file.name"

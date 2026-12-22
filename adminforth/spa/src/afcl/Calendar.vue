@@ -1,12 +1,12 @@
 <template>
-  <div class="afcl-calendar w-[16.5rem] p-3 text-lightDatePickerCalendarText dark:text-darkDatePickerCalendarMainText">
+  <div class="afcl-calendar w-66 p-3 text-lightDatePickerCalendarText dark:text-darkDatePickerCalendarMainText">
     <div class="afcl-calendar-header flex items-center justify-between gap-1 mb-2">
       <button type="button" :class="NAV_BUTTON_CLASSES" :aria-label="$t(VIEW_STEPS[view].previousLabel)" @click="turnPage(-1)">
         <IconChevronLeft class="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
       </button>
       <button
         type="button"
-        class="afcl-calendar-title h-7 px-2 rounded-md text-sm font-semibold capitalize tabular-nums focus:outline-none focus-visible:ring-[3px] focus-visible:ring-lightFocusRing dark:focus-visible:ring-darkFocusRing enabled:hover:bg-lightDatePickerCalendarArrowButtonBackgroundHover dark:enabled:hover:bg-darkDatePickerCalendarArrowButtonBackgroundHover"
+        class="afcl-calendar-title h-7 px-2 rounded-md text-sm font-semibold capitalize tabular-nums focus:outline-hidden focus-visible:ring-[3px] focus-visible:ring-lightFocusRing dark:focus-visible:ring-darkFocusRing enabled:hover:bg-lightDatePickerCalendarArrowButtonBackgroundHover dark:enabled:hover:bg-darkDatePickerCalendarArrowButtonBackgroundHover"
         :disabled="view === 'years'"
         @click="view = view === 'days' ? 'months' : 'years'"
       >
@@ -40,7 +40,7 @@
         :aria-pressed="cell.value === selectedValue"
         :aria-current="cell.value === todayValue ? 'date' : undefined"
         :class="[
-          'afcl-calendar-cell rounded-md tabular-nums capitalize focus:outline-none focus-visible:relative focus-visible:ring-[3px] focus-visible:ring-lightFocusRing dark:focus-visible:ring-darkFocusRing',
+          'afcl-calendar-cell rounded-md tabular-nums capitalize focus:outline-hidden focus-visible:relative focus-visible:ring-[3px] focus-visible:ring-lightFocusRing dark:focus-visible:ring-darkFocusRing',
           view === 'days' ? 'h-7 text-[12.5px]' : 'h-full text-sm',
           cell.value === selectedValue
             ? 'font-medium bg-lightDatePickerCalendarDateActiveButtonBackground text-lightDatePickerCalendarDateActiveButtonText dark:bg-darkDatePickerCalendarDateActiveButtonBackground dark:text-darkDatePickerCalendarDateActiveButtonText'
@@ -78,13 +78,13 @@ const emit = defineEmits<{
   'update:modelValue': [day: string | null],
 }>();
 
-const NAV_BUTTON_CLASSES = `flex items-center justify-center w-7 h-7 rounded-md focus:outline-none focus-visible:ring-[3px]
+const NAV_BUTTON_CLASSES = `flex items-center justify-center w-7 h-7 rounded-md focus:outline-hidden focus-visible:ring-[3px]
   bg-lightDatePickerCalendarArrowButtonBackground hover:bg-lightDatePickerCalendarArrowButtonBackgroundHover focus-visible:ring-lightFocusRing
   dark:bg-darkDatePickerCalendarArrowButtonBackground dark:hover:bg-darkDatePickerCalendarArrowButtonBackgroundHover dark:focus-visible:ring-darkFocusRing`;
 
 // months and years fill the height of six weeks of days (a row of names, six rows of days, gaps), so the calendar
 // does not jump when its view changes
-const MONTHS_GRID_CLASSES = 'grid-cols-3 grid-rows-4 h-[12.75rem]';
+const MONTHS_GRID_CLASSES = 'grid-cols-3 grid-rows-4 h-51';
 const YEARS_PER_PAGE = 12;
 // six weeks, so the calendar keeps its height while paging through months
 const DAY_CELLS = 42;

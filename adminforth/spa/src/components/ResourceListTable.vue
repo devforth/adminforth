@@ -58,7 +58,7 @@
               </div>
 
               <span
-                class="inline-flex items-center justify-center min-w-[1rem] h-4 ms-1 px-1 rounded-full text-[10px] font-semibold tabular-nums bg-lightButtonGroupActiveBackground text-lightButtonGroupActiveText dark:bg-darkButtonGroupActiveBackground dark:text-darkButtonGroupActiveText"
+                class="inline-flex items-center justify-center min-w-4 h-4 ms-1 px-1 rounded-full text-[10px] font-semibold tabular-nums bg-lightButtonGroupActiveBackground text-lightButtonGroupActiveText dark:bg-darkButtonGroupActiveBackground dark:text-darkButtonGroupActiveText"
                 v-if="sort.findIndex((s: any) => s.field === c.name) !== -1 && sort?.length > 1"
               >
                 {{ sort.findIndex((s: any) => s.field === c.name) + 1 }}
@@ -305,7 +305,7 @@
           type="text"
           v-model="pageInput"
           :style="{ width: `${Math.max(1, pageInput.length+4)}ch` }"
-          class="af-pagination-input min-w-[34px] h-[22px] px-1 outline-none rounded-[4px] text-[13px] font-medium tabular-nums text-center text-lightListTablePaginationCurrentPageText bg-lightPrimaryOpacity border border-lightPrimary dark:border-darkPrimary dark:text-darkListTablePaginationCurrentPageText dark:bg-darkPrimaryOpacity focus:ring-2 focus:ring-lightListTablePaginationFocusRing dark:focus:ring-darkListTablePaginationFocusRing"
+          class="af-pagination-input min-w-[34px] h-[22px] px-1 outline-hidden rounded-[4px] text-[13px] font-medium tabular-nums text-center text-lightListTablePaginationCurrentPageText bg-lightPrimaryOpacity border border-lightPrimary dark:border-darkPrimary dark:text-darkListTablePaginationCurrentPageText dark:bg-darkPrimaryOpacity focus:ring-2 focus:ring-lightListTablePaginationFocusRing dark:focus:ring-darkListTablePaginationFocusRing"
           @keydown="onPageKeydown($event)"
           @blur="validatePageInput()"
         />
@@ -375,7 +375,7 @@
         class="text-sm min-w-20 af-page-size-button" 
         classesForInput="
         af-page-size-btn h-7 min-h-0 py-1 pl-2.5 pr-7 text-left text-sm font-medium transition-all 
-        outline-none cursor-pointer af-button-shadow rounded-default bg-lightListViewButtonBackground 
+        outline-hidden cursor-pointer af-button-shadow rounded-default bg-lightListViewButtonBackground 
         text-lightListViewButtonText border-lightListViewButtonBorder 
         dark:bg-darkListViewButtonBackground dark:text-darkListViewButtonText dark:border-darkListViewButtonBorder 
         hover:bg-lightListViewButtonBackgroundHover hover:text-lightListViewButtonTextHover 
@@ -418,7 +418,7 @@ import { Select } from '@/afcl';
 
 const TABLE_CLASSES = 'w-full text-[13px] text-left rtl:text-right text-lightListTableText dark:text-darkListTableText rounded-default';
 const HEADER_ROW_CLASSES = 'border-b border-lightListBorder dark:border-darkListBorder t-header sticky z-20 top-0 text-xs text-lightListTableHeadingText bg-lightListTableHeading dark:bg-darkListTableHeading dark:text-darkListTableHeadingText';
-const PAGINATION_BUTTON_CLASSES = 'flex items-center h-[26px] text-[13px] font-medium tabular-nums text-lightListTablePaginationText enabled:hover:bg-lightListTablePaginationBackgoroundHover enabled:hover:text-lightListTablePaginationTextHover focus:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-lightListTablePaginationFocusRing dark:text-darkListTablePaginationText dark:enabled:hover:bg-darkListTablePaginationBackgoroundHover dark:enabled:hover:text-darkListTablePaginationTextHover dark:focus-visible:ring-darkListTablePaginationFocusRing disabled:opacity-50';
+const PAGINATION_BUTTON_CLASSES = 'flex items-center h-[26px] text-[13px] font-medium tabular-nums text-lightListTablePaginationText enabled:hover:bg-lightListTablePaginationBackgoroundHover enabled:hover:text-lightListTablePaginationTextHover focus:outline-hidden focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-lightListTablePaginationFocusRing dark:text-darkListTablePaginationText dark:enabled:hover:bg-darkListTablePaginationBackgoroundHover dark:enabled:hover:text-darkListTablePaginationTextHover dark:focus-visible:ring-darkListTablePaginationFocusRing disabled:opacity-50';
 const SKELETON_COLUMNS_COUNT = 5;
 
 const coreStore = useCoreStore();
@@ -853,7 +853,9 @@ watch(() => props.rows, () => {
 
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
+@reference "@/index.css";
+
 input[type="checkbox"][disabled] {
   @apply opacity-50;
 }

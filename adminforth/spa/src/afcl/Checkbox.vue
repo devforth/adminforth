@@ -8,11 +8,11 @@
         :disabled="props.disabled"
         @change="$emit('update:modelValue', ($event.target as HTMLInputElement).checked)"
         class="peer appearance-none min-w-4 min-h-4 bg-lightCheckboxBgUnchecked border border-lightCheckboxBorderColor rounded shadow-customLight checked:bg-lightCheckboxBgChecked checked:border-lightCheckboxBgChecked
-                        focus:outline-none focus-visible:ring-lightFocusRing dark:focus-visible:ring-darkFocusRing
+                        focus:outline-hidden focus-visible:ring-lightFocusRing dark:focus-visible:ring-darkFocusRing
                         focus-visible:ring-[3px] focus-visible:ring-offset-0 dark:bg-darkCheckboxBgUnchecked dark:border-darkCheckboxBorderColor dark:checked:bg-darkCheckboxBgChecked dark:checked:border-darkCheckboxBgChecked cursor-pointer transition-colors"
         >     
         <div class="pointer-events-none absolute text-lightCheckboxIconColor dark:text-darkCheckboxIconColor leading-none peer-checked:block hidden">
-          <IconCheck class="w-3 h-3 [&_g]:[stroke-width:3]" />
+          <IconCheck class="w-3 h-3 [&_g]:stroke-3" />
         </div> 
     </div>
     <label :for="id" class="ms-2 text-sm text-lightTextLabel dark:text-darkTextLabel">

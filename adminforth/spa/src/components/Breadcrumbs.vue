@@ -1,5 +1,5 @@
 <template>
-  <nav class="flex items-center min-h-[2.25rem]" aria-label="Breadcrumb">
+  <nav class="flex items-center min-h-9" aria-label="Breadcrumb">
       <ol class="flex min-w-0 items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
         <li class="inline-flex shrink-0 items-center">
           <RouterLink :to="{name: 'home'}" class="inline-flex items-center text-sm text-lightBreadcrumbsHomepageText hover:text-lightBreadcrumbsHomepageTextHover dark:text-darkBreadcrumbsHomepageText dark:hover:text-darkBreadcrumbsHomepageTextHover">

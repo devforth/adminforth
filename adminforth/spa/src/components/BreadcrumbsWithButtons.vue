@@ -6,7 +6,7 @@
         <!-- a record title of show and edit takes the room it needs and the buttons go under it, a resource title gives way to the buttons -->
         <Breadcrumbs :class="$route.params.primaryKey ? 'min-w-0 flex-auto' : 'min-w-24 flex-1'" />
         <!-- filters take a full row under the title and the buttons, a wide header keeps all in one row -->
-        <div v-if="$slots.filters" class="order-last basis-full flex flex-wrap items-center gap-2 @4xl/header:order-none @4xl/header:basis-auto @4xl/header:ms-auto">
+        <div v-if="$slots.filters" class="order-last basis-full flex flex-wrap items-center gap-2 @4xl/header:order-0 @4xl/header:basis-auto @4xl/header:ms-auto">
           <slot name="filters"></slot>
         </div>
         <div class="flex items-center gap-2 flex-wrap">

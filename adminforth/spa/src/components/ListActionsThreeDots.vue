@@ -3,7 +3,7 @@
     v-model:open="showMenu"
     placement="bottom-end"
     teleportToBody
-    :contentClass="['af-list-actions-three-dots z-40 min-w-[10rem]', THREE_DOTS_MENU_CONTENT_CLASSES]"
+    :contentClass="['af-list-actions-three-dots z-40 min-w-40', THREE_DOTS_MENU_CONTENT_CLASSES]"
   >
     <template #trigger>
       <Button variant="ghost" size="sm" iconOnly>

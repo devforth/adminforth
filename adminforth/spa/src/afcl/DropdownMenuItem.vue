@@ -57,7 +57,7 @@ const restAttrs = computed(() => {
 });
 
 const classes = computed(() => mergeClasses(
-  'afcl-dropdown-menu-item flex w-full items-center gap-2 px-3 py-2 rounded-md text-sm cursor-pointer select-none outline-none transition-colors',
+  'afcl-dropdown-menu-item flex w-full items-center gap-2 px-3 py-2 rounded-md text-sm cursor-pointer select-none outline-hidden transition-colors',
   // an expanded row (submenu or accordion trigger) stays highlighted
   'aria-expanded:bg-lightDropdownOptionsHoverBackground dark:aria-expanded:bg-darkDropdownOptionsHoverBackground',
   !props.disabled && [

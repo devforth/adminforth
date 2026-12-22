@@ -1,9 +1,9 @@
 <template>
   <a v-if="url && SAFE_URL_RE.test(url)" :href="url"
-    class="text-blue-500 hover:underline overflow-ellipsis overflow-hidden whitespace-nowrap inline-block max-w-full"
+    class="text-blue-500 hover:underline text-ellipsis overflow-hidden whitespace-nowrap inline-block max-w-full"
   >{{ url }}</a>
   <span v-else-if="url"
-    class="overflow-ellipsis overflow-hidden whitespace-nowrap inline-block max-w-full"
+    class="text-ellipsis overflow-hidden whitespace-nowrap inline-block max-w-full"
   >{{ url }}</span>
 </template>
 

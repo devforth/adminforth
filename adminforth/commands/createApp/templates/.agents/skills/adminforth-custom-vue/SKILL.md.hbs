@@ -55,6 +55,10 @@ not wait for a follow-up prompt about styling or dark mode.
    screen, so a page or panel which splits into columns is a Tailwind size container: `@container` on its
    root and `@md:`, `@4xl:` variants on the grid instead of `md:`, `lg:`. Give the grid `grid-cols-1` as its
    base, otherwise a wide chart or table stretches the single column past the page.
+10. **`@apply` and `theme()` need `@reference "@/index.css";`.** Tailwind 4 builds every `<style>` block and
+   `.css` file on its own, so that line comes first in any of them which uses `@apply` or `theme()`. Write
+   such a block as plain `<style>`, not `lang="scss"`: Tailwind skips Sass blocks and leaves `@apply` in the
+   CSS as it is.
 
 ## Dark Theme Self-Check
 

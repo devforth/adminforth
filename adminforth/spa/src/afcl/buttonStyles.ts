@@ -7,7 +7,7 @@ export type ButtonSize = 'md' | 'sm';
 
 export const buttonBaseStyles = `
   flex items-center justify-center
-  gap-1.5 border focus-visible:ring-[3px] focus:outline-none
+  gap-1.5 border focus-visible:ring-[3px] focus:outline-hidden
   font-medium rounded-default whitespace-nowrap
   text-sm leading-5 px-3.5 py-1.5 text-center transition-colors duration-150
 `;
@@ -84,7 +84,7 @@ export const buttonSizeStyles: Record<ButtonSize, string> = {
 
 // a square button with one icon in the slot
 export const buttonIconOnlyStyles: Record<ButtonSize, string> = {
-  md: 'h-[2.125rem] w-[2.125rem] shrink-0 p-0 [&>svg]:w-4 [&>svg]:h-4',
+  md: 'h-8.5 w-8.5 shrink-0 p-0 [&>svg]:w-4 [&>svg]:h-4',
   sm: 'w-7 shrink-0 p-0 [&>svg]:w-4 [&>svg]:h-4',
 };
 

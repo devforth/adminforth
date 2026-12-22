@@ -1,5 +1,5 @@
 <template>
-  <div class="m-6 mt-14 w-full max-w-2xl rounded-2xl border border-slate-200 bg-white/80 p-5 shadow-sm backdrop-blur-sm">
+  <div class="m-6 mt-14 w-full max-w-2xl rounded-2xl border border-slate-200 bg-white/80 p-5 shadow-xs backdrop-blur-xs">
     <div class="grid gap-4 md:grid-cols-2">
       <section class="rounded-xl border border-slate-200 bg-slate-50 p-4">
         <div class="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -96,7 +96,7 @@
       </div>
       <textarea
         v-model="lastApiOutput"
-        class="h-72 w-full resize-y rounded-lg border border-slate-300 bg-white p-3 font-mono text-xs text-slate-700 outline-none"
+        class="h-72 w-full resize-y rounded-lg border border-slate-300 bg-white p-3 font-mono text-xs text-slate-700 outline-hidden"
         readonly
       />
     </section>

@@ -16,7 +16,7 @@
       :value="modelValue"
       aria-describedby="helper-text-explanation"
       :aria-invalid="invalid || undefined"
-      class="afcl-input  inline-flex bg-lightInputBackground text-lightInputText dark:text-darkInputText border rounded-0 shadow-customLight focus:outline-none focus:ring-[3px]
+      class="afcl-input  inline-flex bg-lightInputBackground text-lightInputText dark:text-darkInputText border rounded-0 shadow-customLight focus:outline-hidden focus:ring-[3px]
       block w-20 px-2.5 py-1.5 leading-5 dark:bg-darkInputBackground placeholder-lightInputPlaceholderText dark:placeholder-darkInputPlaceholderText dark:text-darkInputText translate-y-0 transition-colors disabled:cursor-not-allowed"
       :class="[
         invalid

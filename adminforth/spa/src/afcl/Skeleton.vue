@@ -1,5 +1,5 @@
 <template>
-    <div v-if="type === 'image'" role="status" class="flex animate-pulse items-center justify-center bg-lightSkeletonBackgroundColor rounded dark:bg-darkSkeletonBackgroundColor">
+    <div v-if="type === 'image'" role="status" class="flex animate-pulse items-center justify-center bg-lightSkeletonBackgroundColor rounded-sm dark:bg-darkSkeletonBackgroundColor">
         <IconImage class="w-10 h-10 text-lightSkeletonIconColor dark:text-darkSkeletonIconColor" />
     </div>
     <div v-else-if="type === 'video'" role="status" class="flex items-center justify-center max-w-sm bg-lightSkeletonBackgroundColor rounded-lg animate-pulse dark:bg-darkSkeletonBackgroundColor">

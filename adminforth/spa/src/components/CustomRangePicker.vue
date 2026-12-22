@@ -4,7 +4,7 @@
       :min="min != null ? minFormatted : undefined"
       :max="max != null ? maxFormatted : undefined"
       type="number" aria-describedby="helper-text-explanation"
-      class="flex-1 bg-lightRangePickerInputBackground border border-lightRangePickerInputBorder text-lightRangePickerInputText placeholder-lightRangePickerInputPlaceholder text-sm rounded-default shadow-customLight focus:outline-none focus:ring-[3px] focus:ring-lightInputFocusRing focus:border-lightInputFocusBorder block w-20 px-2.5 py-1.5 leading-5 dark:bg-darkRangePickerInputBackground dark:border-darkRangePickerInputBorder dark:placeholder-darkRangePickerInputPlaceholder dark:text-darkRangePickerInputText dark:focus:ring-darkInputFocusRing dark:focus:border-darkInputFocusBorder"
+      class="flex-1 bg-lightRangePickerInputBackground border border-lightRangePickerInputBorder text-lightRangePickerInputText placeholder-lightRangePickerInputPlaceholder text-sm rounded-default shadow-customLight focus:outline-hidden focus:ring-[3px] focus:ring-lightInputFocusRing focus:border-lightInputFocusBorder block w-20 px-2.5 py-1.5 leading-5 dark:bg-darkRangePickerInputBackground dark:border-darkRangePickerInputBorder dark:placeholder-darkRangePickerInputPlaceholder dark:text-darkRangePickerInputText dark:focus:ring-darkInputFocusRing dark:focus:border-darkInputFocusBorder"
       :placeholder="$t('From')"
       v-model="start"
     >
@@ -13,7 +13,7 @@
       :min="min != null ? minFormatted : undefined"
       :max="max != null ? maxFormatted : undefined"
       type="number" aria-describedby="helper-text-explanation"
-      class="flex-1 bg-lightRangePickerInputBackground border border-lightRangePickerInputBorder text-lightRangePickerInputText placeholder-lightRangePickerInputPlaceholder text-sm rounded-default shadow-customLight focus:outline-none focus:ring-[3px] focus:ring-lightInputFocusRing focus:border-lightInputFocusBorder block w-20 px-2.5 py-1.5 leading-5 dark:bg-darkRangePickerInputBackground dark:border-darkRangePickerInputBorder dark:placeholder-darkRangePickerInputPlaceholder dark:text-darkRangePickerInputText dark:focus:ring-darkInputFocusRing dark:focus:border-darkInputFocusBorder"
+      class="flex-1 bg-lightRangePickerInputBackground border border-lightRangePickerInputBorder text-lightRangePickerInputText placeholder-lightRangePickerInputPlaceholder text-sm rounded-default shadow-customLight focus:outline-hidden focus:ring-[3px] focus:ring-lightInputFocusRing focus:border-lightInputFocusBorder block w-20 px-2.5 py-1.5 leading-5 dark:bg-darkRangePickerInputBackground dark:border-darkRangePickerInputBorder dark:placeholder-darkRangePickerInputPlaceholder dark:text-darkRangePickerInputText dark:focus:ring-darkInputFocusRing dark:focus:border-darkInputFocusBorder"
       :placeholder="$t('To')"
       v-model="end"
     >

@@ -76,7 +76,7 @@
             >
               <component v-if="item.icon" :is="getIcon(item.icon)" class="w-4 h-4 text-lightSidebarIcons group-hover:text-lightSidebarIconsHover transition duration-75 dark:group-hover:text-darkSidebarIconsHover dark:text-darkSidebarIcons" ></component>
               <span class="overflow-hidden flex-1 ms-3 text-left rtl:text-right whitespace-nowrap">{{ item.label }}
-                <span v-if="item.badge || item.badge === 0" class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 ms-2 text-[11px] font-medium rounded-full bg-lightAnnouncementBG dark:bg-darkAnnouncementBG
+                <span v-if="item.badge || item.badge === 0" class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 ms-2 text-[11px] font-medium rounded-full bg-lightAnnouncementBG dark:bg-darkAnnouncementBG
                   fill-lightAnnouncementText dark:fill-darkAnnouncementText text-lightAnnouncementText dark:text-darkAnnouncementText">
                   <Tooltip v-if="item.badgeTooltip">
                     {{ item.badge }}
@@ -98,7 +98,7 @@
               :inert="!isGroupOpened(item)"
             >
               <div class="min-h-0 overflow-hidden">
-                <ul :id="`dropdown-example${i}`" role="none" class="af-sidebar-dropdown mt-0.5 ml-[1.25rem] pl-2 border-l border-lightSidebarDevider dark:border-darkSidebarDevider space-y-0.5">
+                <ul :id="`dropdown-example${i}`" role="none" class="af-sidebar-dropdown mt-0.5 ml-5 pl-2 border-l border-lightSidebarDevider dark:border-darkSidebarDevider space-y-0.5">
                   <template v-for="(child, j) in item.children" :key="`menu-${i}-${j}`">
                     <li class="af-sidebar-menu-link">
                         <MenuLink :item="child" isChild="true" @click="$emit('hideSidebar')"/>
@@ -122,7 +122,7 @@
             <div v-else-if="item.type === 'heading' && !isSidebarHovering" class="flex items-center mx-2" :class="isNextTo(i, 'divider') ? 'h-6' : 'h-8'" :aria-label="item.label as string">
               <div class="w-full border-t border-lightSidebarDevider dark:border-darkSidebarDevider" :class="{
                 'translate-y-[9px]': coreStore.menu[i + 1]?.type === 'divider',
-                '-translate-y-[9px]': coreStore.menu[i - 1]?.type === 'divider',
+                'translate-y-[-9px]': coreStore.menu[i - 1]?.type === 'divider',
               }"></div>
             </div>
             <li v-else-if="item.children" class="af-sidebar-expand-container">
@@ -148,7 +148,7 @@
                       } : {}"
                     >{{ item.label }}
 
-                        <span v-if="item.badge || item.badge === 0" class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 ms-2 text-[11px] font-medium rounded-full bg-lightAnnouncementBG dark:bg-darkAnnouncementBG 
+                        <span v-if="item.badge || item.badge === 0" class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 ms-2 text-[11px] font-medium rounded-full bg-lightAnnouncementBG dark:bg-darkAnnouncementBG 
                         fill-lightAnnouncementText dark:fill-darkAnnouncementText text-lightAnnouncementText dark:text-darkAnnouncementText">
                         <Tooltip v-if="item.badgeTooltip">
                             {{ item.badge }}
@@ -180,12 +180,12 @@
      </ul>
 
 
-      <div id="dropdown-cta" class="p-4 mt-6 w-[14.375rem] rounded-lg bg-lightAnnouncementBG dark:bg-darkAnnouncementBG 
+      <div id="dropdown-cta" class="p-4 mt-6 w-57.5 rounded-lg bg-lightAnnouncementBG dark:bg-darkAnnouncementBG 
         fill-lightAnnouncementText dark:fill-darkAnnouncementText text-lightAnnouncementText dark:text-darkAnnouncementText text-sm" role="alert"
         v-if="(ctaBadge && !isSidebarIconOnly) || (ctaBadge && isSidebarIconOnly && isSidebarHovering)"
       >
         <div class="flex items-center mb-3" :class="!ctaBadge.title ? 'float-right' : ''">
-          <!-- <span class="bg-lightPrimaryOpacity dark:bg-darkPrimaryOpacity  text-sm font-semibold me-2 px-2.5 py-0.5 rounded "
+          <!-- <span class="bg-lightPrimaryOpacity dark:bg-darkPrimaryOpacity  text-sm font-semibold me-2 px-2.5 py-0.5 rounded-sm "
             v-if="ctaBadge.title"
           > -->
           <span>

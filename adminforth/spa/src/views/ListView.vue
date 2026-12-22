@@ -35,14 +35,14 @@
       <template v-if="isResourceReady">
         <LinkButton v-if="coreStore.resource?.options?.allowedActions?.create"
           :to="{ name: 'resource-create', params: { resourceId: $route.params.resourceId } }"
-          class="af-create-button h-[2.125rem] px-2.5"
+          class="af-create-button h-8.5 px-2.5"
         >
           <IconPlus class="w-4 h-4"/>
           <span>{{ $t('Create') }}</span>
         </LinkButton>
 
         <Button
-          class="af-filter-button h-[2.125rem] px-2 py-3 @lg/header:px-3"
+          class="af-filter-button h-8.5 px-2 py-3 @lg/header:px-3"
           @click="()=>{filtersShow = !filtersShow}"
           v-if="coreStore.resource?.options?.allowedActions?.filter"
           variant="secondary"
@@ -51,13 +51,13 @@
           <!-- a narrow header keeps only the icon, the label stays for screen readers -->
           <span class="sr-only @lg/header:not-sr-only">{{ $t('Filter') }}</span>
           <div v-if="filtersStore.visibleFiltersCount" class="flex items-center gap-1 ms-1">
-            <span class="inline-flex items-center justify-center min-w-[1.125rem] h-[1.125rem] px-1 rounded-full text-[11px] font-semibold tabular-nums bg-lightPrimary text-lightPrimaryContrast dark:bg-darkPrimary dark:text-darkPrimaryContrast">
+            <span class="inline-flex items-center justify-center min-w-4.5 h-4.5 px-1 rounded-full text-[11px] font-semibold tabular-nums bg-lightPrimary text-lightPrimaryContrast dark:bg-darkPrimary dark:text-darkPrimaryContrast">
                 {{ filtersStore.visibleFiltersCount }}
             </span>
           
             <div 
               @click.stop="filtersStore.clearFilters()"
-              class="p-0.5 rounded text-lightInputIconColor hover:text-lightInputText hover:bg-lightButtonGroupBackgroundHover dark:text-darkInputIconColor dark:hover:text-darkInputText dark:hover:bg-darkButtonGroupBackgroundHover transition-colors"
+              class="p-0.5 rounded-sm text-lightInputIconColor hover:text-lightInputText hover:bg-lightButtonGroupBackgroundHover dark:text-darkInputIconColor dark:hover:text-darkInputText dark:hover:bg-darkButtonGroupBackgroundHover transition-colors"
             >
               <IconX class="w-3.5 h-3.5" />
             </div>
@@ -161,7 +161,7 @@
               >
                 <component v-if="action.icon && !bulkActionLoadingStates[action.id!]" :is="getIcon(action.icon)" class="w-4 h-4" />
                 {{ action.label }}
-                <span v-if="action.badge" class="inline-flex items-center h-[1.125rem] px-1.5 rounded-full text-[11px] font-semibold bg-lightPrimary text-lightPrimaryContrast dark:bg-darkPrimary dark:text-darkPrimaryContrast">
+                <span v-if="action.badge" class="inline-flex items-center h-4.5 px-1.5 rounded-full text-[11px] font-semibold bg-lightPrimary text-lightPrimaryContrast dark:bg-darkPrimary dark:text-darkPrimaryContrast">
                   {{ action.badge }}
                 </span>
               </Button>

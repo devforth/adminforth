@@ -28,7 +28,7 @@
       :maxlength="length"
       :disabled="disabled"
       :aria-invalid="invalid || undefined"
-      class="afcl-code-input-field absolute inset-0 z-10 w-full h-full p-0 border-0 bg-transparent text-base text-transparent caret-transparent outline-none cursor-text selection:bg-transparent disabled:cursor-not-allowed"
+      class="afcl-code-input-field absolute inset-0 z-10 w-full h-full p-0 border-0 bg-transparent text-base text-transparent caret-transparent outline-hidden cursor-text selection:bg-transparent disabled:cursor-not-allowed"
       @input="setCode(($event.target as HTMLInputElement).value)"
       @paste="onPaste"
       @focus="onFocus"

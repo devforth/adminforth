@@ -15,7 +15,7 @@
         :to="nextRecordRoute ?? $route"
         @click="handleNextClick()"
         :class="!nextRecordRoute ? 'opacity-50 pointer-events-none cursor-not-allowed' : ''"
-        class="h-[2.125rem] text-lightListViewButtonText dark:text-darkListViewButtonText px-3"
+        class="h-8.5 text-lightListViewButtonText dark:text-darkListViewButtonText px-3"
         variant="secondary"
       >
         <Spinner v-if="isFetchingNextPage" class="w-4 h-4" />
@@ -34,7 +34,7 @@
             <Button 
               :key="action.id"
               :disabled="actionLoadingStates[action.id!]"
-              class="af-button-shadow h-[2.125rem] px-2.5"
+              class="af-button-shadow h-8.5 px-2.5"
               variant="secondary"
             >
               <component 
@@ -53,7 +53,7 @@
       </template>
       <LinkButton v-if="coreStore.resource?.options?.allowedActions?.create"
         :to="{ name: 'resource-create', params: { resourceId: $route.params.resourceId } }"
-        class="af-add-new-button h-[2.125rem] px-2.5"
+        class="af-add-new-button h-8.5 px-2.5"
         variant="secondary"
       >
         <IconPlus class="w-4 h-4"/>
@@ -61,7 +61,7 @@
       </LinkButton>
 
       <LinkButton v-if="coreStore?.resourceOptions?.allowedActions?.edit" :to="{ name: 'resource-edit', params: { resourceId: $route.params.resourceId, primaryKey: $route.params.primaryKey } }" 
-        class="h-[2.125rem] af-edit-button px-2.5"
+        class="h-8.5 af-edit-button px-2.5"
         variant="secondary"
       >
         <IconPencil class="w-4 h-4" />
@@ -69,7 +69,7 @@
       </LinkButton>
 
       <Button v-if="coreStore?.resourceOptions?.allowedActions?.delete"  @click="deleteRecord"
-        class="h-[2.125rem] af-delete-button px-3 text-lightInputErrorColor hover:text-lightInputErrorColor focus-visible:z-10 dark:text-darkInputErrorColor dark:hover:text-darkInputErrorColor"
+        class="h-8.5 af-delete-button px-3 text-lightInputErrorColor hover:text-lightInputErrorColor focus-visible:z-10 dark:text-darkInputErrorColor dark:hover:text-darkInputErrorColor"
         variant="secondary"  
       >
         <IconTrash2 class="w-4 h-4" />

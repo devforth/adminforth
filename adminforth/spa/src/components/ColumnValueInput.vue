@@ -156,7 +156,7 @@
     <button
       v-if="deletable"
       type="button"
-      class="h-6 inset-y-2 right-0 flex items-center px-2 pt-4 z-index-100 focus:outline-none"
+      class="h-6 inset-y-2 right-0 flex items-center px-2 pt-4 z-index-100 focus:outline-hidden"
       @click="$emit('delete')"
     >
       <IconTrash2 class="w-4 h-4 text-lightInputIconColor hover:text-lightInputText dark:text-darkInputIconColor dark:hover:text-darkInputText"/>
@@ -165,7 +165,7 @@
       v-else-if="column.masked"
       type="button"
       @click="$emit('update:unmasked')"
-      class="h-6 inset-y-2 right-0 flex items-center px-2 pt-4 z-index-100 focus:outline-none"
+      class="h-6 inset-y-2 right-0 flex items-center px-2 pt-4 z-index-100 focus:outline-hidden"
     >
       <IconEye class="w-4 h-4 text-lightInputIconColor hover:text-lightInputText dark:text-darkInputIconColor dark:hover:text-darkInputText"  v-if="!unmasked[column.name]"/>
       <IconEyeOff class="w-4 h-4 text-lightInputIconColor hover:text-lightInputText dark:text-darkInputIconColor dark:hover:text-darkInputText" v-else />

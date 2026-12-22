@@ -29,7 +29,7 @@
     <!-- Main modal -->
     <div id="authentication-modal" tabindex="-1" 
       v-show="!oauthRedirecting"
-      class="af-login-modal overflow-y-auto flex flex-grow
+      class="af-login-modal overflow-y-auto flex grow
       overflow-x-hidden z-50 min-w-[350px]  justify-center items-center md:inset-0 h-[calc(100%-1rem)] max-h-full">
         <div class="relative p-4 w-full max-h-full max-w-[400px]">
             <!-- dropdowns of the injections (the language select) open past the card edge;
@@ -103,7 +103,7 @@
                         <div v-if="coreStore.config?.loginPromptHTML"
                           class="flex items-center p-4 mb-4 text-sm text-lightLoginViewPromptText rounded-lg bg-lightLoginViewPromptBackground dark:bg-darkLoginViewPromptBackground dark:text-darkLoginViewPromptText" role="alert"
                         >
-                          <IconInfo class="flex-shrink-0 w-4 h-4 me-3" />
+                          <IconInfo class="shrink-0 w-4 h-4 me-3" />
                           <span class="sr-only">{{ $t('Info') }}</span>
                           <div v-html="coreStore.config?.loginPromptHTML"></div>
                         </div>

@@ -359,7 +359,7 @@
         {label: 'Last 90 days', value: '90'},
       ]"
       v-model="selected"
-      classesForInput="py-[4px] text-sm bg-white rounded"
+      classesForInput="py-[4px] text-sm bg-white rounded-sm"
     >
 
     </Select>

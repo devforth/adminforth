@@ -26,7 +26,7 @@
           aria-modal="true"
           tabindex="-1"
           v-bind="$attrs"
-          class="afcl-modal focus:outline-none transition-transform duration-150 ease-out motion-reduce:transition-none group-[.af-modal-hidden]/modal:translate-y-1 group-[.af-modal-hidden]/modal:scale-[.98] max-sm:group-[.af-modal-hidden]/modal:translate-y-full max-sm:group-[.af-modal-hidden]/modal:scale-100"
+          class="afcl-modal focus:outline-hidden transition-transform duration-150 ease-out motion-reduce:transition-none group-[.af-modal-hidden]/modal:translate-y-1 group-[.af-modal-hidden]/modal:scale-[.98] max-sm:group-[.af-modal-hidden]/modal:translate-y-full max-sm:group-[.af-modal-hidden]/modal:scale-100"
           :class="dialogPanelClasses"
         >
 
@@ -38,7 +38,7 @@
           <!-- Confirmation Modal -->
           <div
             v-if="showConfirmationOnClose"
-            class="fixed inset-0 z-[60] flex justify-center overflow-y-auto bg-lightScrim dark:bg-darkScrim max-sm:pt-12"
+            class="fixed inset-0 z-60 flex justify-center overflow-y-auto bg-lightScrim dark:bg-darkScrim max-sm:pt-12"
             :class="props.modalCustomClasses"
           >
             <div
