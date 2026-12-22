@@ -2335,7 +2335,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
               }
             } else {
               const primaryKeyColumn = resource.columns.find((col) => col.primaryKey);
-              if (record[primaryKeyColumn.name] !== undefined) {
+              if (record[primaryKeyColumn.name] !== undefined && String(record[primaryKeyColumn.name]) !== String(oldRecord[primaryKeyColumn.name])) {
                 const existingRecord = await this.adminforth.resource(resource.resourceId)
                   .get([Filters.EQ(primaryKeyColumn.name, record[primaryKeyColumn.name])]);
                 if (existingRecord) {

@@ -476,6 +476,10 @@ describe('POST /update_record', () => {
   });
 
   it('should throw error, that record with id is already exist', async () => {
+    const other = await agent
+      .set('Cookie', authCookie)
+      .post('/adminapi/v1/create_record')
+      .send(requestBody);
     const res = await agent
       .set('Cookie', authCookie)
       .post('/adminapi/v1/update_record')
@@ -485,11 +489,37 @@ describe('POST /update_record', () => {
         meta: {},
         record: {
           model: "Abobus2",
-          id: createdRecordId,
+          id: other.body.newRecordId,
         },
       });
     expect(res.status).toEqual(200);
-    expect(res.body.error).toBe(`Record with id '${createdRecordId}' already exists`);
+    expect(res.body.error).toBe(`Record with id '${other.body.newRecordId}' already exists`);
+  });
+
+  it('updates a record which is sent together with its own editable id', async () => {
+    const createRes = await agent
+      .set('Cookie', authCookie)
+      .post('/adminapi/v1/create_record')
+      .send({
+        resourceId: 'polymorphic_car_refs',
+        record: { record_id: createdRecordId, image_path: 'before.png' },
+        meta: {},
+      });
+    const recordId = createRes.body.newRecordId;
+
+    const res = await agent
+      .set('Cookie', authCookie)
+      .post('/adminapi/v1/update_record')
+      .send({
+        resourceId: 'polymorphic_car_refs',
+        recordId,
+        record: { id: recordId, image_path: 'after.png' },
+        meta: {},
+      });
+
+    expect(res.status).toEqual(200);
+    expect(res.body).toEqual({ ok: true, recordId });
+    expect((await admin.resource('polymorphic_car_refs').get([Filters.EQ('id', recordId)])).image_path).toBe('after.png');
   });
 
   it('should throw error, that we are trying to update a record`s backend only field', async () => {
