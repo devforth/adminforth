@@ -12,7 +12,6 @@
     "lint": "eslint . src/types --fix",
     "i18n:extract": "echo {} > i18n-empty.json && vue-i18n-extract report --vueFiles \"./src/**/*.{js,vue,ts}\" --output ./i18n-messages.json --languageFiles \"i18n-empty.json\" --add"
   },
-  "//": "TODO next major: remove flowbite-datepicker (with it flowbite), core does not import it, only @adminforth/i18n up to 3.1.7 does",
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
@@ -26,7 +25,6 @@
     "dayjs": "^1.11.23",
     "debounce": "^4.0.0",
     "dompurify": "^3.5.1",
-    "flowbite-datepicker": "^1.2.6",
     "javascript-time-ago": "^2.6.4",
     "lodash.debounce": "^4.0.8",
     "medium-zoom": "^1.1.2",

@@ -92,8 +92,7 @@ export default defineConfig({
     postcss: {
       plugins: [
         tailwindcss({
-          // the calendar of flowbite-datepicker builds its markup with Tailwind classes in JS, the SPA scans it as well
-          content: [`${spaSrc}/{afcl,components}/**/*.{vue,ts}`, `${spaDir}/node_modules/flowbite-datepicker/**/*.js`, `${previewDir}/{mount.ts,examples/*.vue}`],
+          content: [`${spaSrc}/{afcl,components}/**/*.{vue,ts}`, `${previewDir}/{mount.ts,examples/*.vue}`],
           // the dark class is on the custom element of an example, its styles live in its shadow root
           darkMode: ['variant', ':host(.dark) &'],
           theme: { extend: new StylesGenerator({}).mergeStyles() },
