@@ -8,6 +8,12 @@ AdminForth provide own build-in websocket interface which allows to stream some 
 
 If in production you run through a reverse proxy such as Nginx, ensure websocket upgrade is enabled on the `/afws` path under your AdminForth base URL, otherwise websocket will not work. See [Deploy in Docker > Nginx version](/docs/tutorial/deploy#nginx-version).
 
+Websocket connections and subscriptions live in the memory of one process, so `admin.websocket.publish` reaches only the browsers connected to the process which calls it. If you run several AdminForth instances behind a load balancer:
+
+- Pin each browser to one instance for all requests, your own API endpoints included, and for the `/afws` socket (cookie-based sticky sessions), otherwise 2FA prompts of the two-factor auth plugin fail.
+- Live updates, such as show page changes and menu badges, still reach only the browsers on the instance which made the change. Other users see it after a page reload.
+- The [Background Jobs plugin](/docs/tutorial/Plugins/background-jobs/) needs a single instance even with sticky sessions.
+
 In two words, to subscribe to a topic from any frontend component you need to do next
 
 ```javascript
