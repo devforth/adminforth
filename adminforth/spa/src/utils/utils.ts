@@ -833,7 +833,7 @@ export async function executeCustomAction({
       body: {
         resourceId,
         actionId,
-        recordId,
+        recordId: String(recordId),
         extra: extra || {},
       }
     });
@@ -925,7 +925,7 @@ export async function executeCustomBulkAction({
         body: {
           resourceId,
           actionId,
-          recordIds,
+          recordIds: recordIds.map(String),
           extra: extra || {},
         }
       });
@@ -956,7 +956,7 @@ export async function executeCustomBulkAction({
           body: {
             resourceId,
             actionId,
-            recordId,
+            recordId: String(recordId),
             extra: extra || {},
           }
         })

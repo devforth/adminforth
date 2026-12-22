@@ -97,9 +97,16 @@ const errorResponseSchema: AnySchemaObject = {
   additionalProperties: true,
 };
 
+// Taken only as a string: a JSON number loses digits past 2^53, so a long id would point to another record.
 const recordIdentifierSchema: AnySchemaObject = {
   title: 'AdminForthRecordIdentifier',
-  description: 'Record identifier accepted by AdminForth. Depending on the resource it can be a string or a number.',
+  description: 'Primary key of the record as a string, numeric keys too, for example "42".',
+  type: 'string',
+};
+
+const returnedRecordIdentifierSchema: AnySchemaObject = {
+  title: 'AdminForthReturnedRecordIdentifier',
+  description: 'Primary key of the record as it is stored: a string, or a number for numeric keys.',
   anyOf: [
     { type: 'string' },
     { type: 'number' },
@@ -429,8 +436,8 @@ const createRecordResponseSchema: AnySchemaObject = createErrorOrSuccessSchema({
   required: ['ok', 'newRecordId', 'redirectToRecordId'],
   properties: {
     ok: { const: true },
-    newRecordId: recordIdentifierSchema,
-    redirectToRecordId: recordIdentifierSchema,
+    newRecordId: returnedRecordIdentifierSchema,
+    redirectToRecordId: returnedRecordIdentifierSchema,
   },
   additionalProperties: true,
 });
@@ -452,7 +459,7 @@ const updateRecordResponseSchema: AnySchemaObject = createErrorOrSuccessSchema({
   required: ['ok'],
   properties: {
     ok: { const: true },
-    recordId: recordIdentifierSchema,
+    recordId: returnedRecordIdentifierSchema,
   },
   additionalProperties: true,
 });
@@ -472,7 +479,7 @@ const deleteRecordResponseSchema: AnySchemaObject = createErrorOrSuccessSchema({
   required: ['ok', 'recordId'],
   properties: {
     ok: { const: true },
-    recordId: recordIdentifierSchema,
+    recordId: returnedRecordIdentifierSchema,
   },
   additionalProperties: true,
 });
@@ -498,7 +505,7 @@ const startCustomActionResponseSchema: AnySchemaObject = {
       properties: {
         actionId: actionIdentifierSchema,
         resourceId: { type: 'string' },
-        recordId: recordIdentifierSchema,
+        recordId: returnedRecordIdentifierSchema,
         redirectUrl: { type: 'string' },
       },
       additionalProperties: true,
@@ -509,7 +516,7 @@ const startCustomActionResponseSchema: AnySchemaObject = {
       properties: {
         actionId: actionIdentifierSchema,
         resourceId: { type: 'string' },
-        recordId: recordIdentifierSchema,
+        recordId: returnedRecordIdentifierSchema,
         ok: { const: true },
       },
       additionalProperties: true,
@@ -542,7 +549,7 @@ const startCustomBulkActionResponseSchema: AnySchemaObject = createErrorOrSucces
     resourceId: { type: 'string' },
     recordIds: {
       type: 'array',
-      items: recordIdentifierSchema,
+      items: returnedRecordIdentifierSchema,
     },
     ok: { const: true },
   },

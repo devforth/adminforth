@@ -687,7 +687,7 @@ async function deleteRecord(row: any) {
         method: 'POST',
         body: {
           resourceId: props.resource?.resourceId,
-          primaryKey: row._primaryKeyValue,
+          primaryKey: String(row._primaryKeyValue),
         }
       });
       if (!res.error){
