@@ -1,0 +1,94 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const currentDir = path.dirname(fileURLToPath(import.meta.url));
+const applicationDir = path.resolve(currentDir, '../application');
+
+// resolves to the BUILT package (adminforth/dist): rebuild it after editing adminforth sources
+const require = createRequire(import.meta.url);
+// jest's resolver does not know the `node:sqlite` builtin, so it is required directly
+const { DatabaseSync } = require('node:sqlite');
+const adminforthEntry = require.resolve('adminforth', { paths: [applicationDir] });
+const { default: AdminForth, Filters } = await import(pathToFileURL(adminforthEntry).href);
+
+const fixtureDir = mkdtempSync(path.join(os.tmpdir(), 'af-record-id-response-'));
+const dbPath = path.join(fixtureDir, 'db.sqlite');
+const db = new DatabaseSync(dbPath);
+db.exec(`
+  CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT NOT NULL, password_hash TEXT NOT NULL);
+  CREATE TABLE numbered (id INTEGER PRIMARY KEY, title TEXT);
+`);
+db.close();
+
+process.env.ADMINFORTH_SECRET ??= 'x'.repeat(64);
+
+const adminUser = { pk: '1', username: 'admin@example.test', dbUser: {} };
+
+// AdminForth allows one instance per process
+delete (globalThis as any).adminforth;
+const app = new AdminForth({
+  baseUrl: '',
+  auth: {
+    usersResourceId: 'users',
+    usernameField: 'email',
+    passwordHashField: 'password_hash',
+  },
+  dataSources: [{ id: 'sqlite', url: `sqlite://${dbPath}` }],
+  resources: [
+    {
+      resourceId: 'users',
+      table: 'users',
+      dataSource: 'sqlite',
+      columns: [
+        { name: 'id' },
+        { name: 'email' },
+        { name: 'password_hash', backendOnly: true },
+      ],
+    },
+    {
+      resourceId: 'numbered',
+      table: 'numbered',
+      dataSource: 'sqlite',
+      columns: [
+        { name: 'id', primaryKey: true },
+        { name: 'title' },
+      ],
+    },
+  ],
+  menu: [{ label: 'Numbered', resourceId: 'numbered' }],
+});
+await app.discoverDatabases();
+
+const endpoints: any[] = [];
+app.restApi.registerEndpoints({ endpoint: (config: any) => endpoints.push(config) });
+
+function callEndpoint(endpointPath: string, body: Record<string, unknown>) {
+  const { handler } = endpoints.find((endpoint) => endpoint.path === endpointPath);
+  return handler({ body, adminUser, headers: {}, query: {}, cookies: {}, requestUrl: endpointPath, response: {} });
+}
+
+afterAll(() => {
+  rmSync(fixtureDir, { recursive: true, force: true });
+});
+
+// a JSON number loses digits past 2^53, so ids are returned as strings, numeric keys too
+it('returns the id of a created record with a numeric key as a string', async () => {
+  const res = await callEndpoint('/create_record', { resourceId: 'numbered', record: { id: 42, title: 'first' } });
+
+  expect(res).toMatchObject({ ok: true, newRecordId: '42', redirectToRecordId: '42' });
+});
+
+it('updates and deletes a record with a numeric key by its id sent as a string, and returns that id as a string', async () => {
+  await callEndpoint('/create_record', { resourceId: 'numbered', record: { id: 7, title: 'first' } });
+
+  expect(await callEndpoint('/update_record', { resourceId: 'numbered', recordId: '7', record: { title: 'second' } }))
+    .toEqual({ ok: true, recordId: '7' });
+  expect(await app.resource('numbered').get([Filters.EQ('id', 7)])).toMatchObject({ title: 'second' });
+
+  expect(await callEndpoint('/delete_record', { resourceId: 'numbered', primaryKey: '7' }))
+    .toEqual({ ok: true, recordId: '7' });
+  expect(await app.resource('numbered').count([Filters.EQ('id', 7)])).toBe(0);
+});

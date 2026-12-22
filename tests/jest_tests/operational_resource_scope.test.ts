@@ -504,7 +504,7 @@ describe('OperationalResource access tiers', () => {
       response: {},
     });
 
-    expect(restResult).toMatchObject({ ok: true, newRecordId: 1 });
+    expect(restResult).toMatchObject({ ok: true, newRecordId: '1' });
     expect(requestRecord.resource_id).toBe('target');
     expect(createChecks).toBe(1);
 

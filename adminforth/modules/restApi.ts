@@ -97,20 +97,11 @@ const errorResponseSchema: AnySchemaObject = {
   additionalProperties: true,
 };
 
-// Taken only as a string: a JSON number loses digits past 2^53, so a long id would point to another record.
+// Taken and returned only as a string: a JSON number loses digits past 2^53, so a long id would point to another record.
 const recordIdentifierSchema: AnySchemaObject = {
   title: 'AdminForthRecordIdentifier',
   description: 'Primary key of the record as a string, numeric keys too, for example "42".',
   type: 'string',
-};
-
-const returnedRecordIdentifierSchema: AnySchemaObject = {
-  title: 'AdminForthReturnedRecordIdentifier',
-  description: 'Primary key of the record as it is stored: a string, or a number for numeric keys.',
-  anyOf: [
-    { type: 'string' },
-    { type: 'number' },
-  ],
 };
 
 const actionIdentifierSchema: AnySchemaObject = {
@@ -436,8 +427,8 @@ const createRecordResponseSchema: AnySchemaObject = createErrorOrSuccessSchema({
   required: ['ok', 'newRecordId', 'redirectToRecordId'],
   properties: {
     ok: { const: true },
-    newRecordId: returnedRecordIdentifierSchema,
-    redirectToRecordId: returnedRecordIdentifierSchema,
+    newRecordId: recordIdentifierSchema,
+    redirectToRecordId: recordIdentifierSchema,
   },
   additionalProperties: true,
 });
@@ -459,7 +450,7 @@ const updateRecordResponseSchema: AnySchemaObject = createErrorOrSuccessSchema({
   required: ['ok'],
   properties: {
     ok: { const: true },
-    recordId: returnedRecordIdentifierSchema,
+    recordId: recordIdentifierSchema,
   },
   additionalProperties: true,
 });
@@ -479,7 +470,7 @@ const deleteRecordResponseSchema: AnySchemaObject = createErrorOrSuccessSchema({
   required: ['ok', 'recordId'],
   properties: {
     ok: { const: true },
-    recordId: returnedRecordIdentifierSchema,
+    recordId: recordIdentifierSchema,
   },
   additionalProperties: true,
 });
@@ -505,7 +496,7 @@ const startCustomActionResponseSchema: AnySchemaObject = {
       properties: {
         actionId: actionIdentifierSchema,
         resourceId: { type: 'string' },
-        recordId: returnedRecordIdentifierSchema,
+        recordId: recordIdentifierSchema,
         redirectUrl: { type: 'string' },
       },
       additionalProperties: true,
@@ -516,7 +507,7 @@ const startCustomActionResponseSchema: AnySchemaObject = {
       properties: {
         actionId: actionIdentifierSchema,
         resourceId: { type: 'string' },
-        recordId: returnedRecordIdentifierSchema,
+        recordId: recordIdentifierSchema,
         ok: { const: true },
       },
       additionalProperties: true,
@@ -549,7 +540,7 @@ const startCustomBulkActionResponseSchema: AnySchemaObject = createErrorOrSucces
     resourceId: { type: 'string' },
     recordIds: {
       type: 'array',
-      items: returnedRecordIdentifierSchema,
+      items: recordIdentifierSchema,
     },
     ok: { const: true },
   },
@@ -2269,9 +2260,9 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
             }
             const connector = this.adminforth.connectors[resource.dataSource];
 
-            const newRecordId = isCompositePrimaryKey(resource)
+            const newRecordId = String(isCompositePrimaryKey(resource)
               ? encodeRecordId(resource, createRecordResponse.createdRecord)
-              : createRecordResponse.createdRecord[connector.getPrimaryKey(resource)];
+              : createRecordResponse.createdRecord[connector.getPrimaryKey(resource)]);
 
             return {
               newRecordId,
@@ -2391,9 +2382,9 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
               return { error };
             }
             return {
-              recordId: isCompositePrimaryKey(resource)
+              recordId: String(isCompositePrimaryKey(resource)
                 ? encodeRecordId(resource, { ...oldRecord, ...record })
-                : { ...oldRecord, ...record }[connector.getPrimaryKey(resource)],
+                : { ...oldRecord, ...record }[connector.getPrimaryKey(resource)]),
               ok: true
             }
         }
