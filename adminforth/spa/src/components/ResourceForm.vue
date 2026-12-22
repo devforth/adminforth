@@ -192,14 +192,11 @@ const validateValue = (type: string, value: any, column: AdminForthResourceColum
       return t('This field must be longer than {minLength} characters', { minLength: column.minLength });
     }
   }
-  if (['integer', 'decimal', 'float'].includes(type)) {
-    if (column.minValue !== undefined 
-      && value !== null 
-      && value < column.minValue
-    ) {
+  if (['integer', 'decimal', 'float'].includes(type) && value !== null && value !== '') {
+    if (column.minValue != null && value < column.minValue) {
       return t('This field must be greater than {minValue}', { minValue: column.minValue });
     }
-    if (column.maxValue !== undefined && value > column.maxValue) {
+    if (column.maxValue != null && value > column.maxValue) {
       return t('This field must be less than {maxValue}', { maxValue: column.maxValue });
     }
   }
