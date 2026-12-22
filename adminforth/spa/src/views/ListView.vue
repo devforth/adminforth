@@ -303,7 +303,7 @@ async function refreshExistingList(pk?: any) {
     throw new Error('Resource not loaded yet');
   }
   let pks;
-  if (pk && !currentData.some(r => r._primaryKeyValue === pk)) {
+  if (pk && !currentData.some(r => String(r._primaryKeyValue) === String(pk))) {
     return {error: `Primary key ${pk} not found in current data`};
   }
 
