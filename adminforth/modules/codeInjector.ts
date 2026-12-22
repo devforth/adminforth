@@ -768,7 +768,7 @@ class CodeInjector implements ICodeInjector {
             meta: ${
                 JSON.stringify({
                   ...page?.component?.meta,
-                  title: page.meta?.title || page.path.replace('/', '')
+                  title: page.component.meta?.title || page.path.replace('/', '')
                 })
             }
           },`})
