@@ -243,7 +243,7 @@ export interface IExpressHttpServer extends IHttpServer {
    *   description: 'Returns current user profile',
   *   response: z.object({ user: z.unknown() }),
    * }, admin.express.authorize((req, res) => {
-   *   res.json({ user: req.adminUser });
+   *   res.json({ user: { pk: req.adminUser.pk, username: req.adminUser.username } });
    * })));
    * ```
    */

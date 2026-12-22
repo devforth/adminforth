@@ -253,11 +253,11 @@ export function initApi(app: Express, admin: IAdminForth) {
       // and admin.express.authorize to inject req.adminUser
       admin.express.authorize(
         async (req: IAdminUserExpressRequest, res: Response) => {
-          const allUsers = await admin.resource("adminuser").list([]);
+          const allUsers = await admin.resource("adminuser").asUser(req.adminUser).list([]);
           res.json({
             message: "Hello from AdminForth API!",
             users: allUsers,
-            adminUser: req.adminUser,
+            adminUser: { pk: req.adminUser.pk, username: req.adminUser.username },
           });
         }
       )
