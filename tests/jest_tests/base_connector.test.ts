@@ -15,4 +15,12 @@ describe('validateAndSetFieldValue', () => {
     expect(connector.validateAndSetFieldValue(id, '42')).toBe(42);
     expect(() => connector.validateAndSetFieldValue(id, '4.2')).toThrow('Value is not an integer');
   });
+
+  it('keeps an INTEGER record id past 2^53 as the exact string, a number would round it', () => {
+    const id = { name: 'id', type: AdminForthDataTypes.INTEGER } as any;
+    const connector = new Connector();
+
+    expect(connector.validateAndSetFieldValue(id, '2104548604266761968')).toBe('2104548604266761968');
+    expect(connector.validateAndSetFieldValue(id, '-2104548604266761968')).toBe('-2104548604266761968');
+  });
 });

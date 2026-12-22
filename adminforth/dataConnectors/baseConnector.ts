@@ -15,6 +15,8 @@ import { randomUUID } from "crypto";
 import dayjs from "dayjs";
 import { afLogger } from '../modules/logger.js';
 
+const INTEGER_STRING_RE = /^-?\d+$/;
+
 type AdminForthFilterNode = IAdminForthSingleFilter | IAdminForthAndOrFilter;
 type AdminForthFilterInput = AdminForthFilterNode | AdminForthFilterNode[];
 type AggregateGroupByInput = IGroupByRule | IGroupByRule[] | undefined;
@@ -518,7 +520,11 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
       if (value === "" || value === null) {
         return this.setFieldValue(field, null);
       }
-      value = typeof value === "string" && /^-?\d+$/.test(value.trim()) && Number.isSafeInteger(Number(value)) ? Number(value) : value;
+      if (typeof value === "string" && INTEGER_STRING_RE.test(value.trim())) {
+        const number = Number(value);
+        // past 2^53 a JS number rounds the integer, so the database gets the exact string
+        return this.setFieldValue(field, Number.isSafeInteger(number) ? number : value.trim());
+      }
       if (!Number.isFinite(value)) {
         throw new Error(`Value is not an integer. Field ${field.name} with type is ${field.type}, but got value: ${value} with type ${typeof value}`);
       }
