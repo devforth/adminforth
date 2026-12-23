@@ -164,12 +164,12 @@ onBeforeMount(() => {
 });
 
 onMounted(async () => {
-  useLeaveGuard.value = coreStore.resource?.options?.dontShowWarningAboutUnsavedChanges !== true;
   loading.value = true;
 
   await coreStore.fetchResourceFull({
     resourceId: route.params.resourceId as string 
   });
+  useLeaveGuard.value = coreStore.resource?.options?.dontShowWarningAboutUnsavedChanges !== true;
 
   await coreStore.fetchRecord({
     resourceId: route.params.resourceId as string,
@@ -198,6 +198,7 @@ async function saveRecord() {
     coreStore, 
     route
   );
+  if (!interceptorsResult) return;
 
   if (!interceptorsResult.ok) {
     saving.value = false;

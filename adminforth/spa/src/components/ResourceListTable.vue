@@ -203,7 +203,7 @@
                   v-for="c in customActionsInjection"
                   :is="getCustomComponent(c)" 
                   :meta="c.meta"
-                  :resource="coreStore.resource" 
+                  :resource="resource"
                   :adminUser="coreStore.adminUser"
                   :record="row"
                   :updateRecords="()=>emits('update:records', true)"
@@ -359,7 +359,7 @@
         </span> 
       </template>
     </span>
-    <div v-if="totalRows > 0 && resource?.options?.listPageSizeOptions?.length" 
+    <div v-if="totalRows > 0 && pageSizeOptions?.length" 
       class="flex items-center gap-2 ml-auto" > 
       <span class="text-[13px] text-lightListTablePaginationHelpText dark:text-darkListTablePaginationHelpText whitespace-nowrap"> 
         {{ $t('Rows per page') }} 

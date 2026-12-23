@@ -253,7 +253,7 @@ const setCurrentValue = (key: any, value: any, index = null) => {
   // json fields should transform to object
   const up = {...currentValues.value};
   props.resource.columns.forEach((column) => {
-    if (column.type === 'json' && !column.isArray?.enabled && up[column.name]) {
+    if (column.type === 'json' && !column.isArray?.enabled && typeof up[column.name] === 'string') {
       try {
         up[column.name] = JSON.parse(up[column.name]);
       } catch (e) {

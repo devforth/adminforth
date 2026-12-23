@@ -194,7 +194,7 @@ function toggleModal() {
 }
 
 function onEsc(event: KeyboardEvent) {
-  if (event.key === 'Escape' && props.closeByEsc) {
+  if (event.key === 'Escape' && props.closeByEsc && isModalOpen.value) {
     tryToHideModal(true);
   }
 }

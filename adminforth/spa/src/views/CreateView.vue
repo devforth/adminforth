@@ -154,13 +154,12 @@ onBeforeMount(() => {
 });
 
 onMounted(async () => {
-  useLeaveGuard.value = coreStore.resource?.options?.dontShowWarningAboutUnsavedChanges !== true;
-
   loading.value = true;
   await coreStore.fetchResourceFull({
     resourceId: route.params.resourceId as string,
     forceFetch: true
   });
+  useLeaveGuard.value = coreStore.resource?.options?.dontShowWarningAboutUnsavedChanges !== true;
   initialValues.value = (coreStore.resource?.columns || []).reduce<Record<string, unknown>>((acc, column) => {
     if (column.suggestOnCreate !== undefined) {
       acc[column.name] = column.suggestOnCreate;
@@ -191,6 +190,7 @@ async function saveRecord() {
     coreStore, 
     route
   );
+  if (!interceptorsResult) return;
 
   const interceptorConfirmationResult = (interceptorsResult.extra as Record<string, any>)?.confirmationResult;
   const response = await callAdminForthApi({

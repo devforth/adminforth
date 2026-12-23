@@ -410,7 +410,7 @@ class SortQuerySerializer {
     }
     static deserialize(str: string) {
         return str.split(',').map(s => {
-            const [field, direction] = s.split('__');
+            const [, field, direction] = s.match(/^(.+)__(.+)$/) ?? [];
             return { field, direction };
         });
     }
@@ -455,7 +455,7 @@ async function init() {
 
   // try to init filters from query params
   const filters = Object.keys(route.query).filter(k => k.startsWith('filter__')).map(k => {
-    const [_, field, operator] = k.split('__');
+    const [, field, operator] = k.match(/^filter__(.+)__(.+)$/) ?? [];
     return {
       field,
       operator: operator as AdminForthFilterOperators,

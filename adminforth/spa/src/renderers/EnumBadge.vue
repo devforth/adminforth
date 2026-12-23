@@ -1,5 +1,5 @@
 <template>
-  <Badge v-if="value !== null" :variant="meta.variants?.[value]">{{ label }}</Badge>
+  <Badge v-if="value != null" :variant="meta.variants?.[value]">{{ label }}</Badge>
 </template>
 
 <script setup lang="ts">
@@ -14,5 +14,5 @@ const props = defineProps<{
 }>();
 
 const value = computed(() => props.record[props.column.name]);
-const label = computed(() => props.column.enum!.find((item) => item.value === value.value)!.label);
+const label = computed(() => props.column.enum!.find((item) => item.value === value.value)?.label ?? value.value);
 </script>

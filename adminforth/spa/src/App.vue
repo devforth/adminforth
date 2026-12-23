@@ -371,6 +371,7 @@ onBeforeMount(()=>{
 watch(() => coreStore.config?.singleTheme, (singleTheme) => {
   if (singleTheme) {
     theme.value = singleTheme;
+    coreStore.theme = singleTheme;
     window.localStorage.setItem(lsKey('theme'), singleTheme);
     document.documentElement.classList.toggle('dark', theme.value === 'dark');
   }

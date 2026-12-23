@@ -126,8 +126,8 @@ function onInput() {
 function commit() {
   const typed = text.value.trim();
   const day = typed ? parseFlexibleDate(typed) : null;
-  if (typed && !day) {
-    // not a date: the field returns to the value it had
+  if (typed && (!day || (props.modelValue && typed === formatPickerDay(props.modelValue)))) {
+    // not a date, or the text was not edited: the field returns to the value it had
     showValue();
     return;
   }

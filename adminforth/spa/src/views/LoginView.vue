@@ -192,6 +192,7 @@ async function login() {
       rememberMe: rememberMeValue.value,
     }
   });
+  if (!resp) { inProgress.value = false; return; }
   if (resp.error) {
       error.value = resp.error;
       failedLoginAttempts.value++;

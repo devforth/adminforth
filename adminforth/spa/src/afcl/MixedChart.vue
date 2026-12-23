@@ -105,9 +105,9 @@ watch(() => [chartOptions.value, chart.value], async ([newOptions, newRef]) => {
   }
   
   if (apexChart) {
-    apexChart.updateOptions(newOptions);
+    apexChart.updateOptions(chartOptions.value);
   } else if (chart.value) {
-    apexChart = new ApexChartsCtor(chart.value, newOptions);
+    apexChart = new ApexChartsCtor(chart.value, chartOptions.value);
     apexChart.render();
   }
 }, { deep: true });
