@@ -6,6 +6,8 @@ export default {
   table: 'AdminUserExternalIdentity',
   resourceId: 'admin_user_external_identities',
   label: 'Admin User External Identities',
+  // each row decides which user an OAuth login signs in as, only the plugin manages them
+  options: { allowedActions: { all: false } },
   columns: [
     {
       name: 'id',

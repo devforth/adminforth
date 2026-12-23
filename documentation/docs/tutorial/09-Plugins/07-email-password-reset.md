@@ -158,7 +158,7 @@ If you want create custom header, or want to add some data under input, you can 
     //diff-add  
       panelHeader: "@@/YourCustomHeader.vue",
     //diff-add
-      underInputs: "@@/YourUnderInput",
+      underInputs: "@@/YourUnderInput.vue",
     //diff-add
     }
     ...

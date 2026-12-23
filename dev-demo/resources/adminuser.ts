@@ -78,6 +78,7 @@ export default {
     allowedActions: {
       edit: allowedForSuperAdmin,
       delete: allowedForSuperAdmin,
+      create: allowedForSuperAdmin,
     },
   },
   columns: [
