@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import CodeInjector from '../../adminforth/modules/codeInjector';
@@ -35,4 +35,14 @@ it('applies singleTheme in index.html before the SPA bundle loads', async () => 
     { getItem: () => null },
   );
   expect(dark).toBe(true);
+});
+
+it('changes the sources hash when a file is only renamed, the bundle knows assets by name', async () => {
+  const folder = path.join(spaBuildDir, 'hash');
+  mkdirSync(folder);
+  writeFileSync(path.join(folder, 'logo-old.png'), 'logo');
+  const before = await injector.computeSourcesHash(folder);
+  renameSync(path.join(folder, 'logo-old.png'), path.join(folder, 'logo-new.png'));
+
+  expect(await injector.computeSourcesHash(folder)).not.toBe(before);
 });

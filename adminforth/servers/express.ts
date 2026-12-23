@@ -205,7 +205,8 @@ class ExpressServer implements IExpressHttpServer {
           res.status(400).send('Invalid path');
           return;
         }
-        const fullPath = path.join(codeInjector.getServeDir(), replaceAtStart(req.path, prefix));
+        // normalized from the root, so an encoded ../ can't leave the serve folder
+        const fullPath = path.join(codeInjector.getServeDir(), path.normalize(`/${decodeURIComponent(replaceAtStart(req.path, prefix))}`));
         res.sendFile(
           fullPath,
           {

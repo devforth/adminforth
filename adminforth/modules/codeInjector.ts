@@ -1168,8 +1168,8 @@ class CodeInjector implements ICodeInjector {
       process.env.HEAVY_DEBUG && console.log(`🪲Hash file does not exist, proceeding with pnpm install, ${e}`);
     }
 
-    // install --frozen-lockfile works for npm and pnpm
-    await this.runPackageManagerShell({command: 'install --frozen-lockfile', cwd: this.spaTmpPath(), envOverrides: {
+    // npm 12 refuses unknown flags, --frozen-lockfile is only for pnpm
+    await this.runPackageManagerShell({command: await this.doesUserHasPnpmLockFile(this.adminforth.config.customization.customComponentsDir) ? 'install --frozen-lockfile' : 'install', cwd: this.spaTmpPath(), envOverrides: {
       NODE_ENV: 'development' // otherwise it will not install devDependencies which we still need, e.g for extract
     }});
 
@@ -1352,7 +1352,7 @@ class CodeInjector implements ICodeInjector {
           return this.computeSourcesHash(filePath, allFiles);
         } else {
           const content = await fs.promises.readFile(filePath, 'utf-8');
-          return md5hash(content);
+          return `${path.relative(this.spaTmpPath(), filePath)}:${md5hash(content)}`;
         }
       })
     );
@@ -1438,7 +1438,7 @@ class CodeInjector implements ICodeInjector {
 
     const allFiles = [];
     // computeSourcesHash skips lock files, so dependencies are added to it: a changed lock must rebuild SPA too
-    const sourcesHash = `${await this.computeSourcesHash(this.spaTmpPath(), allFiles)}::${spaDependencies.hash}`;
+    const sourcesHash = `${await this.computeSourcesHash(this.spaTmpPath(), allFiles)}::${spaDependencies.hash}::${this.adminforth.config.baseUrl}`;
     process.env.HEAVY_DEBUG && console.log(`🪲🪲 allFiles:, ${JSON.stringify(
       allFiles.sort((a,b) => a.localeCompare(b)), null, 1)}`);
     
@@ -1446,7 +1446,7 @@ class CodeInjector implements ICodeInjector {
     const messagesHash = await this.tryReadFile(path.join(serveDir, '.adminforth_messages_hash'));
 
     const skipBuild = buildHash === sourcesHash;
-    const skipExtract = messagesHash === sourcesHash;
+    const skipExtract = skipBuild && messagesHash === sourcesHash;
 
     process.env.HEAVY_DEBUG && console.log(`🪲 SPA messages hash: ${messagesHash}`);
 
