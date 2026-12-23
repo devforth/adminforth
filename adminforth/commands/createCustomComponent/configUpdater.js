@@ -566,7 +566,7 @@ export async function updateCrudInjectionConfig(resourceId, crudType, injectionP
               injectionProp.value.elements.push(newInjectionObject);
               console.log(chalk.dim(`Appended new injection to array at '${injectionPosition}' for '${crudType}'.`));
             }
-            else if (n.ObjectExpression.check(injectionProp.value)) {
+            else if (n.ObjectExpression.check(injectionProp.value) || n.StringLiteral.check(injectionProp.value)) {
               injectionProp.value = b.arrayExpression([injectionProp.value, newInjectionObject]);
               console.log(chalk.dim(`Converted to array and added new injection at '${injectionPosition}' for '${crudType}'.`));
             }

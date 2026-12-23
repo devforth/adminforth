@@ -2,11 +2,11 @@
 import { spawn } from "child_process";
 import path from "path";
 import fs from "fs";
+import { fileURLToPath } from "url";
 import chalk from "chalk";
 import dotenv from "dotenv";
 
-const currentFilePath = import.meta.url;
-const currentFileFolder = path.dirname(currentFilePath).replace("file:", "");
+const currentFileFolder = path.dirname(fileURLToPath(import.meta.url));
 
 function getLocalBinPath(currentDirectory) {
   return path.join(currentDirectory, "node_modules", ".bin");
