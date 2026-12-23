@@ -130,7 +130,7 @@ Now our component can read `filler` from `meta` prop:
 //diff-add
     {{ meta.filler }}
     </span>
-    {{ room.square_meter }} m²
+    {{ record.square_meter }} m²
   </div>
 </template>
 

@@ -311,7 +311,7 @@ menu: [
 > ☝️ To find icon go to https://icon-sets.iconify.design/lucide/?query=chart, click on icon you like and copy name:
 ![Iconify icon select](image-icon-select.png)
 
-You might notice that in mounted hook page fetches custom endpoint '/api/dashboard-stats'. 
+You might notice that in mounted hook page fetches custom endpoint '/api/dashboard/'. 
 Now we have to define this endpoint in the backend to make our page work:
 
 
@@ -340,7 +340,7 @@ app.get(`${ADMIN_BASE_URL}/api/dashboard/`,
     },
     admin.express.authorize(
       async (req:IAdminUserExpressRequest, res: express.Response) => {
-      const days = req.body.days || 7;
+      const days = Number(req.query.days) || 7;
       const apartsByDays = admin.resource('aparts').dataConnector.client.prepare(
         `SELECT 
           strftime('%Y-%m-%d', created_at) as day, 

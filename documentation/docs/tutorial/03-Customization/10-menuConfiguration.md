@@ -343,7 +343,7 @@ Most times you need to refresh the badge from some backend API or hook. To do th
 //diff-add
       itemId: 'postsMenuItem',
       //diff-add
-      badge: async (adminUser: AdminUser, adminForth: IAdminForth) => {
+      badge: async (adminUser: AdminUser, adminforth: IAdminForth) => {
         //diff-add
         const newCount = await adminforth.resource('posts').count(Filters.EQ('verified', false));
         //diff-add

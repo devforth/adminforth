@@ -577,7 +577,7 @@ async function callAdminAPI() {
     body: {
       param: 1,
   // diff-add
-      verificationResult: String(verificationResult)
+      verificationResult
     },
   });
 
@@ -613,7 +613,15 @@ app.post(`${ADMIN_BASE_URL}/myCriticalAction`,
       // diff-add
         userPk: adminUser.pk,
       //diff-add
-        extra: {...req.headers, ...req.cookies, response: res},
+        extra: {
+      //diff-add
+          headers: req.headers,
+      //diff-add
+          cookies: (req.headers.cookie ?? '').split('; ').map((cookie: string) => { const [key, value] = cookie.split(/=(.*)/); return { key, value }; }),
+      //diff-add
+          body: req.body, query: req.query, requestUrl: req.url, response: res,
+      //diff-add
+        },
       //diff-add
       });
       // diff-add

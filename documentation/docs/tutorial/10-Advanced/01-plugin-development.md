@@ -130,7 +130,7 @@ To install package into frontend component, first of all we have to initialize n
 
 ```bash
 cd af-plugin-chatgpt/custom
-pnpm init -y
+pnpm init
 ```
 
 Now install our dependency:

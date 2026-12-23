@@ -251,7 +251,7 @@ icon: lucide:chart-pie
 
 - `label` is the page title and sidebar label.
 - `slug` defines the URL at `/dashboard/<slug>`. It must contain only lowercase letters, numbers, and hyphens, and must be unique.
-- `icon` is an optional [Iconify](https://icon-sets.iconify.design/) icon name used in the sidebar. Remove the field to use the default dashboard icon.
+- `icon` is an optional [Iconify](https://icon-sets.iconify.design/) icon name used in the sidebar. Only icons which are already in the admin panel build are shown, for example one used in the menu of your app. Remove the field to use the default dashboard icon.
 
 Saving a changed slug redirects the browser to the new dashboard URL.
 

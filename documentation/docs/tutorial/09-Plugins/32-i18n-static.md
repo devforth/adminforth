@@ -198,5 +198,4 @@ If you run the app from a different working directory, pass an absolute path in 
 ## Limitations
 
 The plugin translates the frontend: strings from `$t()` in the admin SPA, plugins and your custom components.
-Backend translations made with `tr()` (menu labels, backend error messages, `tr` in custom APIs) are not supported yet and are shown as they are written in the config.
-If you need them, use the [i18n plugin](/docs/tutorial/Plugins/i18n/#translations-in-custom-apis).
+Backend texts made with `tr()` (menu labels, backend error messages, `tr` in custom APIs) are translated from the same language files, but `sync` does not collect backend error messages, `tr` texts of custom APIs and the login prompt: add these keys by hand.

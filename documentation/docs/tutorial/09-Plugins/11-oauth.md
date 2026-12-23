@@ -720,8 +720,6 @@ plugins: [
       //diff-add
       "webm",
       //diff-add
-      "exe",
-      //diff-add
       "webp",
       //diff-add
     ],

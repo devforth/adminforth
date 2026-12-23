@@ -152,10 +152,10 @@ The plugin is an OAuth 2.1 authorization server for public clients:
 
 - authorization code flow with PKCE `S256`, with `authorization_code` and `refresh_token` grants;
 - access tokens are valid for 1 hour and are checked against their connection on every request;
-- a refresh token can be used once: every refresh returns a new one;
+- a refresh token is valid for 7 days and can be used once: every refresh returns a new one, so an agent that was not used for 7 days has to sign in again;
 - clients are identified by a [Client ID Metadata Document](https://datatracker.ietf.org/doc/draft-ietf-oauth-client-id-metadata-document/): the `client_id` is an https URL, and the server fetches the client's name and allowed redirect URIs from it. Claude Code (`https://claude.ai/oauth/claude-code-client-metadata`) and Codex work this way. Dynamic Client Registration is not supported, so clients that only support it cannot sign in.
 
-Authorization requests and codes are signed with `ADMINFORTH_SECRET`; only the resulting connections are stored. Changing `ADMINFORTH_SECRET` invalidates pending sign-ins and access tokens; agents get new access tokens with their refresh tokens.
+Authorization requests and codes are signed with `ADMINFORTH_SECRET`; only the resulting connections are stored. Changing `ADMINFORTH_SECRET` invalidates pending sign-ins, access tokens and refresh tokens, so OAuth agents have to sign in again; auth secrets keep working.
 
 The plugin serves these routes:
 

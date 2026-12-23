@@ -44,10 +44,10 @@ Now create file `ApartsPie.vue` in the `custom` folder of your project:
               dataPointSelection: function (event, chartContext, config) {
                 if (config.selectedDataPoints[0].length) {
                   const selectedRoomsCount = data[config.dataPointIndex].rooms;
-                  adminforth.list.setFilter({field: 'number_of_rooms', operator: 'eq', value: selectedRoomsCount});
+                  list.setFilter({field: 'number_of_rooms', operator: 'eq', value: selectedRoomsCount});
                 } else {
                   // clear filter
-                  adminforth.list.setFilter({field: 'number_of_rooms', operator: 'eq', value: undefined});
+                  list.setFilter({field: 'number_of_rooms', operator: 'eq', value: undefined});
                 }
               }
             }
@@ -80,7 +80,7 @@ Now create file `ApartsPie.vue` in the `custom` folder of your project:
   
   const data: Ref<any[]> = ref([]);
 
-  const { alert } = useAdminforth(); 
+  const { alert, list } = useAdminforth(); 
 
   const COLORS = ["#4E79A7", "#F28E2B", "#E15759", "#76B7B2", "#59A14F"]
   const rooms = computed(() => {
@@ -159,7 +159,7 @@ import * as z from 'zod';
 
 Install and import Zod before using this pattern: `pnpm add zod` or `npm install zod`, then `import * as z from 'zod';`. `admin.express.withSchema(...)` will convert the Zod schema to OpenAPI for you.
 
-> ☝️ Please note that we are using [Frontend API](/docs/api/FrontendAPI/interfaces/FrontendAPIInterface/) `adminforth.list.setFilter({field: 'number_of_rooms', operator: 'eq', value: selectedRoomsCount});` to set filter when we are located on apartments list page
+> ☝️ Please note that we are using [Frontend API](/docs/api/FrontendAPI/interfaces/FrontendAPIInterface/) `list.setFilter({field: 'number_of_rooms', operator: 'eq', value: selectedRoomsCount});` to set filter when we are located on apartments list page
 
 > ☝️ The outer `admin.express.withSchema(...)` wrapper makes this custom Express route appear in `/api/v1/openapi.json` and `/api-docs`.
 
@@ -669,7 +669,7 @@ pnpm i @iconify-prerendered/vue-mdi
 Supported forms:
 - Single component: `pageInjections.list.tableRowReplace = '@@/MyRowRenderer.vue'`
 - Object form with meta: `pageInjections.list.tableRowReplace = { file: '@@/MyRowRenderer.vue', meta: { /* optional */ } }`
-- If an array is provided, the first element is used.
+- An array may contain only one element, with more AdminForth does not start.
 
 Example configuration:
 

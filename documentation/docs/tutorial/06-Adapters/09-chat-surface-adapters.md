@@ -16,6 +16,8 @@ pnpm add @adminforth/chat-surface-adapter-telegram
 pnpm add @adminforth/oauth-adapter-telegram
 ```
 
+Tables and charts are sent as images, which needs a browser on the server: run `pnpm add playwright` and then `pnpm exec playwright install --with-deps chromium`, also in your Dockerfile.
+
 Create a Telegram bot with BotFather and copy the token:
 
 1. Open [BotFather](https://t.me/BotFather).

@@ -504,7 +504,7 @@ export default function carsResourseTemplate(resourceId: string, dataSource: Car
             //@ts-ignore
             const verificationResult = extra?.verificationResult
             if (!verificationResult) {
-              return { ok: false, error: 'No verification result provided' };
+              return { ok: false, error: 'No verification result provided', code: 'TWO_FACTOR_REQUIRED' };
             }
             const t2fa = adminforth.getPluginByClassName<TwoFactorsAuthPlugin>('TwoFactorsAuthPlugin');
             const result = await t2fa.verify(verificationResult, {

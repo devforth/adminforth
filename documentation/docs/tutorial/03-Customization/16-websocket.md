@@ -78,9 +78,9 @@ import { Tooltip } from '@/afcl';
 
 import type { AdminUser } from '@/types/Common';
 
-const props = defineProps({
+const props = defineProps<{
   adminUser: AdminUser,
-});
+}>();
 
 const totalCost: Ref<number|null> = ref(null);
 let unsubscribePropertyCost: (() => void) | undefined;

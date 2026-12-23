@@ -1,15 +1,15 @@
 ## Starting the application
 
-Install dependencies:
+Build AdminForth, install the plugins, adapters, connectors and dependencies, and start the databases (needs Docker and [Task](https://taskfile.dev/)):
 
 ```bash
-pnpm ci
+pnpm setup-dev-demo
 ```
 
 Migrate the database:
 
 ```bash
-pnpm run migrate:local
+pnpm migrate:all
 ```
 
 Start the server:
@@ -20,15 +20,16 @@ pnpm run dev
 
 ## Changing schema
 
-Open `schema.prisma` and change schema as needed: add new tables, columns, etc (See [Prisma schema reference](https://www.prisma.io/docs/reference/tools-and-interfaces/prisma-schema)).
+Open the `.prisma` file of the database in `migrations/prisma/` and change schema as needed: add new tables, columns, etc (See [Prisma schema reference](https://www.prisma.io/docs/reference/tools-and-interfaces/prisma-schema)).
 
-Run the following command to generate a new migration and apply it instantly in local database:
+Run the following command to generate a new migration and apply it in local database (`:sqlite`, `:mysql` or `:postgres`):
 
 ```bash
-pnpm makemigration --name <name_of_changes>
+pnpm makemigration:sqlite --name <name_of_changes>
+pnpm migrate:sqlite
 ```
 
-Your colleagues will need to pull the changes and run `pnpm migrate:local` to apply the migration in their local database.
+Your colleagues will need to pull the changes and run `pnpm migrate:all` to apply the migration in their local database.
 
 ## Deployment tips
 

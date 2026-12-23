@@ -160,7 +160,8 @@ async function canModifyApart({ adminUser, source, meta }: { adminUser: AdminUse
   if (oldRecord.realtor_id !== adminUser.dbUser.id) {
     return "You are not assigned to this apartment and can't edit it";
   }
-  if (newRecord.realtor_id !== oldRecord.realtor_id) {
+  // newRecord has only the fields which are sent to be changed
+  if ('realtor_id' in newRecord && newRecord.realtor_id !== oldRecord.realtor_id) {
     return "You can't change the owner of the apartment";
   }
   return true;

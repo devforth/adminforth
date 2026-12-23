@@ -103,8 +103,6 @@ If you want to generate field by your own prompt, you can use `initialPrompt` pr
 //diff-add
       expert: {
 //diff-add
-        stop: ['\n\n'],
-//diff-add
         maxTokens: 500,
 //diff-add
       },
@@ -112,4 +110,3 @@ If you want to generate field by your own prompt, you can use `initialPrompt` pr
 ```
 
 > **Note:** `{{title}}` is a placeholder for the value of the field `title`. It will be replaced with the actual value of the field when generating the prompt. You can use any field name from your resource configuration.
-> **Note:** `stop` is a property of the model that tells it when to stop generating text. In this case, we are telling it to stop when it sees `\n\n`.

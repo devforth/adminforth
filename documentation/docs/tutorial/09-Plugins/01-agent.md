@@ -718,7 +718,7 @@ pnpm add @adminforth/audio-adapter-openai
     //diff-add
     audioAdapter: new OpenAIAudioAdapter({
       //diff-add
-      apiKey: process.env.OPENAI_API_KEY as string,,
+      apiKey: process.env.OPENAI_API_KEY as string,
       //diff-add
       defaultVoice: 'alloy',
       //diff-add

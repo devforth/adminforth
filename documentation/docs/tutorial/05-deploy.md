@@ -184,7 +184,7 @@ should do the following:
 //diff-remove
 const ADMIN_BASE_URL = '';
 //diff-add
-const ADMIN_BASE_URL = '/admin/';
+const ADMIN_BASE_URL = '/admin';
 
 export const admin = new AdminForth({
   baseUrl: ADMIN_BASE_URL,
@@ -200,7 +200,7 @@ export const admin = new AdminForth({
 //diff-remove
       - "traefik.http.routers.adminforth.rule=PathPrefix(`/`)"
 //diff-add
-      - "traefik.http.routers.adminforth.rule=PathPrefix(`/admin/`)"
+      - "traefik.http.routers.adminforth.rule=PathPrefix(`/admin`)"
 ```
 
 Redeploy compose.

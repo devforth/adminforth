@@ -187,6 +187,9 @@ export default {
       filter: async ({ adminUser }: any) => {
         return ['superadmin', 'reviewer'].includes(adminUser.dbUser.role);
       },
+      list: async ({ adminUser }: any) => {
+        return ['superadmin', 'reviewer'].includes(adminUser.dbUser.role);
+      },
     },
   },
   plugins: [crudApprovePlugin],
@@ -310,7 +313,7 @@ async function sendChangeToApproval({
 //diff-add 
   // later only if a reviewer approves the request.
 //diff-add 
-  return { ok: true, error: "Action sent for manual approval" };
+  return { ok: false, error: "Action sent for manual approval" };
 //diff-add
 }
 
@@ -387,7 +390,7 @@ The plugin also calls the protected resource hooks while applying approved chang
 
 ## Protect reviewer access
 
-Who may approve is decided by the `show` permission of the approval resource itself: the plugin resolves `options.allowedActions.show` of the approval resource on every approve and reject request, and rejects the request with `403` if the user is not allowed to see the queue. So the `allowedActions` below is not only a UI matter, it is the actual approval permission and it is enforced on the backend:
+Who may approve is decided by the `show` permission of the approval resource itself: the plugin resolves `options.allowedActions.show` of the approval resource on every approve and reject request, and rejects the request with `403` if the user is not allowed to see the queue. So the `allowedActions` below is not only a UI matter, it is the actual approval permission and it is enforced on the backend. Set `list` too, otherwise every signed-in user can read the requests with the old and new values:
 
 ```ts title="./resources/crud_manual_approve.ts"
 options: {
@@ -399,6 +402,9 @@ options: {
       return ['superadmin', 'reviewer'].includes(adminUser.dbUser.role);
     },
     filter: async ({ adminUser }: any) => {
+      return ['superadmin', 'reviewer'].includes(adminUser.dbUser.role);
+    },
+    list: async ({ adminUser }: any) => {
       return ['superadmin', 'reviewer'].includes(adminUser.dbUser.role);
     },
   },
@@ -536,10 +542,10 @@ Each approval request stores its `resource_id`, so reviewers can see which resou
 Make sure your protected resource hook returns:
 
 ```ts
-return { ok: false, error: null };
+return { ok: false, error: "Action sent for manual approval" };
 ```
 
-This stops the original mutation and leaves the change pending for review.
+This stops the original mutation and leaves the change pending for review. Users and AI agents see the `error` text, so it should say that the change waits for approval.
 
 ### Approved changes create another approval request
 
@@ -567,8 +573,8 @@ Approve and reject controls are shown only for requests with `status = 1`.
 
 ### Approve or reject returns "You are not allowed to ..."
 
-The reviewer did not pass the `canApprove` check, or he is the author of the request himself. Both checks run on the backend for every approve/reject call. See [Protect reviewer access](#protect-reviewer-access).
+The `show` permission of the approval resource does not allow the reviewer to see this request, or he is the author of the request himself. Both checks run on the backend for every approve/reject call. See [Protect reviewer access](#protect-reviewer-access).
 
 ### Reviewers cannot open the approval resource
 
-Check `options.allowedActions` on the approval resource. The examples above allow only users with `superadmin` or `reviewer` role to show and filter approval requests.
+Check `options.allowedActions` on the approval resource. The examples above allow only users with `superadmin` or `reviewer` role to list, show and filter approval requests.

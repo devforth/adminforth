@@ -156,9 +156,9 @@ If you want create custom header, or want to add some data under input, you can 
   //diff-add
     pageInjection: {
     //diff-add  
-      panelHeader: "@@/YourCustomHeader";
+      panelHeader: "@@/YourCustomHeader.vue",
     //diff-add
-      underInputs: "@@/YourUnderInput";
+      underInputs: "@@/YourUnderInput",
     //diff-add
     }
     ...

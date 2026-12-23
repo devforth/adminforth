@@ -21,7 +21,7 @@ There are two export modes:
 If you are exporting light datasets (less than 5 MiB), you can use classic mode. It returns the data in JSON format in the API response.
 You can increase the maximum dataset size with the `classicalUploadLimitMiB` param (5 MiB is the default). But if you set a big limit, the export can consume all the RAM of your server and crash it.
 
-So if you want to export big databases, use the `exportViaUpload` param. It uses the Background Jobs plugin and AWS S3 multipart upload, so it does not overload the server.
+So if you want to export big databases, use the `exportViaUpload` param. It uses the Background Jobs plugin and AWS S3 multipart upload, so it does not overload the server. Only the Amazon S3 adapter (`@adminforth/storage-adapter-amazon-s3`) supports it for now, the S3-compatible and local adapters do not.
 
 ## Installation
 
@@ -141,7 +141,7 @@ Hooks and validation of the resource run for every imported row.
 import { Filters } from 'adminforth';
 
 new ImportExport({
-  virtualColumnsToExport: ['owner_email'],
+  columnsToExport: ['id', 'model', 'price', 'owner_email'], // owner_email is virtual
   hooks: {
     export: {
       beforeWrite: async ({ records, adminforth }) => {
@@ -218,7 +218,6 @@ export default {
           region: process.env.AWS_REGION as string,
           accessKeyId: process.env.AWS_ACCESS_KEY_ID as string,
           secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY as string,
-          s3ACL: "public-read"
         })
       }
     }),
