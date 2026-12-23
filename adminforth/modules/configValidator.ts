@@ -43,7 +43,7 @@ export default class ConfigValidator implements IConfigValidator {
 
   private static readonly LOGIN_INJECTION_KEYS = ['underInputs', 'underLoginButton', 'panelHeader'];
   private static readonly GLOBAL_INJECTION_KEYS = ['userMenu', 'header', 'sidebar', 'sidebarTop', 'everyPageBottom'];
-  private static readonly PAGE_INJECTION_KEYS = ['beforeBreadcrumbs', 'beforeActionButtons', 'afterBreadcrumbs', 'bottom', 'threeDotsDropdownItems', 'customActionIcons', 'customActionIconsThreeDotsMenuItems'];
+  private static readonly PAGE_INJECTION_KEYS = ['beforeBreadcrumbs', 'beforeActionButtons', 'afterBreadcrumbs', 'bottom', 'threeDotsDropdownItems', 'customActionIcons', 'customActionIconsThreeDotsMenuItems', 'tableBodyStart'];
 
   constructor(private adminforth: IAdminForth, private inputConfig: AdminForthInputConfig) {
     this.adminforth = adminforth;
@@ -950,7 +950,7 @@ export default class ConfigValidator implements IConfigValidator {
             res.hooks[hookName].beforeDatasourceRequest = [];
           }
         } else {
-          res.hooks[hookName].beforeDatasourceRequest = bdr;
+          res.hooks[hookName].beforeDatasourceRequest = [...bdr];
         }
 
         res.hooks[hookName].afterDatasourceResponse = [];
@@ -964,7 +964,7 @@ export default class ConfigValidator implements IConfigValidator {
             res.hooks[hookName].afterDatasourceResponse = [];
           }
         } else {
-          res.hooks[hookName].afterDatasourceResponse = adr;
+          res.hooks[hookName].afterDatasourceResponse = [...adr];
         }
       }
       for (const hookName of ['create', 'edit', 'delete']) {
@@ -979,7 +979,7 @@ export default class ConfigValidator implements IConfigValidator {
             res.hooks[hookName].beforeSave = [];
           }
         } else {
-          res.hooks[hookName].beforeSave = bs;
+          res.hooks[hookName].beforeSave = [...bs];
         }
 
         res.hooks[hookName].afterSave = [];
@@ -992,7 +992,7 @@ export default class ConfigValidator implements IConfigValidator {
             res.hooks[hookName].afterSave = [];
           }
         } else {
-          res.hooks[hookName].afterSave = as;
+          res.hooks[hookName].afterSave = [...as];
         }
       }
 

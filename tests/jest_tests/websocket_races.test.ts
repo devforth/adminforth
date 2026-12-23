@@ -76,6 +76,15 @@ describe('pending websocket subscriptions', () => {
     expect(filter).not.toHaveBeenCalled();
   });
 
+  it('refuses a too long topic and keeps the connection, the SPA would reconnect and ask for it again', async () => {
+    const f = fixture(async () => true);
+    await f.message('subscribe', '/' + 'x'.repeat(600));
+    await f.message('subscribe');
+
+    expect(f.sent.map((message) => message.type)).toEqual(['ready', 'error']);
+    expect([...f.client.topics]).toEqual([TOPIC]);
+  });
+
   it('an older allowed subscribe cannot override a newer denied resubscribe', async () => {
     const older = deferred<boolean>();
     const newer = deferred<boolean>();

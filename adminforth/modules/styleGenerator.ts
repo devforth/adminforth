@@ -256,7 +256,7 @@ export function parseColorForAliases(str){
 export function darkenRGBA(rgba) {
   let amount = 0.2
   // Extract the RGBA components
-  let [r, g, b, a] = rgba.match(/\d+/g).map(Number);
+  let [r, g, b, a] = rgba.match(/[\d.]+/g).map(Number);
 
   // Ensure amount is between 0 and 1
   amount = Math.max(0, Math.min(1, amount));
@@ -273,7 +273,7 @@ export function darkenRGBA(rgba) {
 export function lightenRGBA(rgba) {
   let amount = 0.2
   // Extract the RGBA components
-  let [r, g, b, a] = rgba.match(/\d+/g).map(Number);
+  let [r, g, b, a] = rgba.match(/[\d.]+/g).map(Number);
 
   // Ensure amount is between 0 and 1
   amount = Math.max(0, Math.min(1, amount));
@@ -290,7 +290,7 @@ export function lightenRGBA(rgba) {
 
 export function inverseRGBA(rgba) {
   // return white or black depending on the brightness of the color
-  let [r, g, b] = rgba.match(/\d+/g).map(Number);
+  let [r, g, b] = rgba.match(/[\d.]+/g).map(Number);
   let brightness = (r * 299 + g * 587 + b * 114) / 1000;
   return brightness > 128 ? 'rgba(0,0,0,1)' : 'rgba(255,255,255,1)';
 }

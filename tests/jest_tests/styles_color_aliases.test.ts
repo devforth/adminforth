@@ -33,6 +33,11 @@ describe('customization.styles color aliases', () => {
     expect(colors.lightButtonFocusRing).toBe('rgba(26,86,219,0.26)');
   });
 
+  it('keeps the opacity of a transparent color it darkens', () => {
+    const colors = colorsOf({ primary: 'rgba(100,100,100,0.5)', buttons: { hover: 'alias:lightPrimary darken' } });
+    expect(compact(colors.lightButtonsHover)).toBe('rgba(80,80,80,0.5)');
+  });
+
   it('keeps the ink buttons when only primary is set', () => {
     const colors = colorsOf({ primary: '#b400b8' });
     expect(colors.lightButtonsBackground).toBe('#18181B');
