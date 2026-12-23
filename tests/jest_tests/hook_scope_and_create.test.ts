@@ -108,6 +108,24 @@ afterAll(() => {
   rmSync(fixtureDir, { recursive: true, force: true });
 });
 
+it('keeps the OR scope of a dropdown hook when the user searches', async () => {
+  const search = async (text: string) => (await call('/get_resource_foreign_data', { column: 'city_id', limit: 10, offset: 0, search: text })).items;
+
+  expect(await search('Lviv')).toEqual([]);
+  expect(await search('Odesa')).toEqual([{ value: 3, label: 'Odesa' }]);
+});
+
+it('keeps the filter of the request when a list hook adds its own', async () => {
+  listHook = async ({ filtersTools }: any) => {
+    filtersTools.replaceOrAddTopFilter(Filters.GTE('id', 1));
+    return { ok: true };
+  };
+
+  const { data } = await call('/get_resource_data', { source: 'list', limit: 10, offset: 0, sort: [], filters: { field: 'name', operator: 'eq', value: 'two' } });
+
+  expect(data.map((item: any) => item.name)).toEqual(['two']);
+});
+
 it('runs no action on a record outside of a scope which replaces the filter of the key column', async () => {
   listHook = async ({ filtersTools }: any) => {
     filtersTools.replaceOrAddTopFilter(Filters.EQ('id', 2));
@@ -116,4 +134,18 @@ it('runs no action on a record outside of a scope which replaces the filter of t
 
   expect(await call('/start_custom_action', { actionId: 'act', recordId: '1' })).toEqual({ error: 'Record with 1 not found' });
   expect(await call('/start_custom_action', { actionId: 'act', recordId: '2' })).toMatchObject({ ok: true });
+});
+
+it('denies an operation when its allowedActions callback returns an empty text', async () => {
+  createAllowed = '';
+
+  expect(await call('/create_record', { record: { name: 'x' }, requiredColumnsToSkip: [] })).toHaveProperty('error');
+});
+
+it('creates records without a value of a unique column and gets their ids from the database', async () => {
+  const create = (record: any) => call('/create_record', { record, requiredColumnsToSkip: [] });
+
+  expect(await create({ id: null, name: 'three' })).toMatchObject({ ok: true, newRecordId: '3' });
+  expect(await create({ name: 'four', code: null })).toMatchObject({ ok: true, newRecordId: '4' });
+  expect(await create({ name: 'five', code: 'a' })).toMatchObject({ error: 'Record with code a already exists' });
 });

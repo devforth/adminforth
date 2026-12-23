@@ -979,6 +979,7 @@ class AdminForth implements IAdminForth {
     cascadeChildren = false,
   ): Promise<DeleteResourceRecordResult> {
     const { resource, recordId, adminUser, record, extra } = params;
+    this.connectors[resource.dataSource].assertCompositePrimaryKeySupported?.(resource);
     for (const hook of listify(resource.hooks?.delete?.beforeSave)) {
       const resp = await hook({
         resource,
@@ -1118,6 +1119,9 @@ class AdminForth implements IAdminForth {
           ok: false,
           error: `Action '${actionId}' not allowed`,
         };
+      }
+      if (typeof execAllowed === 'string') {
+        return { ok: false, error: execAllowed };
       }
     }
 

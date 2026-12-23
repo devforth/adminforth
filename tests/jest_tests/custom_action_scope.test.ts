@@ -70,6 +70,16 @@ it('runs a bulk action on records the user can list', async () => {
   expect(action.bulkHandler).toHaveBeenCalledWith(expect.objectContaining({ recordIds: ['item-1', 'item-2'] }));
 });
 
+it('refuses an action when allowed answers with a text', async () => {
+  const action = { allowed: async () => 'Only superadmins can', action: jest.fn(), bulkHandler: jest.fn() };
+  const call = setup({ visibleCount: 1, action });
+
+  expect(await call('/start_custom_action', { resourceId: 'items', actionId: 'act', recordId: 'item-1' })).toEqual({ error: 'Only superadmins can' });
+  expect(await call('/start_custom_bulk_action', { resourceId: 'items', actionId: 'act', recordIds: ['item-1'] })).toEqual({ error: 'Only superadmins can' });
+  expect(action.action).not.toHaveBeenCalled();
+  expect(action.bulkHandler).not.toHaveBeenCalled();
+});
+
 it('answers a failed action with an error', async () => {
   const call = setup({ visibleCount: 1, action: { action: async () => ({ ok: false, message: 'Card is expired' }) } });
 

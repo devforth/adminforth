@@ -37,7 +37,7 @@ export async function interpretResource(
         }
 
         allowedActions[key] = typeof value === 'function'
-          ? await value({ adminUser, resource, meta, source, adminforth })
+          ? (await value({ adminUser, resource, meta, source, adminforth })) || false
           : value;
       },
     ),

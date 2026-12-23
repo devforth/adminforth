@@ -152,6 +152,7 @@ export default class OperationalResource implements IOperationalResource {
   }
 
   async delete(primaryKey: any): Promise<boolean> {
+    this.dataConnector.assertCompositePrimaryKeySupported?.(this.resourceConfig);
     return await this.dataConnector.deleteRecord({
       resource: this.resourceConfig,
       recordId: primaryKey,

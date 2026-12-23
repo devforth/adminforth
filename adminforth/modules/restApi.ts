@@ -49,6 +49,7 @@ import {
 } from './columnAccess.js';
 import { authorizeResourceOperation, interpretResource, RESOURCE_ACCESS_GRANT } from './resourceAccess.js';
 import { getRequestContext } from './requestContext.js';
+import { hookFilters } from './userScopedResource.js';
 
 function stripResourceColumnFrontendMeta(column: Record<string, any>) {
   const { default: _default, _baseTypeDebug, ...sanitizedColumn } = column;
@@ -669,7 +670,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
         toReturn.redirectTo = resp?.body?.redirectTo;
         toReturn.allowedLogin = resp?.body?.allowedLogin;
         toReturn.error = resp?.error ?? (resp?.body?.redirectTo ? undefined : 'Login is not allowed');
-        break;
+        if (toReturn.error || !toReturn.allowedLogin) break;
       }
     }
   }
@@ -769,6 +770,8 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
 
 
         if (!userRecord) {
+          // costs the same time as for a known user, otherwise the response time tells which usernames exist
+          await AdminForthAuth.verifyPassword(password, ':');
           response.setStatus(401);
           await this.processAfterLoginFailed(normalizedUsername, null, 'user_not_found', extra);
           return { error: INVALID_MESSAGE };
@@ -961,10 +964,8 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
         
         const settingPages = []
         for ( const settingPage of this.adminforth.config.auth.userMenuSettingsPages || [] ) {
-          if ( settingPage.isVisible ) {
-            const isVisible = await settingPage.isVisible( adminUser );
-            settingPages.push( { ...settingPage, isVisible } );
-          }
+          const isVisible = settingPage.isVisible ? await settingPage.isVisible( adminUser ) : true;
+          settingPages.push( { ...settingPage, isVisible } );
         }
 
         const usersResource = this.adminforth.config.resources.find((res) => res.resourceId === this.adminforth.config.auth.usersResourceId);
@@ -1023,11 +1024,9 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
         newMenu.forEach((menuItem) => {
           processItem(menuItem);
         });
-        if( this.adminforth.config.auth.userMenuSettingsPages) {
-          this.adminforth.config.auth.userMenuSettingsPages.forEach((page) => {
-            processItem(page);
-          });
-        }
+        settingPages.forEach((page) => {
+          processItem(page);
+        });
         await Promise.all(translateRoutines);
 
         // strip all backendOnly fields or not described in adminForth fields from dbUser
@@ -1421,6 +1420,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
           'edit': 'show',
         }[source];
 
+        body.filters = hookFilters(body.filters);
         for (const hook of listify(resource.hooks?.[hookSource]?.beforeDatasourceRequest as BeforeDataSourceRequestFunction[])) {
           const filterTools = filtersTools.get(body);
           body.filtersTools = filterTools;
@@ -1645,7 +1645,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
               // item[col.name] = targetDataMap[item[col.name]];, commented by @Vitalii
               if (col.isArray?.enabled) {
                 if (item[col.name]?.length) {
-                  item[col.name] = item[col.name].map((i) => targetDataMap[i]);
+                  item[col.name] = item[col.name].map((i) => targetDataMap[i] ?? { pk: i, label: i });
                 }
               } else {
                 const itemTargetDataMap = col.foreignResource.resourceId
@@ -1718,7 +1718,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
             (data as any).recordIds = data.data.map((item) => item._primaryKeyValue ?? encodeRecordId(resource, item));
           } else {
             const pkField = resource.columns.find((col) => col.primaryKey).name;
-            (data as any).recordIds = data.data.map((item) => item[pkField]);
+            (data as any).recordIds = data.data.map((item) => item[pkField]?.pk ?? item[pkField]);
           }
         }
 
@@ -1904,6 +1904,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
           }
         }
 
+        if (body.filters) body.filters = hookFilters(body.filters);
         const responses = await Promise.all(
           targetResources.map(async (targetResource) => {
             for (const hook of listify(columnConfig.foreignResource.hooks?.dropdownList?.beforeDatasourceRequest as BeforeDataSourceRequestFunction[])) {
@@ -1945,8 +1946,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
                 normalizedFilters.subFilters = [filters];
               } else if (filters.subFilters) {
                 // assume filter is a AndOr filter
-                normalizedFilters.operator = filters.operator;
-                normalizedFilters.subFilters = filters.subFilters;
+                normalizedFilters.subFilters = filters.subFilters.length ? [filters] : [];
               } else {
                 // wrong filter
                 throw new Error(`Wrong filter object value: ${JSON.stringify(filters)}`);
@@ -2544,6 +2544,9 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
           if (!execAllowed) {
             return { error: await tr(`Action "{actionId}" not allowed`, 'errors', { actionId: action.name }) };
           }
+          if (typeof execAllowed === 'string') {
+            return { error: execAllowed };
+          }
         }
 
         if (action.url) {
@@ -2611,6 +2614,9 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
           const execAllowed = await action.allowed({ adminUser, standardAllowedActions: allowedActions });
           if (!execAllowed) {
             return { error: await tr(`Action "{actionId}" not allowed`, 'errors', { actionId: action.name }) };
+          }
+          if (typeof execAllowed === 'string') {
+            return { error: execAllowed };
           }
         }
         const result = await action.bulkHandler({

@@ -20,6 +20,9 @@ const db = new DatabaseSync(dbPath);
 db.exec(`
   CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT NOT NULL, password_hash TEXT NOT NULL);
   CREATE TABLE numbered (id INTEGER PRIMARY KEY, title TEXT);
+  CREATE TABLE notes (numbered_id INTEGER PRIMARY KEY, related JSON);
+  INSERT INTO numbered VALUES (1, 'one');
+  INSERT INTO notes VALUES (1, '[1,99]');
 `);
 db.close();
 
@@ -57,6 +60,15 @@ const app = new AdminForth({
         { name: 'title' },
       ],
     },
+    {
+      resourceId: 'notes',
+      table: 'notes',
+      dataSource: 'sqlite',
+      columns: [
+        { name: 'numbered_id', primaryKey: true, foreignResource: { resourceId: 'numbered' } },
+        { name: 'related', type: 'json', isArray: { enabled: true, itemType: 'integer' }, foreignResource: { resourceId: 'numbered' } },
+      ],
+    },
   ],
   menu: [{ label: 'Numbered', resourceId: 'numbered' }],
 });
@@ -67,7 +79,7 @@ app.restApi.registerEndpoints({ endpoint: (config: any) => endpoints.push(config
 
 function callEndpoint(endpointPath: string, body: Record<string, unknown>) {
   const { handler } = endpoints.find((endpoint) => endpoint.path === endpointPath);
-  return handler({ body, adminUser, headers: {}, query: {}, cookies: {}, requestUrl: endpointPath, response: {} });
+  return handler({ body, adminUser, headers: {}, query: {}, cookies: {}, requestUrl: endpointPath, response: {}, abortSignal: new AbortController().signal });
 }
 
 afterAll(() => {
@@ -91,4 +103,11 @@ it('updates and deletes a record with a numeric key by its id sent as a string, 
   expect(await callEndpoint('/delete_record', { resourceId: 'numbered', primaryKey: '7' }))
     .toEqual({ ok: true, recordId: '7' });
   expect(await app.resource('numbered').count([Filters.EQ('id', 7)])).toBe(0);
+});
+
+it('lists plain ids when the primary key is a foreign key, and keeps an id whose target record is deleted', async () => {
+  const res = await callEndpoint('/get_resource_data', { source: 'list', resourceId: 'notes', limit: 10, offset: 0, filters: [], sort: [] });
+
+  expect(res.recordIds.map(String)).toEqual(['1']);
+  expect(res.data[0].related.map((item: any) => String(item.pk))).toEqual(['1', '99']);
 });
