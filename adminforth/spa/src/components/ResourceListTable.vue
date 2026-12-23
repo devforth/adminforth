@@ -623,6 +623,7 @@ async function onClick(e: any, row: any) {
   if(clickTarget.value === e.target) return;
   clickTarget.value = e.target;
   await new Promise((resolve) => setTimeout(resolve, 100));
+  setTimeout(() => clickTarget.value = null, 500);
   if (window.getSelection()?.toString()) return;
   else {
     if (row._clickUrl === null) {

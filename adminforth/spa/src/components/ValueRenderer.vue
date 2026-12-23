@@ -103,7 +103,7 @@
       {{ checkEmptyValues(formatTime(record[column.name]), route.meta.type as "show" | "list") }}
     </span>
     <span v-else-if="column.type === 'decimal'">
-      {{ checkEmptyValues(record[column.name] && parseFloat(record[column.name]), route.meta.type as "show" | "list") }}
+      {{ checkEmptyValues(/e|^-0[.0]*$/i.test(record[column.name] ?? '') ? parseFloat(record[column.name]) : record[column.name]?.toString().replace(/(\.[0-9]*[1-9])0+$|\.0+$/, '$1'), route.meta.type as "show" | "list") }}
     </span>
     <JsonViewer
       v-else-if="column.type === 'json' && record[column.name] !== null && record[column.name] !== undefined"

@@ -44,7 +44,7 @@
         return tbs;
         }, []);
         if (buttons.value.length > 0) {
-            activeButton.value = buttons.value[0];
+            activeButton.value = buttons.value.find((button) => button === props.modelValue) ?? buttons.value[0];
         }
         for (const button of buttons.value) {
             const temp = {

@@ -201,7 +201,7 @@
           </button>
         </div>
         <p class="mb-3 text-sm" v-if="ctaBadge.html" v-html="ctaBadge.html"></p>
-        <p class="mb-3 text-sm fill-lightNavbarText dark:fill-darkPrimary text-lightNavbarText dark:text-darkNavbarPrimary" v-else>
+        <p class="mb-3 text-sm" v-else>
           {{ ctaBadge.text }}  
         </p>
         <!-- <a class="text-sm text-lightPrimary underline font-medium hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300" href="#">Turn new navigation off</a> -->

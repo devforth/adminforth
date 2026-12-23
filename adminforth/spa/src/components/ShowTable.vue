@@ -23,6 +23,7 @@
                   :column="column"
                   :resource="coreStore.resource"
                   :record="coreStore.record"
+                  :adminUser="coreStore.adminUser"
               />
             <template v-else>
               <td class="px-5 pt-2.5 pb-0 md:pb-2.5 block md:table-cell align-top text-[13px] text-lightInputIconColor dark:text-darkInputIconColor">
@@ -36,6 +37,7 @@
                   :meta="column.components.show.meta"
                   :column="column"
                   :record="record"
+                  :adminUser="coreStore.adminUser"
                 />
                 <ValueRenderer
                   v-else

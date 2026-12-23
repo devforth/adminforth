@@ -680,7 +680,7 @@ export function compareOldAndNewRecord(oldRecord: Record<string, any>, newRecord
 
       const column = coreStore.resource?.columns.find((c) => c.name === key);
       if (column?.foreignResource) {
-        if (newRecord[key] === oldRecord[key]?.pk) {
+        if (newValue === (column.isArray?.enabled ? JSON.stringify(oldRecord[key]?.map?.((r: any) => r?.pk)) : oldRecord[key]?.pk)) {
           // console.log(`Value for key ${key} is considered equal (foreign key)`)
           continue;
         }

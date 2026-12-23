@@ -277,8 +277,7 @@ watch(() => props.resource.columns, async (newColumns) => {
         
         await loadMoreOptions(column.name);
 
-        const currentFkValue = props.record?.[column.name];
-        if (currentFkValue != null && currentFkValue !== '') {
+        for (const currentFkValue of [props.record?.[column.name]].flat().filter((v) => v != null && v !== '')) {
           const inOptions = columnOptions.value[column.name]?.some((opt: any) => opt.value == currentFkValue);
           if (!inOptions) {
             const result = await callAdminForthApi({
@@ -433,7 +432,7 @@ const getOtherColumns = () => {
   return editableColumns.value.filter(col => !groupedColumnNames.has(col.name));
 };
 
-const otherColumns = getOtherColumns();
+const otherColumns = computed(getOtherColumns);
 
 const onSearchInput = computed(() => {
   return createSearchInputHandlers(

@@ -13,7 +13,7 @@ export function scrollToInvalidField(resourceFormRef: any, t: (key: string) => s
       });
     }
   }
-  const errorMessage = t('Failed to save. Please fix errors for the following fields:') + '<ul class="mt-2 list-disc list-inside">' + columnsWithErrors.map(c => `<li><strong>${c.column.label || c.column.name}</strong>: ${c.error}</li>`).join('') + '</ul>';
+  const errorMessage = t('Failed to save. Please fix errors for the following fields:') + '<ul class="mt-2 list-disc list-inside">' + columnsWithErrors.map(c => `<li><strong>${new Option(c.column.label || c.column.name).innerHTML}</strong>: ${new Option(c.error).innerHTML}</li>`).join('') + '</ul>';
   alert({
     messageHtml: errorMessage,
     variant: 'danger'

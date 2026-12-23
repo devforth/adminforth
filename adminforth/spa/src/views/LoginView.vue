@@ -66,7 +66,7 @@
                               name="username" 
                               id="username" 
                               ref="usernameInput"
-                              @keydown.enter="passwordInput?.focus()"
+                              @keydown.enter.prevent="password && !disableLoginButton ? login() : passwordInput?.focus()"
                               class="w-full"
                               placeholder="name@company.com" required />
                         </div>

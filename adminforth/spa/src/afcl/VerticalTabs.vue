@@ -58,7 +58,7 @@ import { mergeClasses } from './classMerge';
       return tbs;
     }, []);
     if (tabs.value.length > 0) {
-      activeTab.value = tabs.value[0];
+      activeTab.value = tabs.value.find((tab) => tab === props.activeTab) ?? tabs.value[0];
     }
   });
 

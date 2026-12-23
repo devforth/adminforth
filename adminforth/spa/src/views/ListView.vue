@@ -401,6 +401,7 @@ async function getListInner() {
   }
   rows.value = result.rows;
   totalRows.value = result.totalRows ?? 0;
+  if (totalRows.value) page.value = Math.min(page.value, Math.ceil(totalRows.value / pageSize.value));
   return result.error ? { error: result.error } : {};
 }
 

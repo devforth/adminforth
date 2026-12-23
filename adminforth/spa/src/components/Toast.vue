@@ -24,7 +24,7 @@
             />
         </svg>
     </div>
-    <div class="flex flex-col items-center justify-center break-all overflow-hidden [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:70]">
+    <div class="flex flex-col items-center justify-center break-words overflow-hidden [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:70]">
         <div class="ms-3 text-sm font-normal max-w-xs pr-2" v-if="toast.messageHtml" v-html="toast.messageHtml"></div>
         <div class="ms-3 text-sm font-normal max-w-xs pr-2" v-else>
             {{toast.message}}
