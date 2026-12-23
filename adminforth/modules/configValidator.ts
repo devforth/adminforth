@@ -52,7 +52,7 @@ export default class ConfigValidator implements IConfigValidator {
   
   validateAndListifyInjection(obj, key, errors) {
     if (key.includes('tableRowReplace')) {
-      if (obj[key].length > 1) {
+      if (Array.isArray(obj[key]) && obj[key].length > 1) {
         throw new Error(`tableRowReplace injection supports only one element, but received ${obj[key].length}.`);
       }
     }
@@ -388,7 +388,7 @@ export default class ConfigValidator implements IConfigValidator {
   
       // Generate ID if not present
       if (!action.id) {
-        action.id = md5hash(action.name);
+        action.id = md5hash(actions.some((other) => other.id === md5hash(action.name)) ? `${action.name}-${actions.indexOf(action)}` : action.name);
       }
 
       const defaultListValue = !!(action.action || action.url);
@@ -603,11 +603,11 @@ export default class ConfigValidator implements IConfigValidator {
             errors.push(`Resource "${res.resourceId}" column "${col.name}" suggestOnCreate value does not match type of a column`);
           }
 
-          if (typeof inCol.suggestOnCreate === 'number' && ![AdminForthDataTypes.INTEGER, AdminForthDataTypes.FLOAT, AdminForthDataTypes.DECIMAL].includes(inCol.type)) {
+          if (typeof inCol.suggestOnCreate === 'number' && ![AdminForthDataTypes.INTEGER, AdminForthDataTypes.FLOAT, AdminForthDataTypes.DECIMAL, undefined].includes(inCol.type)) {
             errors.push(`Resource "${res.resourceId}" column "${col.name}" suggestOnCreate value does not match type of a column`);
           }
 
-          if (typeof inCol.suggestOnCreate === 'boolean' && inCol.type !== AdminForthDataTypes.BOOLEAN) {
+          if (typeof inCol.suggestOnCreate === 'boolean' && ![AdminForthDataTypes.BOOLEAN, undefined].includes(inCol.type)) {
             errors.push(`Resource "${res.resourceId}" column "${col.name}" suggestOnCreate value does not match type of a column`);
           }
 
@@ -615,7 +615,7 @@ export default class ConfigValidator implements IConfigValidator {
             errors.push(`Resource "${res.resourceId}" column "${col.name}" suggestOnCreate value is not in enum`);
           }
 
-          if (typeof inCol.suggestOnCreate === 'object' && inCol.type !== AdminForthDataTypes.JSON) {
+          if (typeof inCol.suggestOnCreate === 'object' && ![AdminForthDataTypes.JSON, undefined].includes(inCol.type)) {
             errors.push(`Resource "${res.resourceId}" column "${col.name}" suggestOnCreate value does not match type of a column`);
           }
 
@@ -628,7 +628,7 @@ export default class ConfigValidator implements IConfigValidator {
           if (col.foreignResource.onDelete && (col.foreignResource.onDelete !== 'cascade' && col.foreignResource.onDelete !== 'setNull')){
               errors.push (`Resource "${res.resourceId}" column "${col.name}" has wrong delete strategy, you can use 'setNull' or 'cascade'`);
           }
-          if (col.foreignResource.onDelete === 'setNull' && col.required) {
+          if (col.foreignResource.onDelete === 'setNull' && (col.required?.create || col.required?.edit)) {
             errors.push(`Resource "${res.resourceId}" column "${col.name}" cannot use onDelete 'setNull' because column is required (non-nullable).`);
           }
           if (!col.foreignResource.resourceId) {
@@ -827,7 +827,7 @@ export default class ConfigValidator implements IConfigValidator {
           const fieldEntries = Object.entries(predicate).filter(([key]) => !key.startsWith('$'));
           if (fieldEntries.length > 0) {
         fieldEntries.forEach(([field, condition]) => {
-          if (typeof condition !== 'object') {
+          if (condition === null || typeof condition !== 'object') {
             return;
           }
           const relatedColumn = res.columns.find((c) => c.name === field);
