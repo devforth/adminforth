@@ -53,7 +53,7 @@ function parseCookiesString(cookiesString: string): Array<{
   const parts = cookiesString.split('; ');
   const result = [];
   parts.forEach(part => {
-    const [key, value] = part.split('=');
+    const [key, value] = part.split(/=(.*)/);
     result.push({key, value});
   });
   return result;

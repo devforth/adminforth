@@ -96,7 +96,7 @@ class AdminForthAuth implements IAdminForthAuth {
        headersLower['x-host'] ||
        null;
     }
-    if (!(Address4.isValid(ip) || Address6.isValid(ip)) || isIpPrivate(ip)) {
+    if (!(Address4.isValid(ip) || Address6.isValid(ip)) || /[%/]/.test(ip) || isIpPrivate(ip)) {
       // no usable address in the headers, so the client is connected directly
       ip = peerIp;
     }
