@@ -987,7 +987,7 @@ export interface AdminForthResourceColumnInputCommon {
   /**
    * Whether AdminForth will request user to enter unique value during creating or editing record.
    * This option causes AdminForth to make a request to database to check if value is unique. 
-   * (Constraints are not used, so for large-tables performance make sure you have unique index in database if you set this option to true)
+   * (The check and the write are separate, so two requests at the same time can both pass: create a unique index in database, large tables also need it for performance)
    */
   isUnique?: boolean,
 

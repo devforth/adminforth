@@ -220,6 +220,8 @@ export class RAMLock {
       if (lock.queue.length > 0) {
         const next = lock.queue.shift();
         next();
+      } else {
+        this.locks.delete(key);
       }
     }
   }

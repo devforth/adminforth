@@ -448,6 +448,9 @@ class AdminForth implements IAdminForth {
       const connectorModule = await import(pathToFileURL(connectorPath).href);
       return connectorModule.default;
     } catch (e) {
+      if (e.code !== 'MODULE_NOT_FOUND') {
+        throw e;
+      }
       throw new Error(`
 ╔════════════════════════════════════════════════════════════════════════════
 ║                                                                            
@@ -823,9 +826,7 @@ class AdminForth implements IAdminForth {
 
     // remove virtual columns from record
     for (const column of resource.columns.filter((col) => col.virtual)) {
-      if (record[column.name]) {
-        delete record[column.name];
-      }
+      delete record[column.name];
     }
     const connector = this.connectors[resource.dataSource];
     afLogger.trace(`🪲🆕 creating record createResourceRecord, record: ${JSON.stringify(record)}`);
