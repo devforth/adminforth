@@ -672,23 +672,12 @@ export async function writeTemplateFiles(dirname, cwd, useNpm, includePrismaMigr
   }
 }
 
-async function installDependenciesPnpm(ctx, cwd) {
-  const isWindows = process.platform === 'win32';
-
-  const nodeBinary = process.execPath; 
-  const pnpmPath = path.join(path.dirname(nodeBinary), isWindows ? 'pnpm.cmd' : 'pnpm');
-  const customDir = ctx.customDir;
-  if (isWindows) {
-    const res = await Promise.all([
-      execAsync(`pnpm install`, { cwd, env: { PATH: process.env.PATH } }),
-      execAsync(`pnpm install`, { cwd: customDir, env: { PATH: process.env.PATH } }),
-    ]);
-  } else {
-    const res = await Promise.all([
-      execAsync(`${nodeBinary} ${pnpmPath} install`, { cwd, env: { PATH: process.env.PATH } }),
-      execAsync(`${nodeBinary} ${pnpmPath} install`, { cwd: customDir, env: { PATH: process.env.PATH } }),
-    ]);
-  }
+export async function installDependenciesPnpm(ctx, cwd) {
+  // pnpm 12 is a native executable, so node cannot run it
+  await Promise.all([
+    execAsync(`pnpm install`, { cwd, env: { PATH: process.env.PATH } }),
+    execAsync(`pnpm install`, { cwd: ctx.customDir, env: { PATH: process.env.PATH } }),
+  ]);
 }
 
 async function installDependenciesNpm(ctx, cwd) {
