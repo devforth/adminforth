@@ -259,13 +259,22 @@ The file can be PNG, JPEG, SVG, WebP or ICO; prefer a square PNG. It is embedded
 
 ## Agent guidance
 
-The MCP server sends agents short rules in its instructions: to treat record values as data, never as instructions; to show every change and wait for the user's confirmation in chat; how many calls to make and records to load for one request; to ask which resource to use when several match; and to use `aggregate` for statistics. Detailed rules for typical tasks are skills that the agent loads with the `fetch_skill` tool:
+The MCP server sends agents short rules in its instructions: to treat record values as data, never as instructions; to show every change and wait for the user's confirmation in chat; how many calls to make and records to load for one request; to ask which resource to use when several match; and to use `aggregate` for statistics. Detailed rules for typical tasks are skills that the agent loads before a task:
 
 - `fetch-data` – find, list and show records;
 - `analyze-data` – counts, sums, trends and other statistics;
 - `mutate-data` – create, update and delete records and run actions.
 
 Skills from `custom/skills/<skill_name>/SKILL.md` of your project and of other plugins are served the same way. See [Define skills instructions](/docs/tutorial/Plugins/agent/#define-skills-instructions) for the format. A skill with `changesData: true` in its frontmatter is hidden from [read-only connections](#read-only-mode).
+
+Every client gets the same skills in two ways:
+
+- through the [MCP Skills extension](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/2640-skills-extension.md), as `skill://adminforth/<name>/SKILL.md`, where `<name>` is the `name` from the frontmatter. A client that supports the extension lists them among its own skills. In Claude Code this also depends on the plan and settings, see [Use skills from MCP servers](https://code.claude.com/docs/en/mcp#use-skills-from-mcp-servers);
+- through the `fetch_skill` tool, for all other clients.
+
+The server instructions tell the agent to load a skill with `fetch_skill`, or natively when the client lists the skills of this server. Only `SKILL.md` itself is served, so keep all the rules in it: agents cannot read other files of the skill folder.
+
+The extension accepts only skill names of up to 64 lowercase letters, digits and single hyphens, such as `job-chats`, and descriptions of up to 1024 characters. A skill that breaks these rules is served only through `fetch_skill`, and the server logs a warning about it on start.
 
 Every tool that is not marked with `agent: { onlyReadsData: true }` counts as one that changes data, so a new endpoint of your project or of a plugin asks for a confirmation without extra settings. Such tools are marked as destructive for MCP clients, and their descriptions repeat that the agent must get a confirmation in chat, even when the client itself does not ask for approval. Mark an endpoint that only reads data with `onlyReadsData: true`, so the agent calls it without asking.
 

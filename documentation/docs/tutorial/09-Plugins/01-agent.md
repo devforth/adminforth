@@ -875,13 +875,13 @@ export function initApi(app: Express, admin: IAdminForth) {
 
 ## Define skills instructions
 
-Skills are served by the MCP server, so the agent and other MCP clients load them with `fetch_skill`. Custom skills live in your app's custom directory:
+Skills are served by the MCP server, so the agent and other MCP clients can load them, see [Agent guidance](/docs/tutorial/Plugins/mcp/#agent-guidance). Custom skills live in your app's custom directory:
 
 - `custom/skills/<skill_name>/SKILL.md`
 
 Plugins expose their own skills the same way, from `custom/skills/<skill_name>/SKILL.md` of the plugin. A skill whose name is already taken by the MCP server or by an earlier folder is skipped.
 
-Each skill needs YAML frontmatter with `name` and `description`. The `description` is the discovery surface, so include the phrases the admin is likely to type in chat. Skills are not loaded automcatically, agent loads them 
+Each skill needs YAML frontmatter with `name` and `description`. Write the `name` in lowercase letters, digits and hyphens, so that MCP clients can also load it as a native skill. The `description` is the discovery surface, so include the phrases the admin is likely to type in chat. Skills are not loaded automcatically, agent loads them 
 on demand once understands that `description` of the skill matches the user intent, so keep the description clear and concise.
 
 Tools are also not loaded automatically, the agent loads them only if they are mentioned in the skill instructions. Then agent calls `fetch_tool_schema` meta tool to load actual schema of your custom tool.
@@ -896,9 +896,9 @@ The example below creates a minimal user skill which:
 
 Create the skill in your app custom folder:
 
-```md title="./custom/skills/email_resource_counts/SKILL.md"
+```md title="./custom/skills/email-resource-counts/SKILL.md"
 ---
-name: email_resource_counts
+name: email-resource-counts
 description: Email record counts for each AdminForth resource to a user. Use when the user asks to send resource counts or all-record statistics by email.
 ---
 
