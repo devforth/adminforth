@@ -12,6 +12,7 @@
 /afcl-preview/node_modules
 /afcl-preview/examples
 /afcl-preview/tailwind.config.mjs
+/afcl-preview/palette.generated.css
 /static/afcl-preview
 
 # Misc

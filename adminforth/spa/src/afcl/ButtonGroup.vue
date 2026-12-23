@@ -2,15 +2,15 @@
     <div v-if="isInitFinished" class="inline-flex rounded-default shadow-customLight" role="group">
         <button v-for="button in buttons" :key="`${button}-button-controll`" 
             :disabled="slotProps[button].disabled"
-            class="inline-flex items-center text-sm font-medium border-t border-b border-r border-lightButtonGroupBorder focus-visible:z-10 focus-visible:ring-[3px] dark:border-darkButtonGroupBorder disabled:opacity-50 disabled:cursor-not-allowed"
+            class="inline-flex items-center text-sm font-medium border-t border-b border-r border-border-control focus-visible:z-10 focus-visible:ring-[3px] disabled:opacity-50 disabled:cursor-not-allowed"
             :class="[
                 buttonsStyles[button] === 'rounded' ? 'border rounded-default' 
                 : buttonsStyles[button] === 'rounded-left' ? 'border rounded-s-default' 
-                : buttonsStyles[button] === 'rounded-right' ? 'border rounded-e-default border-l-lightButtonGroupBackground focus-visible:border-l-lightButtonGroupBorder dark:border-l-darkButtonGroupBackground dark:focus-visible:border-l-darkButtonGroupBorder' 
-                : buttonsStyles[button] === 'no-rounded' ? 'border border-l-lightButtonGroupBackground focus-visible:border-l-lightButtonGroupBorder dark:border-l-darkButtonGroupBackground dark:focus-visible:border-l-darkButtonGroupBorder' 
+                : buttonsStyles[button] === 'rounded-right' ? 'border rounded-e-default border-l-surface focus-visible:border-l-border-control' 
+                : buttonsStyles[button] === 'no-rounded' ? 'border border-l-surface focus-visible:border-l-border-control' 
                 : buttonsStyles[button] === 'rounded-left-with-right-border' ? 'border rounded-s-default' : '',
-                (button === activeButton || props.solidColor === true) ? 'bg-lightButtonGroupActiveBackground text-lightButtonGroupActiveText focus-visible:ring-lightButtonGroupActiveFocusRing dark:bg-darkButtonGroupActiveBackground dark:text-darkButtonGroupActiveText dark:focus-visible:ring-darkButtonGroupActiveFocusRing' 
-                                        :'text-lightButtonGroupText bg-lightButtonGroupBackground focus-visible:ring-lightButtonGroupFocusRing hover:bg-lightButtonGroupBackgroundHover hover:text-lightButtonGroupTextHover dark:bg-darkButtonGroupBackground dark:text-darkButtonGroupText dark:hover:text-darkButtonGroupTextHover dark:hover:bg-darkButtonGroupBackgroundHover dark:focus-visible:ring-darkButtonGroupFocusRing'
+                (button === activeButton || props.solidColor === true) ? 'bg-surface-active text-text-strong focus-visible:ring-ring' 
+                                        :'text-text-secondary bg-surface focus-visible:ring-ring hover:bg-surface-hover hover:text-text-strong'
             ]"
             @click="setActiveButton(button)"
         >

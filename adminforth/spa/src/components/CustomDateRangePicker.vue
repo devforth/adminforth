@@ -2,7 +2,7 @@
   <div class="af-date-range-picker flex flex-col gap-2">
     <div v-if="column.type !== 'time'" class="flex items-center" :class="PICKER_BOX_CLASSES">
       <DateField v-model="startDate" bare class="flex-1 min-w-0 h-full" :placeholder="$t('From')" />
-      <IconArrowRight class="w-3.5 h-3.5 shrink-0 text-lightDatePickerIcon dark:text-darkDatePickerIcon rtl:rotate-180" aria-hidden="true" />
+      <IconArrowRight class="w-3.5 h-3.5 shrink-0 text-text-muted rtl:rotate-180" aria-hidden="true" />
       <DateField v-model="endDate" bare class="flex-1 min-w-0 h-full" :placeholder="$t('To')" />
     </div>
 
@@ -13,7 +13,7 @@
 
     <button type="button"
             v-if="column.type === 'datetime'"
-            class="self-start inline-flex items-center gap-0.5 p-0 rounded-xs text-[13px] font-medium hover:underline focus:outline-hidden focus-visible:ring-[3px] focus-visible:ring-lightFocusRing dark:focus-visible:ring-darkFocusRing text-lightDatePickerExpandText dark:text-darkDatePickerExpandText"
+            class="self-start inline-flex items-center gap-0.5 p-0 rounded-xs text-[13px] font-medium hover:underline focus:outline-hidden focus-visible:ring-[3px] focus-visible:ring-ring text-primary-text"
             @click="showTimeInputs = !showTimeInputs">{{ showTimeInputs ? $t('Hide time') : $t('Show time') }}
       <IconChevronDown class="w-4 h-4" :class="{'rotate-180': showTimeInputs}" aria-hidden="true"/>
     </button>

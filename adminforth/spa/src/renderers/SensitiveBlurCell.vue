@@ -11,7 +11,7 @@
         @click="toggle"
       >
         <span
-          class="cursor-pointer select-none transition-all duration-200 text-lightListTableText dark:text-darkListTableText"
+          class="cursor-pointer select-none transition-all duration-200 text-text-secondary"
           :class="{
             'block truncate': compact,
             'block': isMultiline,
@@ -39,7 +39,7 @@
       @click="toggle"
     >
       <span
-        class="cursor-pointer select-none transition-all duration-200 text-lightListTableText dark:text-darkListTableText"
+        class="cursor-pointer select-none transition-all duration-200 text-text-secondary"
         :class="{
           'block truncate': compact,
           'block': isMultiline,
@@ -57,19 +57,19 @@
       <IconEye
         v-if="!show"
         @click.stop="toggle"
-        class="w-4 h-4 cursor-pointer text-lightInputIconColor hover:text-lightInputText dark:text-darkInputIconColor dark:hover:text-darkInputText transition-colors"
+        class="w-4 h-4 cursor-pointer text-text-muted hover:text-text transition-colors"
       />
       <IconEyeOff
         v-else
         @click.stop="toggle"
-        class="w-4 h-4 cursor-pointer text-lightInputIconColor hover:text-lightInputText dark:text-darkInputIconColor dark:hover:text-darkInputText transition-colors"
+        class="w-4 h-4 cursor-pointer text-text-muted hover:text-text transition-colors"
       />
     </span>
 
     <span v-if="showCopy && rawValue" class="shrink-0 w-4 h-4">
       <IconCopy
         @click.stop="copyToCB"
-        class="w-4 h-4 cursor-pointer text-lightInputIconColor hover:text-lightInputText dark:text-darkInputIconColor dark:hover:text-darkInputText transition-colors"
+        class="w-4 h-4 cursor-pointer text-text-muted hover:text-text transition-colors"
       />
     </span>
   </div>

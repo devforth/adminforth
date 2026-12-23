@@ -14,14 +14,14 @@
     <span
       v-if="$slots.icon"
       class="afcl-dropdown-menu-item-icon flex shrink-0 items-center [&>svg]:w-4 [&>svg]:h-4"
-      :class="!danger && 'text-lightInputIconColor dark:text-darkInputIconColor'"
+      :class="!danger && 'text-text-muted'"
     >
       <slot name="icon" />
     </span>
     <span class="min-w-0 flex-1">
       <slot />
     </span>
-    <span v-if="$slots.suffix" class="afcl-dropdown-menu-item-suffix ms-auto flex shrink-0 items-center gap-1 text-xs text-lightDropdownButtonsPlaceholderText dark:text-darkDropdownButtonsPlaceholderText">
+    <span v-if="$slots.suffix" class="afcl-dropdown-menu-item-suffix ms-auto flex shrink-0 items-center gap-1 text-xs text-text-faint">
       <slot name="suffix" />
     </span>
   </component>
@@ -59,12 +59,11 @@ const restAttrs = computed(() => {
 const classes = computed(() => mergeClasses(
   'afcl-dropdown-menu-item flex w-full items-center gap-2 px-3 py-2 rounded-md text-sm cursor-pointer select-none outline-hidden transition-colors',
   // an expanded row (submenu or accordion trigger) stays highlighted
-  'aria-expanded:bg-lightDropdownOptionsHoverBackground dark:aria-expanded:bg-darkDropdownOptionsHoverBackground',
+  'aria-expanded:bg-surface-active',
   !props.disabled && [
-    'hover:bg-lightDropdownOptionsHoverBackground focus-visible:bg-lightDropdownOptionsHoverBackground',
-    'dark:hover:bg-darkDropdownOptionsHoverBackground dark:focus-visible:bg-darkDropdownOptionsHoverBackground',
+    'hover:bg-surface-active focus-visible:bg-surface-active',
   ],
-  props.danger && 'text-lightInputErrorColor dark:text-darkInputErrorColor',
+  props.danger && 'text-danger',
   props.disabled && 'opacity-50 cursor-not-allowed',
   attrs.class as ClassNameValue,
 ));

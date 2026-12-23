@@ -1,6 +1,6 @@
 <template>
   <!-- table -->
-  <div class="relative shadow-listTableShadow dark:shadow-darkListTableShadow	overflow-auto overscroll-x-contain border border-lightListBorder bg-lightListTable dark:border-darkListBorder dark:bg-darkListTable"
+  <div class="relative shadow-listTableShadow dark:shadow-darkListTableShadow	overflow-auto overscroll-x-contain border border-border bg-surface"
     :class="{'rounded-lg': !noRoundings}"
     :style="isVirtualScrollEnabled ? { maxHeight: `${containerHeight}px` } : {}"
     @scroll="handleScroll"
@@ -12,7 +12,7 @@
         <tr :class="HEADER_ROW_CLASSES">
           <td v-for="i in SKELETON_COLUMNS_COUNT" :key="i" class="list-table-header-cell px-2 md:px-3 lg:px-6 py-3">
             <div role="status" class="h-4 flex items-center animate-pulse">
-              <div class="h-2 w-full max-w-[120px] bg-lightSkeletonBackgroundColor rounded-full dark:bg-darkSkeletonBackgroundColor"></div>
+              <div class="h-2 w-full max-w-[120px] bg-surface-active rounded-full"></div>
             </div>
           </td>
         </tr>
@@ -25,7 +25,7 @@
       <tbody>
         <!-- table header -->
         <tr :class="HEADER_ROW_CLASSES">
-          <td scope="col" class="list-table-header-cell px-4 py-2.5 sticky-column bg-lightListTableHeading dark:bg-darkListTableHeading">
+          <td scope="col" class="list-table-header-cell px-4 py-2.5 sticky-column bg-surface">
             <Checkbox
               :modelValue="allFromThisPageChecked"
               :disabled="!rows || !rows.length"
@@ -40,7 +40,7 @@
             ref="headerRefs"
             scope="col"
             class="list-table-header-cell px-2 md:px-3 lg:px-4 py-2.5"
-            :class="[c.listCssClass, {'sticky-column bg-lightListTableHeading dark:bg-darkListTableHeading': c.listSticky}]"
+            :class="[c.listCssClass, {'sticky-column bg-surface': c.listSticky}]"
           >
           
             <div @click="(evt) => c.sortable && onSortButtonClick(evt, c.name)" 
@@ -58,7 +58,7 @@
               </div>
 
               <span
-                class="inline-flex items-center justify-center min-w-4 h-4 ms-1 px-1 rounded-full text-[10px] font-semibold tabular-nums bg-lightButtonGroupActiveBackground text-lightButtonGroupActiveText dark:bg-darkButtonGroupActiveBackground dark:text-darkButtonGroupActiveText"
+                class="inline-flex items-center justify-center min-w-4 h-4 ms-1 px-1 rounded-full text-[10px] font-semibold tabular-nums bg-surface-active text-text-strong"
                 v-if="sort.findIndex((s: any) => s.field === c.name) !== -1 && sort?.length > 1"
               >
                 {{ sort.findIndex((s: any) => s.field === c.name) + 1 }}
@@ -71,7 +71,7 @@
             {{ $t('Actions') }}
           </td>
         </tr>
-        <tr v-for="c in tableBodyStartInjection" :key="c.id" class="align-top border-b border-lightListBorder dark:border-darkListBorder dark:bg-darkListTable">
+        <tr v-for="c in tableBodyStartInjection" :key="c.id" class="align-top border-b border-border">
           <component :is="getCustomComponent(c)" :meta="c.meta" :resource="resource" :adminUser="coreStore.adminUser" />
         </tr>
         <!-- table header end -->
@@ -83,11 +83,11 @@
           :column-widths="columnWidths"
         />
         
-        <tr v-else-if="rows.length === 0" class="bg-lightListTable dark:bg-darkListTable dark:border-darkListTableBorder">
+        <tr v-else-if="rows.length === 0" class="bg-surface">
           <td :colspan="resource?.columns.length + 2">
             <div 
               id="toast-simple"
-              class=" mx-auto my-8 flex items-center justify-center w-full max-w-xs p-4 gap-2.5 text-lightListTablePaginationHelpText dark:text-darkListTablePaginationHelpText"
+              class=" mx-auto my-8 flex items-center justify-center w-full max-w-xs p-4 gap-2.5 text-text-muted"
               role="alert"
             >
               <IconInbox class="w-5 h-5"/>
@@ -111,11 +111,11 @@
           :meta="tableRowReplaceInjection ? formatComponent(tableRowReplaceInjection).meta : undefined"
           @click="onClick($event, row)"
           ref="rowRefs"
-          class="list-table-body-row bg-lightListTable dark:bg-darkListTable border-lightListBorder/60 dark:border-darkListBorder hover:bg-lightListTableRowHover dark:hover:bg-darkListTableRowHover"
+          class="list-table-body-row bg-surface border-border/60 dark:border-border hover:bg-surface-hover/50"
           :class="{'border-b': rowI !== rowsToRender.length - 1, 'cursor-pointer': row._clickUrl !== null}"
           @mounted="(el: any) => updateRowHeight(`row_${row._primaryKeyValue}`, el.offsetHeight)"
         >
-          <td class="w-4 px-4 py-3 cursor-default sticky-column bg-lightListTable dark:bg-darkListTable" @click="(e)=>e.stopPropagation()">
+          <td class="w-4 px-4 py-3 cursor-default sticky-column bg-surface" @click="(e)=>e.stopPropagation()">
             <Checkbox
               :model-value="checkboxesInternal.includes(row._primaryKeyValue)"
               @change="(e: any)=>{addToCheckedValues(row._primaryKeyValue)}"
@@ -128,7 +128,7 @@
           <td
             v-for="c in columnsListed"
             class="px-2 md:px-3 lg:px-4 py-3"
-            :class="[c.listCssClass, {'sticky-column bg-lightListTable dark:bg-darkListTable': c.listSticky}]"
+            :class="[c.listCssClass, {'sticky-column bg-surface': c.listSticky}]"
           >
             <!-- if c.name in listComponentsPerColumn, render it. If not, render ValueRenderer -->
             <component
@@ -141,7 +141,7 @@
             />
           </td>
           <td class=" items-center px-2 md:px-3 lg:px-4 py-2 cursor-default" @click="(e)=>{e.stopPropagation()}">
-            <div class="flex text-lightInputIconColor dark:text-darkInputIconColor items-center gap-0.5">
+            <div class="flex text-text-muted items-center gap-0.5">
               <Tooltip v-if="resource.options?.baseActionsAsQuickIcons && resource.options?.baseActionsAsQuickIcons.includes('show')">
                 <LinkButton
                   v-if="resource.options?.allowedActions?.show"
@@ -237,7 +237,7 @@
                         />
                         <Spinner
                           v-if="actionLoadingStates[`${action.id}_${row._primaryKeyValue}`]"
-                          class="w-4 h-4 text-lightSkeletonBackgroundColor dark:text-darkSkeletonBackgroundColor fill-lightListTableText dark:fill-darkListTableText"
+                          class="w-4 h-4 text-surface-active fill-text-secondary"
                         />
                         <span v-if="actionLoadingStates[`${action.id}_${row._primaryKeyValue}`]" class="sr-only">Loading...</span>
                       </Button>
@@ -278,7 +278,7 @@
   <div class="af-pagination-container flex flex-row items-center mt-4 xs:flex-row xs:justify-between xs:items-center gap-3" :class="{ invisible: hidePagination }">
     
     <!-- one hairline frame around 26px buttons split by lighter dividers, the current page is an inset field -->
-    <div class="af-pagination-buttons-container af-button-shadow inline-flex overflow-hidden rounded-default border border-lightListTablePaginationBorder bg-lightListTablePaginationBackgoround divide-x rtl:divide-x-reverse divide-lightListTablePaginationBorder/60 dark:border-darkListTablePaginationBorder dark:bg-darkListTablePaginationBackgoround dark:divide-darkListTablePaginationBorder/60"
+    <div class="af-pagination-buttons-container af-button-shadow inline-flex overflow-hidden rounded-default border border-border-control bg-surface divide-x rtl:divide-x-reverse divide-border-control/60"
       v-if="(rows || totalRows) && totalRows >= pageSize && totalRows > 0"
     >
       <!-- Buttons -->
@@ -289,7 +289,7 @@
         @click="page--; pageInput = page.toString();"
         :disabled="page <= 1"
       >
-        <IconChevronLeft class="w-4 h-4 rtl:rotate-180 text-lightListTablePaginationHelpText dark:text-darkListTablePaginationHelpText" aria-hidden="true" />
+        <IconChevronLeft class="w-4 h-4 rtl:rotate-180 text-text-muted" aria-hidden="true" />
       </button>
       <button
         class="af-pagination-first-page-button px-2.5"
@@ -305,7 +305,7 @@
           type="text"
           v-model="pageInput"
           :style="{ width: `${Math.max(1, pageInput.length+4)}ch` }"
-          class="af-pagination-input min-w-[34px] h-[22px] px-1 outline-hidden rounded-[4px] text-[13px] font-medium tabular-nums text-center text-lightListTablePaginationCurrentPageText bg-lightPrimaryOpacity border border-lightPrimary dark:border-darkPrimary dark:text-darkListTablePaginationCurrentPageText dark:bg-darkPrimaryOpacity focus:ring-2 focus:ring-lightListTablePaginationFocusRing dark:focus:ring-darkListTablePaginationFocusRing"
+          class="af-pagination-input min-w-[34px] h-[22px] px-1 outline-hidden rounded-[4px] text-[13px] font-medium tabular-nums text-center text-text bg-primary-soft border border-primary focus:ring-2 focus:ring-ring"
           @keydown="onPageKeydown($event)"
           @blur="validatePageInput()"
         />
@@ -322,12 +322,12 @@
         :class="PAGINATION_BUTTON_CLASSES"
         :aria-label="$t('Next')"
         @click="page++; pageInput = page.toString();" :disabled="page >= totalPages">
-        <IconChevronRight class="w-4 h-4 rtl:rotate-180 text-lightListTablePaginationHelpText dark:text-darkListTablePaginationHelpText" aria-hidden="true" />
+        <IconChevronRight class="w-4 h-4 rtl:rotate-180 text-text-muted" aria-hidden="true" />
       </button>
     </div>
 
     <!-- Help text -->
-    <span class="ml-2 text-[13px] text-lightListTablePaginationHelpText dark:text-darkListTablePaginationHelpText [&_strong]:font-medium [&_strong]:text-lightListTablePaginationCurrentPageText dark:[&_strong]:text-darkListTablePaginationCurrentPageText">
+    <span class="ml-2 text-[13px] text-text-muted [&_strong]:font-medium [&_strong]:text-text">
       <span v-if="((((page || 1) - 1) * pageSize + 1 > totalRows) && totalRows > 0)">{{ $t('Wrong Page') }} </span>
       <template v-else-if="resource && totalRows > 0">
         
@@ -361,7 +361,7 @@
     </span>
     <div v-if="totalRows > 0 && resource?.options?.listPageSizeOptions?.length" 
       class="flex items-center gap-2 ml-auto" > 
-      <span class="text-[13px] text-lightListTablePaginationHelpText dark:text-darkListTablePaginationHelpText whitespace-nowrap"> 
+      <span class="text-[13px] text-text-muted whitespace-nowrap"> 
         {{ $t('Rows per page') }} 
       </span> 
       <Select 
@@ -375,11 +375,10 @@
         class="text-sm min-w-20 af-page-size-button" 
         classesForInput="
         af-page-size-btn h-7 min-h-0 py-1 pl-2.5 pr-7 text-left text-sm font-medium transition-all 
-        outline-hidden cursor-pointer af-button-shadow rounded-default bg-lightListViewButtonBackground 
-        text-lightListViewButtonText border-lightListViewButtonBorder 
-        dark:bg-darkListViewButtonBackground dark:text-darkListViewButtonText dark:border-darkListViewButtonBorder 
-        hover:bg-lightListViewButtonBackgroundHover hover:text-lightListViewButtonTextHover 
-        dark:hover:bg-darkListViewButtonBackgroundHover dark:hover:text-darkListViewButtonTextHover"
+        outline-hidden cursor-pointer af-button-shadow rounded-default bg-surface 
+        text-text border-border-control 
+        hover:bg-surface-hover hover:text-primary-text 
+"
       /> 
     </div>
   </div>
@@ -416,9 +415,9 @@ import ListActionsThreeDots from '@/components/ListActionsThreeDots.vue';
 import CallActionWrapper from '@/components/CallActionWrapper.vue'
 import { Select } from '@/afcl';
 
-const TABLE_CLASSES = 'w-full text-[13px] text-left rtl:text-right text-lightListTableText dark:text-darkListTableText rounded-default';
-const HEADER_ROW_CLASSES = 'border-b border-lightListBorder dark:border-darkListBorder t-header sticky z-20 top-0 text-xs text-lightListTableHeadingText bg-lightListTableHeading dark:bg-darkListTableHeading dark:text-darkListTableHeadingText';
-const PAGINATION_BUTTON_CLASSES = 'flex items-center h-[26px] text-[13px] font-medium tabular-nums text-lightListTablePaginationText enabled:hover:bg-lightListTablePaginationBackgoroundHover enabled:hover:text-lightListTablePaginationTextHover focus:outline-hidden focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-lightListTablePaginationFocusRing dark:text-darkListTablePaginationText dark:enabled:hover:bg-darkListTablePaginationBackgoroundHover dark:enabled:hover:text-darkListTablePaginationTextHover dark:focus-visible:ring-darkListTablePaginationFocusRing disabled:opacity-50';
+const TABLE_CLASSES = 'w-full text-[13px] text-left rtl:text-right text-text-secondary rounded-default';
+const HEADER_ROW_CLASSES = 'border-b border-border t-header sticky z-20 top-0 text-xs text-text-secondary bg-surface';
+const PAGINATION_BUTTON_CLASSES = 'flex items-center h-[26px] text-[13px] font-medium tabular-nums text-text-secondary enabled:hover:bg-surface-hover enabled:hover:text-text-strong focus:outline-hidden focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring disabled:opacity-50';
 const SKELETON_COLUMNS_COUNT = 5;
 
 const coreStore = useCoreStore();
@@ -870,7 +869,8 @@ td.sticky-column {
 }
 tr.list-table-body-row:not(:first-child):hover {
   td.sticky-column:not(.list-table-header-cell) {
-    @apply bg-lightListTableRowHover dark:bg-darkListTableRowHover;
+    /* same color as the hovered row, but opaque: other cells scroll under a sticky one */
+    background: color-mix(in oklab, var(--color-surface-hover), var(--color-surface));
   }
 }
 

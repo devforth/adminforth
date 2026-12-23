@@ -95,7 +95,7 @@
 
       <Input type="text" class="w-full" v-model="textInput">
         <template #rightIcon>
-          <IconSearchOutline class="w-5 h-5 text-lightPrimary dark:text-darkPrimary "/>
+          <IconSearchOutline class="w-5 h-5 text-primary-text "/>
         </template>
       </Input>
 
@@ -119,7 +119,7 @@
           Board
         </template>
         <template #Profile>
-          <h3 class="text-lg font-bold text-lightPrimary dark:text-darkPrimary mb-2">Profile Tab</h3>
+          <h3 class="text-lg font-bold text-primary-text mb-2">Profile Tab</h3>
           <p class="mb-2">This is some placeholder content the Profile tab's associated content</p>
         </template>
         <template #Dashboard>
@@ -262,7 +262,7 @@
         </div>
 
         <div class="w-full">
-          <p class="text-sm font-semibold text-lightPrimary dark:text-darkPrimary mb-2">TreeMapChart (value + delta)</p>
+          <p class="text-sm font-semibold text-primary-text mb-2">TreeMapChart (value + delta)</p>
           <TreeMapChart
             :data="treemapData"
             :series="treemapSeries"

@@ -710,7 +710,7 @@ export function generateMessageHtmlForRecordChange(changedFields: Record<string,
     return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
   };
 
-  const labelClass = 'font-medium text-lightDialogHeaderText dark:text-darkDialogHeaderText';
+  const labelClass = 'font-medium text-text';
   const items = Object.keys(changedFields || {}).map(key => {
     const column = coreStore.resource?.columns?.find((c: any) => c.name === key);
     const label = column?.label || key;
@@ -719,7 +719,7 @@ export function generateMessageHtmlForRecordChange(changedFields: Record<string,
     }
     const oldV = escapeHtml(changedFields[key].oldValue);
     const newV = escapeHtml(changedFields[key].newValue);
-    return `<li class="truncate"><strong class="${labelClass}">${escapeHtml(label)}</strong>: <span class="af-old-value text-lightInputIconColor dark:text-darkInputIconColor">${oldV}</span> &#8594; <span class="af-new-value">${newV}</span></li>`;
+    return `<li class="truncate"><strong class="${labelClass}">${escapeHtml(label)}</strong>: <span class="af-old-value text-text-muted">${oldV}</span> &#8594; <span class="af-new-value">${newV}</span></li>`;
   }).join('');
 
   const listHtml = items ? `<ul class="flex flex-col gap-1">${items}</ul>` : '';

@@ -1374,6 +1374,30 @@ export type ExpressErrorCallbackFunction = ((params: {
 
 
 /**
+ * A color which the user sets once. 12 tones for each theme are generated from it.
+ */
+export type ColorSeed = 'primary' | 'neutral' | 'success' | 'warning' | 'danger' | 'info';
+
+/**
+ * Styles by name, nested keys are joined: `{ sidebar: { text: 'white' } }` is the same as `{ sidebarText: 'white' }`.
+ */
+export interface StyleValues {
+  [name: string]: string | string[] | StyleValues;
+}
+
+export interface AdminForthStyles {
+  /**
+   * Seed colors for both themes, `primary` is required. `light` and `dark` override a seed or one of `CONFIGURABLE_TOKENS`
+   * (page, surface, text, textMuted, border, sidebar, sidebarText, button, buttonHover, onButton) in one theme.
+   */
+  colors: { primary: string } & Partial<Record<ColorSeed, string>> & { light?: StyleValues, dark?: StyleValues };
+  boxShadow?: StyleValues;
+  fontSize?: StyleValues;
+  fontFamily?: StyleValues;
+  borderRadius?: StyleValues;
+}
+
+/**
  * Data source describes database connection which will be used to fetch data for resources.
  * Each resource should use one data source.
  */
@@ -1568,10 +1592,24 @@ interface AdminForthInputConfigCustomization {
    * 
    */
   vueUsesFile?: string,
-    /** 
-   * Object to redefine default styles for AdminForth components.  Use this file as reference for all possible adjustments https://github.com/devforth/adminforth/blob/main/adminforth/modules/styles.ts
+  /**
+   * Colors, shadows, fonts and radii of the UI.
+   *
+   * Set the seed colors, AdminForth generates the palette of the light and of the dark theme from them:
+   *
+   * ```ts
+   * styles: {
+   *   colors: {
+   *     primary: '#16537e',
+   *     // optional: another seed or a color of one part of the UI in one theme
+   *     dark: { primary: '#E5E5E5', page: '#0A0A0A' },
+   *   },
+   * },
+   * ```
+   *
+   * All colors and other styles are listed in https://github.com/devforth/adminforth/blob/main/adminforth/modules/styles.ts
    */
-  styles?: Object,
+  styles: AdminForthStyles,
 
   /**
    * Description of custom pages which will let register custom pages for custom routes in AdminForth.
@@ -2017,7 +2055,7 @@ export interface AdminForthInputConfig {
      * Settings which allow you to customize AdminForth
      * 
      */
-    customization?: AdminForthInputConfigCustomization,
+    customization: AdminForthInputConfigCustomization,
 
     /**
      * If you want to Serve AdminForth from a subdirectory, e.g. on example.com/backoffice, you can specify it like:

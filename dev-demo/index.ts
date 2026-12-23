@@ -108,43 +108,19 @@ export const admin = new AdminForth({
     ],
     styles:{
       colors: {
+        primary: '#16537e',
         light: {
-          // color for links, focus rings and other accents
-          primary: '#16537e',
-          // the action buttons follow the brand color instead of ink
-          buttons: {
-            // background: 'alias:lightPrimary',
-            // border: 'alias:lightPrimary',
-            // hover: 'alias:lightPrimary darken',
-            // borderHover: 'alias:lightPrimary darken',
-            // text: 'alias:lightPrimary inverse',
-          },
-          // color for sidebar and text
-          sidebar: {
-            main:'#232323', 
-            text:'white'
-          },
+          sidebar: { main: '#232323', text: 'white' },
+          button: 'var(--color-ink)',
+          buttonHover: 'var(--color-neutral-11)',
+          onButton: 'var(--color-on-ink)',
         },
-        // graphite: near-black neutral ground, muted sidebar and a white accent instead of a brand color
+        // graphite: near-black ground and a white accent instead of a brand color
         dark: {
           primary: '#E5E5E5',
-          html: '#0A0A0A',
-          navbar: '#0A0A0A',
-          list: '#0A0A0A',
-          sidebar: {
-            main: '#0A0A0A',
-            text: '#A3A3A3'
-          },
-          announcementBG: '#262626',
-          announcementText: '#E5E5E5',
-          buttons: {
-            background: 'alias:darkPrimary',
-            border: 'alias:darkPrimary',
-            hover: 'alias:darkPrimary darken',
-            borderHover: 'alias:darkPrimary darken',
-            text: 'alias:darkPrimary inverse',
-          },
-        }
+          page: '#0A0A0A',
+          sidebar: { text: '#A3A3A3' },
+        },
       }
     }
   },

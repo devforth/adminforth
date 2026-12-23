@@ -20,12 +20,12 @@ const props = withDefaults(defineProps<{
 });
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
-  default: 'bg-lightCardBackground text-lightListTableText border-lightCardBorder dark:bg-darkCardBackground dark:text-darkListTableText dark:border-darkCardBorder',
-  success: 'bg-lightSuccessSoft text-lightSuccess border-lightSuccessBorder dark:bg-darkSuccessSoft dark:text-darkSuccess dark:border-darkSuccessBorder',
-  warning: 'bg-lightWarningSoft text-lightWarning border-lightWarningBorder dark:bg-darkWarningSoft dark:text-darkWarning dark:border-darkWarningBorder',
-  danger: 'bg-lightDangerSoft text-lightDanger border-lightDangerBorder dark:bg-darkDangerSoft dark:text-darkDanger dark:border-darkDangerBorder',
-  accent: 'bg-lightPrimary/10 text-lightPrimary border-lightPrimary/30 dark:bg-darkPrimary/10 dark:text-darkPrimary dark:border-darkPrimary/30',
-  muted: 'bg-lightSecondaryDarken text-lightInputIconColor border-transparent dark:bg-darkSecondaryLighten dark:text-darkInputIconColor',
+  default: 'bg-surface text-text-secondary border-border',
+  success: 'bg-success-soft text-success border-success-6',
+  warning: 'bg-warning-soft text-warning border-warning-6',
+  danger: 'bg-danger-soft text-danger border-danger-6',
+  accent: 'bg-primary/10 text-primary-text border-primary/30',
+  muted: 'bg-surface-hover text-text-muted border-transparent',
 };
 
 const attrs = useAttrs();

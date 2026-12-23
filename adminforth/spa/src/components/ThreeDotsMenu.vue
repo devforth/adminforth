@@ -10,7 +10,7 @@
     <template #trigger>
       <Button
         iconOnly
-        class="text-lightThreeDotsMenuIconDots hover:text-lightThreeDotsMenuIconDotsHover dark:text-darkThreeDotsMenuIconDots  dark:hover:text-darkThreeDotsMenuIconDotsHover"
+        class="text-text-secondary hover:text-text-strong"
         variant="secondary"
       >
         <IconEllipsis aria-hidden="true" />
@@ -53,7 +53,7 @@
           <component
             v-if="action.icon && !actionLoadingStates[action.id!]"
             :is="getIcon(action.icon)"
-            class="w-4 h-4 text-lightInputIconColor dark:text-darkInputIconColor"
+            class="w-4 h-4 text-text-muted"
           />
           <Spinner
             v-if="actionLoadingStates[action.id!]"

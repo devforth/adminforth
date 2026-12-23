@@ -13,7 +13,7 @@
   see design/system-concepts.md.
 -->
 <style>
-/* Theme tokens and primitives (each custom property corresponds to a light and dark tailwind token) */
+/* Theme tokens and primitives, see "Token map" for the tokens of modules/styles.ts behind them */
 .af {
   --bg: #FAFAFA;
   --surface: #FFFFFF;
@@ -27,7 +27,6 @@
   --muted: #696973;
   --faint: #A1A1AA;
   --ink: #18181B;
-  --ink-hover: #303036;
   --on-ink: #FFFFFF;
   --accent: #16537E;
   --accent-fg: var(--accent);
@@ -78,7 +77,6 @@
   --muted: #A1A1AA;
   --faint: #6B6B74;
   --ink: #F4F4F5;
-  --ink-hover: #FFFFFF;
   --on-ink: #18181B;
   --accent-fg: color-mix(in oklab, var(--accent) 45%, white);
   --accent-soft: color-mix(in oklab, var(--accent) 22%, var(--surface));
@@ -130,11 +128,11 @@
 .i-lg { width: 20px; height: 20px; }
 .i-xl { width: 24px; height: 24px; stroke-width: 1.5; }
 
-/* buttons — ink primary, hairline secondary, quiet ghost */
+/* buttons — accent primary, hairline secondary, quiet ghost */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: var(--r, 6px); border: 1px solid transparent; font-size: 13px; font-weight: 500; line-height: 1; white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color .15s, border-color .15s, box-shadow .15s, color .15s; }
 .btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring); }
-.btn-primary { background: var(--ink); color: var(--on-ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 1px 2px rgba(24, 24, 27, .28); }
-.btn-primary:hover { background: var(--ink-hover); }
+.btn-primary { background: var(--accent); color: #FFFFFF; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 1px 2px rgba(24, 24, 27, .28); }
+.btn-primary:hover { filter: brightness(.94); }
 .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border-strong); box-shadow: var(--shadow-xs); }
 .btn-secondary:hover { background: var(--surface-2); }
 .btn-ghost { background: transparent; color: var(--text-2); }
@@ -143,14 +141,13 @@
 .btn-danger:hover { filter: brightness(.94); }
 .btn-danger-soft { background: var(--surface); color: var(--danger-fg); border-color: var(--danger-line); }
 .btn-danger-soft:hover { background: var(--danger-soft); }
-.btn-accent { background: var(--accent); color: #FFFFFF; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 1px 2px rgba(24, 24, 27, .2); }
 .btn-sm { height: 28px; padding: 0 10px; font-size: 12.5px; }
 .btn-lg { height: 40px; padding: 0 16px; font-size: 14px; border-radius: 8px; }
 .btn-icon { width: 34px; padding: 0; }
 .btn-sm.btn-icon { width: 28px; }
 .btn-lg.btn-icon { width: 40px; }
 .btn.is-disabled { opacity: .45; pointer-events: none; }
-.btn.is-hover.btn-primary { background: var(--ink-hover); }
+.btn.is-hover.btn-primary { filter: brightness(.94); }
 .btn.is-hover.btn-secondary { background: var(--surface-2); }
 .btn.is-hover.btn-ghost { background: var(--surface-2); color: var(--text); }
 .btn.is-focus { box-shadow: 0 0 0 3px var(--ring); }
@@ -159,7 +156,7 @@
 .kbd { display: inline-flex; align-items: center; height: 18px; padding: 0 5px; border-radius: 4px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; line-height: 1; }
 .btn-primary .kbd { background: transparent; border-color: rgba(127, 127, 127, .35); color: inherit; opacity: .7; }
 .count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--accent); color: #FFFFFF; }
-.btn-primary .count { background: var(--on-ink); color: var(--ink); }
+.btn-primary .count { background: #FFFFFF; color: var(--accent); }
 
 /* segmented ButtonGroup */
 .seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface); box-shadow: var(--shadow-xs); overflow: hidden; }
@@ -352,7 +349,7 @@
 .bar > span { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
 .spin { display: inline-block; flex: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--surface-3); border-top-color: var(--text); animation: af-spin .7s linear infinite; }
 .spin.accent { border-top-color: var(--accent); }
-.spin.on-ink { border-color: rgba(127, 127, 127, .35); border-top-color: var(--on-ink); }
+.spin.on-ink { border-color: rgba(127, 127, 127, .35); border-top-color: currentColor; }
 .skel { display: block; border-radius: 4px; background: var(--surface-3); animation: af-pulse 1.6s ease-in-out infinite; }
 @keyframes af-spin { to { transform: rotate(360deg); } }
 @keyframes af-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
@@ -599,7 +596,7 @@ body.ds-dark .ds-frame { border-color: #29292E; background: #0D0D0F; }
     <div style="display: flex; flex-direction: column; gap: 6px">
       <span class="t-xs t-muted" style="font-weight: 500">AdminForth · theme</span>
       <h1 style="font-size: 32px; line-height: 38px; font-weight: 600; letter-spacing: -0.02em">Hairline foundations</h1>
-      <p class="t-muted">Light gray ground, white surfaces drawn with 1px hairlines, ink actions and a single accent from the app config.</p>
+      <p class="t-muted">Light gray ground, white surfaces drawn with 1px hairlines, a single accent from the app config.</p>
     </div>
     <div style="display: flex; gap: 8px">
       <span class="badge">Geist · Geist Mono</span>
@@ -609,46 +606,92 @@ body.ds-dark .ds-frame { border-color: #29292E; background: #0D0D0F; }
   </div>
 
   <section class="sec">
-    <div class="sec-head"><h2 class="t-h2">Color tokens</h2><span class="t-sm t-muted">Every swatch is one custom property; dark values are stepped separately, not inverted.</span></div>
+    <div class="sec-head"><h2 class="t-h2">Tones</h2><span class="t-sm t-muted">12 generated steps of every seed color: 1-2 page and surface, 3-5 hovered and picked, 5-7 borders, 9 the seed, 10 its hover, 11 text, 12 strong text</span></div>
+    <div class="grid2" style="gap: 24px">
+      <div class="card" style="padding: 16px; background: var(--bg)">
+        <div class="t-sm" style="font-weight: 500; margin-bottom: 12px">Light</div>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <div class="t-xs t-muted" style="display: grid; grid-template-columns: 72px repeat(12, 1fr); gap: 4px; text-align: center"><span></span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></div>
+          <div style="display: grid; grid-template-columns: 72px repeat(12, 1fr); gap: 4px; align-items: center"><code class="t-xs">neutral</code><div title="neutral-1 #FFFFFF" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #FFFFFF"></div><div title="neutral-2 #FAFAFB" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #FAFAFB"></div><div title="neutral-3 #F4F4F5" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #F4F4F5"></div><div title="neutral-4 #ECECEE" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #ECECEE"></div><div title="neutral-5 #E4E4E7" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #E4E4E7"></div><div title="neutral-6 #D4D4D8" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #D4D4D8"></div><div title="neutral-7 #A1A1A9" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #A1A1A9"></div><div title="neutral-8 #696972" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #696972"></div><div title="neutral-9 #52525B" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #52525B"></div><div title="neutral-10 #3F3F47" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #3F3F47"></div><div title="neutral-11 #303036" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #303036"></div><div title="neutral-12 #18181B" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #18181B"></div></div>
+          <div style="display: grid; grid-template-columns: 72px repeat(12, 1fr); gap: 4px; align-items: center"><code class="t-xs">primary</code><div title="primary-1 #FAFCFF" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #FAFCFF"></div><div title="primary-2 #F4F8FF" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #F4F8FF"></div><div title="primary-3 #EAF1FF" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #EAF1FF"></div><div title="primary-4 #DFEAFF" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #DFEAFF"></div><div title="primary-5 #D5E4FF" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #D5E4FF"></div><div title="primary-6 #CBDDFF" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #CBDDFF"></div><div title="primary-7 #ABC8FF" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #ABC8FF"></div><div title="primary-8 #82ADFF" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #82ADFF"></div><div title="primary-9 #1A56DB" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #1A56DB"></div><div title="primary-10 #0642C6" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #0642C6"></div><div title="primary-11 #1A56DB" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #1A56DB"></div><div title="primary-12 #0C2C72" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #0C2C72"></div></div>
+          <div style="display: grid; grid-template-columns: 72px repeat(12, 1fr); gap: 4px; align-items: center"><code class="t-xs">success</code><div title="success-1 #F8FDFA" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #F8FDFA"></div><div title="success-2 #F1FBF4" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #F1FBF4"></div><div title="success-3 #E5F6EB" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #E5F6EB"></div><div title="success-4 #D8F1E1" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #D8F1E1"></div><div title="success-5 #CDECD8" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #CDECD8"></div><div title="success-6 #C1E8CF" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #C1E8CF"></div><div title="success-7 #A2D6B5" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #A2D6B5"></div><div title="success-8 #7AC096" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #7AC096"></div><div title="success-9 #057647" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #057647"></div><div title="success-10 #01633A" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #01633A"></div><div title="success-11 #057647" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #057647"></div><div title="success-12 #083D24" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #083D24"></div></div>
+          <div style="display: grid; grid-template-columns: 72px repeat(12, 1fr); gap: 4px; align-items: center"><code class="t-xs">warning</code><div title="warning-1 #FFFBF9" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #FFFBF9"></div><div title="warning-2 #FFF6F2" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #FFF6F2"></div><div title="warning-3 #FFECE5" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #FFECE5"></div><div title="warning-4 #FFE3D7" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #FFE3D7"></div><div title="warning-5 #FFDACB" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #FFDACB"></div><div title="warning-6 #FFD1BE" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #FFD1BE"></div><div title="warning-7 #FCB496" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #FCB496"></div><div title="warning-8 #F0926C" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #F0926C"></div><div title="warning-9 #B54708" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #B54708"></div><div title="warning-10 #9B3A00" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #9B3A00"></div><div title="warning-11 #AE4200" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #AE4200"></div><div title="warning-12 #581E01" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #581E01"></div></div>
+          <div style="display: grid; grid-template-columns: 72px repeat(12, 1fr); gap: 4px; align-items: center"><code class="t-xs">danger</code><div title="danger-1 #FFFBFA" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #FFFBFA"></div><div title="danger-2 #FFF5F3" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #FFF5F3"></div><div title="danger-3 #FFECE9" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #FFECE9"></div><div title="danger-4 #FFE2DD" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #FFE2DD"></div><div title="danger-5 #FFD9D2" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #FFD9D2"></div><div title="danger-6 #FFD0C7" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #FFD0C7"></div><div title="danger-7 #FFB0A3" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #FFB0A3"></div><div title="danger-8 #FF8574" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #FF8574"></div><div title="danger-9 #D92D20" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #D92D20"></div><div title="danger-10 #C30802" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #C30802"></div><div title="danger-11 #C50C04" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #C50C04"></div><div title="danger-12 #640603" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #640603"></div></div>
+          <div style="display: grid; grid-template-columns: 72px repeat(12, 1fr); gap: 4px; align-items: center"><code class="t-xs">info</code><div title="info-1 #FAFCFF" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #FAFCFF"></div><div title="info-2 #F4F8FF" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #F4F8FF"></div><div title="info-3 #EAF1FF" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #EAF1FF"></div><div title="info-4 #DFEAFF" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #DFEAFF"></div><div title="info-5 #D5E4FF" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #D5E4FF"></div><div title="info-6 #CBDDFF" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #CBDDFF"></div><div title="info-7 #ABC8FF" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #ABC8FF"></div><div title="info-8 #82ADFF" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #82ADFF"></div><div title="info-9 #1A56DB" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #1A56DB"></div><div title="info-10 #0642C6" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #0642C6"></div><div title="info-11 #1A56DB" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #1A56DB"></div><div title="info-12 #0C2C72" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #0C2C72"></div></div>
+        </div>
+      </div>
+      <div class="af dark card" style="padding: 16px; background: var(--bg)">
+        <div class="t-sm" style="font-weight: 500; margin-bottom: 12px">Dark</div>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <div class="t-xs t-muted" style="display: grid; grid-template-columns: 72px repeat(12, 1fr); gap: 4px; text-align: center"><span></span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></div>
+          <div style="display: grid; grid-template-columns: 72px repeat(12, 1fr); gap: 4px; align-items: center"><code class="t-xs">neutral</code><div title="neutral-1 #0D0D0E" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #0D0D0E"></div><div title="neutral-2 #151518" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #151518"></div><div title="neutral-3 #18181B" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #18181B"></div><div title="neutral-4 #1D1D21" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #1D1D21"></div><div title="neutral-5 #27272C" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #27272C"></div><div title="neutral-6 #3A3A41" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #3A3A41"></div><div title="neutral-7 #52525B" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #52525B"></div><div title="neutral-8 #6B6B74" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #6B6B74"></div><div title="neutral-9 #A1A1A9" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #A1A1A9"></div><div title="neutral-10 #D4D4D8" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #D4D4D8"></div><div title="neutral-11 #F4F4F5" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #F4F4F5"></div><div title="neutral-12 #FFFFFF" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #FFFFFF"></div></div>
+          <div style="display: grid; grid-template-columns: 72px repeat(12, 1fr); gap: 4px; align-items: center"><code class="t-xs">primary</code><div title="primary-1 #0F141C" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #0F141C"></div><div title="primary-2 #171E2D" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #171E2D"></div><div title="primary-3 #1C263B" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #1C263B"></div><div title="primary-4 #212D46" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #212D46"></div><div title="primary-5 #263553" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #263553"></div><div title="primary-6 #2E3F62" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #2E3F62"></div><div title="primary-7 #394F7A" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #394F7A"></div><div title="primary-8 #4B68A1" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #4B68A1"></div><div title="primary-9 #82ACFF" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #82ACFF"></div><div title="primary-10 #7099EA" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #7099EA"></div><div title="primary-11 #83ADFF" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #83ADFF"></div><div title="primary-12 #DCE8FF" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #DCE8FF"></div></div>
+          <div style="display: grid; grid-template-columns: 72px repeat(12, 1fr); gap: 4px; align-items: center"><code class="t-xs">success</code><div title="success-1 #0B1710" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #0B1710"></div><div title="success-2 #0F2318" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #0F2318"></div><div title="success-3 #102D1E" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #102D1E"></div><div title="success-4 #113623" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #113623"></div><div title="success-5 #123F29" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #123F29"></div><div title="success-6 #174B31" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #174B31"></div><div title="success-7 #1B5E3E" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #1B5E3E"></div><div title="success-8 #217B51" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #217B51"></div><div title="success-9 #6EE7A8" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #6EE7A8"></div><div title="success-10 #59D395" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #59D395"></div><div title="success-11 #6EE7A8" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #6EE7A8"></div><div title="success-12 #CDF3DC" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #CDF3DC"></div></div>
+          <div style="display: grid; grid-template-columns: 72px repeat(12, 1fr); gap: 4px; align-items: center"><code class="t-xs">warning</code><div title="warning-1 #18130A" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #18130A"></div><div title="warning-2 #261D0D" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #261D0D"></div><div title="warning-3 #30240E" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #30240E"></div><div title="warning-4 #3A2B0F" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #3A2B0F"></div><div title="warning-5 #443210" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #443210"></div><div title="warning-6 #513C13" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #513C13"></div><div title="warning-7 #654B17" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #654B17"></div><div title="warning-8 #84631E" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #84631E"></div><div title="warning-9 #FBC86A" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #FBC86A"></div><div title="warning-10 #E7B556" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #E7B556"></div><div title="warning-11 #FBC86A" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #FBC86A"></div><div title="warning-12 #F7E6C7" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #F7E6C7"></div></div>
+          <div style="display: grid; grid-template-columns: 72px repeat(12, 1fr); gap: 4px; align-items: center"><code class="t-xs">danger</code><div title="danger-1 #1F0E0E" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #1F0E0E"></div><div title="danger-2 #311514" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #311514"></div><div title="danger-3 #401818" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #401818"></div><div title="danger-4 #4C1C1C" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #4C1C1C"></div><div title="danger-5 #592020" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #592020"></div><div title="danger-6 #6A2626" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #6A2626"></div><div title="danger-7 #843030" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #843030"></div><div title="danger-8 #AD3E3F" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #AD3E3F"></div><div title="danger-9 #E5484D" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #E5484D"></div><div title="danger-10 #CF323C" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #CF323C"></div><div title="danger-11 #F58B87" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #F58B87"></div><div title="danger-12 #FFDFDD" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #FFDFDD"></div></div>
+          <div style="display: grid; grid-template-columns: 72px repeat(12, 1fr); gap: 4px; align-items: center"><code class="t-xs">info</code><div title="info-1 #0F141C" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #0F141C"></div><div title="info-2 #171E2D" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #171E2D"></div><div title="info-3 #1C263B" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #1C263B"></div><div title="info-4 #212D46" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #212D46"></div><div title="info-5 #263553" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #263553"></div><div title="info-6 #2E3F62" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #2E3F62"></div><div title="info-7 #394F7A" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #394F7A"></div><div title="info-8 #4B68A1" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #4B68A1"></div><div title="info-9 #82ACFF" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #82ACFF"></div><div title="info-10 #7099EA" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #7099EA"></div><div title="info-11 #83ADFF" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #83ADFF"></div><div title="info-12 #DCE8FF" style="height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); background: #DCE8FF"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2 class="t-h2">Color tokens</h2><span class="t-sm t-muted">Semantic tokens of modules/styles.ts with the default seeds. One name for both themes: bg-surface, text-text-muted</span></div>
     <div class="grid2" style="gap: 24px">
       <div class="card" style="padding: 16px; background: var(--bg)">
         <div class="t-sm" style="font-weight: 500; margin-bottom: 12px">Light</div>
         <div class="grid5" style="gap: 10px">
-          <div class="sw"><div class="sw-c" style="background: var(--bg)"></div><div class="sw-t"><b>bg</b><span>#FAFAFA</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--surface)"></div><div class="sw-t"><b>surface</b><span>#FFFFFF</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--surface-2)"></div><div class="sw-t"><b>surface-2</b><span>#F4F4F5</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--surface-3)"></div><div class="sw-t"><b>surface-3</b><span>#ECECEE</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--border)"></div><div class="sw-t"><b>border</b><span>#E4E4E7</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--border-strong)"></div><div class="sw-t"><b>border-strong</b><span>#D4D4D8</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--faint)"></div><div class="sw-t"><b>faint</b><span>#A1A1AA</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--muted)"></div><div class="sw-t"><b>muted</b><span>#696973</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--text-2)"></div><div class="sw-t"><b>text-2</b><span>#3F3F46</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--ink)"></div><div class="sw-t"><b>text · ink</b><span>#18181B</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--accent)"></div><div class="sw-t"><b>accent</b><span>#16537E</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--accent-soft)"></div><div class="sw-t"><b>accent-soft</b><span>9% mix</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--danger)"></div><div class="sw-t"><b>danger</b><span>#D92D20</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--success)"></div><div class="sw-t"><b>success</b><span>#079455</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--warning)"></div><div class="sw-t"><b>warning</b><span>#DC6803</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #FAFAFB"></div><div class="sw-t"><b>page</b><span>#FAFAFB</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #FFFFFF"></div><div class="sw-t"><b>surface</b><span>#FFFFFF</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #FFFFFF"></div><div class="sw-t"><b>surface-raised</b><span>#FFFFFF</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #F4F4F5"></div><div class="sw-t"><b>surface-hover</b><span>#F4F4F5</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #ECECEE"></div><div class="sw-t"><b>surface-active</b><span>#ECECEE</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #E4E4E7"></div><div class="sw-t"><b>border</b><span>#E4E4E7</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #D4D4D8"></div><div class="sw-t"><b>border-control</b><span>#D4D4D8</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #A1A1A9"></div><div class="sw-t"><b>text-faint</b><span>#A1A1A9</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #696972"></div><div class="sw-t"><b>text-muted</b><span>#696972</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #3F3F47"></div><div class="sw-t"><b>text-secondary</b><span>#3F3F47</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #18181B"></div><div class="sw-t"><b>text</b><span>#18181B</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #18181B"></div><div class="sw-t"><b>ink</b><span>#18181B</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #1A56DB"></div><div class="sw-t"><b>primary</b><span>#1A56DB</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #1A56DB"></div><div class="sw-t"><b>primary-text</b><span>#1A56DB</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: color-mix(in srgb, #144ED8 5%, transparent)"></div><div class="sw-t"><b>primary-soft</b><span>#144ED8 5%</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: color-mix(in srgb, #1B55DC 26%, transparent)"></div><div class="sw-t"><b>ring</b><span>#1B55DC 26%</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #057647"></div><div class="sw-t"><b>success</b><span>#057647</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #F1FBF4"></div><div class="sw-t"><b>success-soft</b><span>#F1FBF4</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #AE4200"></div><div class="sw-t"><b>warning</b><span>#AE4200</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #FFF6F2"></div><div class="sw-t"><b>warning-soft</b><span>#FFF6F2</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #C50C04"></div><div class="sw-t"><b>danger</b><span>#C50C04</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #FFF5F3"></div><div class="sw-t"><b>danger-soft</b><span>#FFF5F3</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: color-mix(in srgb, #19191C 32%, transparent)"></div><div class="sw-t"><b>scrim</b><span>#19191C 32%</span></div></div>
         </div>
       </div>
-      <div class="af dark card" style="--accent: #16537E; padding: 16px; background: var(--bg)">
+      <div class="af dark card" style="padding: 16px; background: var(--bg)">
         <div class="t-sm" style="font-weight: 500; margin-bottom: 12px">Dark</div>
         <div class="grid5" style="gap: 10px">
-          <div class="sw"><div class="sw-c" style="background: var(--bg)"></div><div class="sw-t"><b>bg</b><span>#0D0D0F</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--surface)"></div><div class="sw-t"><b>surface</b><span>#151517</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--surface-2)"></div><div class="sw-t"><b>surface-2</b><span>#1D1D20</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--surface-3)"></div><div class="sw-t"><b>surface-3</b><span>#27272B</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--border)"></div><div class="sw-t"><b>border</b><span>#29292E</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--border-strong)"></div><div class="sw-t"><b>border-strong</b><span>#3A3A41</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--faint)"></div><div class="sw-t"><b>faint</b><span>#6B6B74</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--muted)"></div><div class="sw-t"><b>muted</b><span>#A1A1AA</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--text-2)"></div><div class="sw-t"><b>text-2</b><span>#D4D4D8</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--ink)"></div><div class="sw-t"><b>text · ink</b><span>#F4F4F5</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--accent-fg)"></div><div class="sw-t"><b>accent-fg</b><span>45% → white</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--accent-soft)"></div><div class="sw-t"><b>accent-soft</b><span>22% mix</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--danger)"></div><div class="sw-t"><b>danger</b><span>#E5484D</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--success)"></div><div class="sw-t"><b>success</b><span>#3DD68C</span></div></div>
-          <div class="sw"><div class="sw-c" style="background: var(--warning)"></div><div class="sw-t"><b>warning</b><span>#F5A524</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #0D0D0E"></div><div class="sw-t"><b>page</b><span>#0D0D0E</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #151518"></div><div class="sw-t"><b>surface</b><span>#151518</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #1D1D21"></div><div class="sw-t"><b>surface-raised</b><span>#1D1D21</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #1D1D21"></div><div class="sw-t"><b>surface-hover</b><span>#1D1D21</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #27272C"></div><div class="sw-t"><b>surface-active</b><span>#27272C</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #27272C"></div><div class="sw-t"><b>border</b><span>#27272C</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #3A3A41"></div><div class="sw-t"><b>border-control</b><span>#3A3A41</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #6B6B74"></div><div class="sw-t"><b>text-faint</b><span>#6B6B74</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #A1A1A9"></div><div class="sw-t"><b>text-muted</b><span>#A1A1A9</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #D4D4D8"></div><div class="sw-t"><b>text-secondary</b><span>#D4D4D8</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #F4F4F5"></div><div class="sw-t"><b>text</b><span>#F4F4F5</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #F4F4F5"></div><div class="sw-t"><b>ink</b><span>#F4F4F5</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #82ACFF"></div><div class="sw-t"><b>primary</b><span>#82ACFF</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #83ADFF"></div><div class="sw-t"><b>primary-text</b><span>#83ADFF</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: color-mix(in srgb, #82AAFF 20%, transparent)"></div><div class="sw-t"><b>primary-soft</b><span>#82AAFF 20%</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: color-mix(in srgb, #83ADFF 45%, transparent)"></div><div class="sw-t"><b>ring</b><span>#83ADFF 45%</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #6EE7A8"></div><div class="sw-t"><b>success</b><span>#6EE7A8</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #0F2318"></div><div class="sw-t"><b>success-soft</b><span>#0F2318</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #FBC86A"></div><div class="sw-t"><b>warning</b><span>#FBC86A</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #261D0D"></div><div class="sw-t"><b>warning-soft</b><span>#261D0D</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #F58B87"></div><div class="sw-t"><b>danger</b><span>#F58B87</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: #311514"></div><div class="sw-t"><b>danger-soft</b><span>#311514</span></div></div>
+          <div class="sw"><div class="sw-c" style="background: color-mix(in srgb, #000000 60%, transparent)"></div><div class="sw-t"><b>scrim</b><span>#000000 60%</span></div></div>
         </div>
       </div>
     </div>
@@ -716,25 +759,27 @@ body.ds-dark .ds-frame { border-color: #29292E; background: #0D0D0F; }
   </section>
 
   <section class="sec">
-    <div class="sec-head"><h2 class="t-h2">Token map</h2><span class="t-sm t-muted">Which existing light* tokens in modules/styles.ts each Hairline token feeds; dark* mirrors it</span></div>
+    <div class="sec-head"><h2 class="t-h2">Token map</h2><span class="t-sm t-muted">Which tokens of modules/styles.ts the custom properties of this page stand for</span></div>
     <div class="card">
-      <div class="map" style="background: var(--bg); color: var(--muted); font-weight: 500; font-size: 12px; border-bottom-color: var(--border)"><div>Hairline token</div><div>Existing tokens</div></div>
-      <div class="map"><div><code>bg</code></div><div><code>lightHtml · lightList · lightSidebar · lightNavbar · lightFormHeading</code></div></div>
-      <div class="map"><div><code>surface</code></div><div><code>lightListTable · lightListTableHeading · lightForm · lightInputBackground · lightDropdownOptionsBackground · lightDialogBackgorund · lightTableBackground</code></div></div>
-      <div class="map"><div><code>surface-2</code></div><div><code>lightSidebarItemHover · lightListTableRowHover · lightDropdownOptionsHoverBackground · lightSecondaryDarken · lightInputBackgroundHover</code></div></div>
-      <div class="map"><div><code>surface-3</code></div><div><code>lightSidebarItemActive · lightVerticalTabsBackgroundActive · lightButtonGroupActiveBackground · lightSkeletonBackgroundColor · lightProgressBarUnfilledColor</code></div></div>
-      <div class="map"><div><code>border</code></div><div><code>lightSidebarBorder · lightNavbarBorder · lightListBorder · lightFormBorder · lightTableBorder · lightDialogBreakLine · lightSidebarDevider</code></div></div>
-      <div class="map"><div><code>divider</code></div><div><code>lightShowTableBodyBorder (rows of the show, create and edit tables)</code></div></div>
-      <div class="map"><div><code>border-strong</code></div><div><code>lightInputBorder · lightDropownButtonsBorder · lightCheckboxBorderColor · lightButtonGroupBorder · lightDropzoneBorder</code></div></div>
-      <div class="map"><div><code>text</code></div><div><code>lightSidebarTextActive · lightFormFieldTextColor · lightInputText · lightDialogHeaderText · lightTextLabel · lightShowTableHeadingText · lightShowTableBodyText</code></div></div>
-      <div class="map"><div><code>text-2</code></div><div><code>lightSidebarText · lightListTableHeadingText · lightListTableText · lightTableText</code></div></div>
-      <div class="map"><div><code>muted</code></div><div><code>lightSidebarIcons · lightNavbarIcons · lightSidebarHeading · lightInputIconColor · lightBreadcrumbsHomepageText · lightListTablePaginationHelpText</code></div></div>
-      <div class="map"><div><code>faint</code></div><div><code>lightInputPlaceholderText · lightDropdownButtonsPlaceholderText · lightDatePickerPlaceHolder</code></div></div>
-      <div class="map"><div><code>ink / on-ink</code></div><div><code>lightButtonsBackground · lightButtonsBorder · lightButtonsText · lightTooltipBackground · lightTooltipText</code></div></div>
-      <div class="map"><div><code>accent</code></div><div><code>lightPrimary · lightCheckboxBgChecked · lightToggleBgActive · lightInputFocusBorder · lightProgressBarFilledColor · lightDatePickerCalendarDateActiveButtonBackground</code></div></div>
-      <div class="map"><div><code>ring</code></div><div><code>lightFocusRing · lightInputFocusRing · lightButtonFocusRing · lightToggleRing (accent at 26%)</code></div></div>
-      <div class="map"><div><code>danger</code></div><div><code>lightAcceptModalConfirmButtonBackground · lightInputErrorColor · lightRequiredIconColor</code></div></div>
-      <div class="map"><div><code>scrim</code></div><div><code>lightScrim</code></div></div>
+      <div class="map" style="background: var(--bg); color: var(--muted); font-weight: 500; font-size: 12px; border-bottom-color: var(--border)"><div>This page</div><div>Tokens</div></div>
+      <div class="map"><div><code>bg</code></div><div><code>page · sidebar</code> <span class="t-sm t-muted">page, header, sidebar</span></div></div>
+      <div class="map"><div><code>surface</code></div><div><code>surface · surface-raised</code> <span class="t-sm t-muted">tables, forms, cards, inputs; menus, toasts and calendars on top of them</span></div></div>
+      <div class="map"><div><code>surface-2</code></div><div><code>surface-hover · surface-hover/50</code> <span class="t-sm t-muted">hovered rows and items, quiet fills</span></div></div>
+      <div class="map"><div><code>surface-3</code></div><div><code>surface-active</code> <span class="t-sm t-muted">picked items, skeletons, tracks</span></div></div>
+      <div class="map"><div><code>border</code></div><div><code>border</code> <span class="t-sm t-muted">cards, tables, dialogs</span></div></div>
+      <div class="map"><div><code>divider</code></div><div><code>border</code> <span class="t-sm t-muted">rows of the show, create and edit tables</span></div></div>
+      <div class="map"><div><code>border-strong</code></div><div><code>border-control · border-control-hover</code> <span class="t-sm t-muted">inputs, secondary buttons</span></div></div>
+      <div class="map"><div><code>text</code></div><div><code>text · text-strong</code> <span class="t-sm t-muted">values, titles, hovered items, secondary buttons</span></div></div>
+      <div class="map"><div><code>text-2</code></div><div><code>text-secondary · sidebar-text</code> <span class="t-sm t-muted">tables, menus, sidebar items</span></div></div>
+      <div class="map"><div><code>muted</code></div><div><code>text-muted</code> <span class="t-sm t-muted">hints, icons, labels of the show view, paragraphs of dialogs</span></div></div>
+      <div class="map"><div><code>faint</code></div><div><code>text-faint · icon</code> <span class="t-sm t-muted">placeholders, empty values, close buttons</span></div></div>
+      <div class="map"><div><code>ink / on-ink</code></div><div><code>ink · on-ink</code> <span class="t-sm t-muted">tooltips, current page, bulk actions bar</span></div></div>
+      <div class="map"><div><code>accent</code></div><div><code>primary · primary-10 · on-primary · button · button-hover · on-button</code> <span class="t-sm t-muted">main button, checkboxes, toggles, badges, progress</span></div></div>
+      <div class="map"><div><code>accent-fg / accent-soft</code></div><div><code>primary-text · primary-soft</code> <span class="t-sm t-muted">links, tinted fills</span></div></div>
+      <div class="map"><div><code>ring</code></div><div><code>ring</code> <span class="t-sm t-muted">focus rings</span></div></div>
+      <div class="map"><div><code>danger</code></div><div><code>danger-9 · danger-10 · on-danger</code> <span class="t-sm t-muted">danger button</span></div></div>
+      <div class="map"><div><code>*-fg / *-soft / *-line</code></div><div><code>success · success-soft · success-6 (also warning, danger, info)</code> <span class="t-sm t-muted">badges, alerts, toasts</span></div></div>
+      <div class="map"><div><code>scrim</code></div><div><code>scrim</code> <span class="t-sm t-muted">page behind dialogs</span></div></div>
     </div>
   </section>
 </div>

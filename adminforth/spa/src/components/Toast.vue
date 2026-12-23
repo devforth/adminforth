@@ -1,7 +1,7 @@
 <template>
     
 
-<div class="afcl-toast flex items-center w-full p-3 pe-4 rounded-lg shadow-popover dark:shadow-darkPopover dark:text-darkToastText dark:bg-darkToastBackground bg-lightToastBackground text-lightToastText"
+<div class="afcl-toast flex items-center w-full p-3 pe-4 rounded-lg shadow-popover dark:shadow-darkPopover bg-surface-raised text-text-secondary"
     role="alert"
 >
     <div class="relative w-8 h-8 flex items-center justify-center">
@@ -30,14 +30,14 @@
             {{toast.message}}
         </div>
         <div v-if="toast.buttons" class="flex mt-2 gap-2 w-full ml-3">
-            <div v-for="button in toast.buttons" class="af-toast-button rounded-md bg-lightButtonsBackground hover:bg-lightButtonsHover text-lightButtonsText dark:bg-darkPrimary dark:hover:bg-darkButtonsBackground  dark:text-darkButtonsText">
+            <div v-for="button in toast.buttons" class="af-toast-button rounded-md bg-button hover:bg-button-hover text-on-button">
                 <button @click="onButtonClick(button.value)" class="px-2 py-1 rounded-sm hover:bg-black/5 dark:hover:bg-white/10 text-sm">
                     {{ button.label }}
                 </button>
             </div>
         </div>
     </div>
-    <button @click="closeToast" type="button" class="ms-auto -mx-1.5 -my-1.5 bg-lightToastCloseIconBackground text-lightToastCloseIcon hover:text-lightToastCloseIconHover rounded-default focus:outline-hidden focus-visible:ring-[3px] focus-visible:ring-lightToastCloseIconFocusRing p-1.5 hover:bg-lightToastCloseIconBackgroundHover inline-flex items-center justify-center h-8 w-8 dark:text-darkToastCloseIcon dark:hover:text-darkToastCloseIconHover dark:bg-darkToastCloseIconBackground dark:hover:bg-darkToastCloseIconBackgroundHover dark:focus-visible:ring-darkToastCloseIconFocusRing" >
+    <button @click="closeToast" type="button" class="ms-auto -mx-1.5 -my-1.5 bg-surface-raised text-icon hover:text-text-strong rounded-default focus:outline-hidden focus-visible:ring-[3px] focus-visible:ring-border p-1.5 hover:bg-surface-active inline-flex items-center justify-center h-8 w-8" >
         <IconX class="w-3.5 h-3.5" />
     </button>
 </div>
@@ -67,23 +67,23 @@ const props = defineProps<{
 const VARIANT_CONFIGS = {
     info: {
         icon: IconInfo,
-        iconClass: 'text-lightPrimary bg-lightPrimaryOpacity dark:text-darkPrimary dark:bg-darkPrimaryOpacity',
-        strokeClass: 'stroke-lightPrimary/50 dark:stroke-darkPrimary/30',
+        iconClass: 'text-info bg-info-soft',
+        strokeClass: 'stroke-info/50 dark:stroke-info/30',
     },
     danger: {
         icon: IconCircleX,
-        iconClass: 'text-lightDanger bg-lightDangerSoft dark:text-darkDanger dark:bg-darkDangerSoft',
-        strokeClass: 'stroke-lightDanger/50 dark:stroke-darkDanger/30',
+        iconClass: 'text-danger bg-danger-soft',
+        strokeClass: 'stroke-danger/50 dark:stroke-danger/30',
     },
     warning: {
         icon: IconTriangleAlert,
-        iconClass: 'text-lightWarning bg-lightWarningSoft dark:text-darkWarning dark:bg-darkWarningSoft',
-        strokeClass: 'stroke-lightWarning/50 dark:stroke-darkWarning/30',
+        iconClass: 'text-warning bg-warning-soft',
+        strokeClass: 'stroke-warning/50 dark:stroke-warning/30',
     },
     success: {
         icon: IconCircleCheck,
-        iconClass: 'text-lightSuccess bg-lightSuccessSoft dark:text-darkSuccess dark:bg-darkSuccessSoft',
-        strokeClass: 'stroke-lightSuccess/50 dark:stroke-darkSuccess/30',
+        iconClass: 'text-success bg-success-soft',
+        strokeClass: 'stroke-success/50 dark:stroke-success/30',
     },
 } as const;
 

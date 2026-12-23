@@ -7,7 +7,7 @@
     <div class="flex">
       <button
         type="button"
-        class="afcl-json-viewer-toggle flex items-center justify-center w-4 h-5 shrink-0 rounded-sm text-lightInputPlaceholderText hover:text-lightInputIconColor hover:bg-lightSecondaryDarken dark:text-darkInputPlaceholderText dark:hover:text-darkInputIconColor dark:hover:bg-darkSecondaryLighten focus:outline-hidden focus-visible:ring-[3px] focus-visible:ring-lightFocusRing dark:focus-visible:ring-darkFocusRing"
+        class="afcl-json-viewer-toggle flex items-center justify-center w-4 h-5 shrink-0 rounded-sm text-text-faint hover:text-text-muted hover:bg-surface-hover focus:outline-hidden focus-visible:ring-[3px] focus-visible:ring-ring"
         :aria-expanded="!folded"
         :aria-label="folded ? t('Expand') : t('Collapse')"
         @click="folded = !folded"
@@ -20,7 +20,7 @@
         <template v-if="folded">
           <button
             type="button"
-            class="afcl-json-viewer-preview min-w-0 max-w-[52ch] truncate rounded-sm text-left hover:bg-lightSecondaryDarken dark:hover:bg-darkSecondaryLighten focus:outline-hidden focus-visible:ring-[3px] focus-visible:ring-lightFocusRing dark:focus-visible:ring-darkFocusRing"
+            class="afcl-json-viewer-preview min-w-0 max-w-[52ch] truncate rounded-sm text-left hover:bg-surface-hover focus:outline-hidden focus-visible:ring-[3px] focus-visible:ring-ring"
             @click="folded = false"
           ><span v-for="(token, i) in preview" :key="i" :class="JSON_TOKEN_CLASSES[token.kind]">{{ token.text }}</span></button>
           <span v-if="!last" :class="JSON_TOKEN_CLASSES.punct">,</span>

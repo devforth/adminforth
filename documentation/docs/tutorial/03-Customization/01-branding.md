@@ -68,9 +68,7 @@ By default, the logo is shown when available. This flag controls the sidebar log
 
 ## Theming
 
-AdminForth uses TailwindCSS for styling. You are able to customize the look of the application by changing the TailwindCSS configuration.
-
-Use [styles.ts](https://github.com/devforth/adminforth/blob/main/adminforth/modules/styles.ts) file to see which variables are available for change.
+AdminForth uses TailwindCSS for styling. You set a few colors, and AdminForth generates the palette of the whole UI from them, for the light and for the dark theme.
 
 Let's say your brand has a primary purple color and you wish to make side bar purple with white text.
 
@@ -83,20 +81,12 @@ const admin = new AdminForth({
   customization: {
     styles: {
       colors: {
-        light: {
-//diff-add
-          // color for links, icons etc.
 //diff-remove
-          primary: '#1a56db',
+        primary: '#1a56db',
 //diff-add
-          primary: '#b400b8',
+        primary: '#b400b8', // main buttons, links, focus rings, checkboxes and other accents
 //diff-add
-          // color for sidebar and text
-//diff-remove
-          sidebar: { main: '#f9fafb', text: '#213045' },
-//diff-add
-          sidebar: { main:'#571e58', text: 'white'},
-        },
+        light: { sidebar: { main: '#571e58', text: 'white' } },
       }
     } 
   },
@@ -106,44 +96,108 @@ const admin = new AdminForth({
 Here is how it looks:
 ![AdminForth Themes](image-10.png)
 
-### Action buttons in the brand color
+### Seed colors
 
-The main action button of a screen (Save, Create, every AFCL `Button` of the `primary` variant) is ink: near-black in the light theme, near-white in the dark one. The `primary` color goes to the accents around it: links, focus rings, checkboxes, toggles, progress bars. If you want these buttons in your brand color too, point the button tokens at `primary`:
+These colors can be set right in `colors`. Only `primary` is required, the app does not start without it.
+
+| Seed | Default | What it colors |
+|---|---|---|
+| `primary` | required, `#1a56db` in a new app | main buttons, links, focus rings, checkboxes, badges and other accents |
+| `neutral` | `#71717A` | the tint of every gray: pages, surfaces, borders, text |
+| `success` | `#067647` | successful statuses |
+| `warning` | `#B54708` | warnings |
+| `danger` | `#D92D20` | errors and destructive actions |
+| `info` | same as `primary` | informational messages |
+
+A seed is an opaque CSS color: a hex, `rgb()`, `hsl()`, `oklch()` or a color name, but not `var()`.
+
+A seed made for a light page is too dark for a dark one, so the dark theme gets a lighter version of it. If you don't like the generated one, set your own in `dark`:
 
 ```ts title='./index.ts'
-const admin = new AdminForth({
-  ...
-  customization: {
-    styles: {
-      colors: {
-        light: {
-          primary: '#b400b8',
-          buttons: {
-            background: 'alias:lightPrimary',
-            border: 'alias:lightPrimary',
-            hover: 'alias:lightPrimary darken',
-            borderHover: 'alias:lightPrimary darken',
-            // black or white, whichever reads better on the primary color
-            text: 'alias:lightPrimary inverse',
-          },
-        },
-        dark: {
-          buttons: {
-            background: 'alias:darkPrimary',
-            border: 'alias:darkPrimary',
-            hover: 'alias:darkPrimary lighten',
-            borderHover: 'alias:darkPrimary lighten',
-            text: 'alias:darkPrimary inverse',
-          },
-        },
-      }
-    }
+styles: {
+  colors: {
+    primary: '#16537e',
+//diff-add
+    dark: { primary: '#E5E5E5' },
   },
-  ...
-});
+}
 ```
 
-A value `alias:<token>` copies another token. The token name is the flattened key from [styles.ts](https://github.com/devforth/adminforth/blob/main/adminforth/modules/styles.ts): `light.buttons.background` is `lightButtonsBackground`. An alias takes modifiers: `opacity:0.3`, `darken`, `lighten` and `inverse`, which gives black or white depending on how bright the aliased color is.
+A seed inside `light` changes the light theme only.
+
+### Colors of one part of the UI
+
+`light` and `dark` also accept a color of one part of the UI, for example the page background or the sidebar. The value is any CSS color, `var(--color-<name>)` takes another color of the theme:
+
+```ts title='./index.ts'
+styles: {
+  colors: {
+    primary: '#16537e',
+//diff-add
+    light: { sidebar: { main: '#232323', text: 'white' } },
+//diff-add
+    dark: { page: '#0A0A0A', surface: 'var(--color-neutral-1)' },
+  },
+}
+```
+
+| Name | Where it is used |
+|---|---|
+| `page` | background of the page, of the header and, by default, of the sidebar |
+| `surface` | tables, forms, cards, inputs |
+| `text`, `textMuted` | the main text; hints and icons |
+| `border` | edges of cards, tables and rows |
+| `button`, `buttonHover`, `onButton` | the main action button and its text |
+| `sidebar`, `sidebarText` | the sidebar and its items |
+
+All the other colors of the UI are generated from the seeds and can't be set one by one.
+
+Nested keys are joined, so `sidebar: { main, text }` is the same as `sidebar` and `sidebarText`. The exact defaults are in [styles.ts](https://github.com/devforth/adminforth/blob/main/adminforth/modules/styles.ts). A misspelled name stops the app at start with an error which names it.
+
+### Colors in custom components
+
+Your components can use the whole palette as Tailwind colors. A color switches with the theme on its own, so no `dark:` pair is needed:
+
+| Colors | Where they are used |
+|---|---|
+| `page`, `surface`, `surface-raised` | the page; cards and inputs; menus and toasts |
+| `surface-hover`, `surface-active` | hovered and picked parts of them |
+| `text`, `text-strong`, `text-secondary`, `text-muted`, `text-faint`, `icon` | text, from the main one to placeholders and close icons |
+| `border`, `border-control`, `border-control-hover` | edges of cards and rows; of inputs and buttons |
+| `button`, `button-hover`, `on-button` | the main action button and its text |
+| `ink`, `on-ink` | tooltips, the current page of a pagination, the selected day, the bulk actions bar |
+| `sidebar`, `sidebar-text`, `sidebar-text-strong` | the sidebar, its items, the active item |
+| `primary`, `primary-text`, `primary-soft`, `on-primary`, `ring` | fill, text, tinted background, text on top of the fill, focus rings |
+| `success`, `success-soft`, the same for `warning`, `danger` and `info` | text and background of a status |
+| `on-danger` | text of the danger button |
+| `scrim` | dimming of the page behind dialogs |
+
+```html title='./custom/MyCard.vue'
+<div class="rounded-lg border border-border bg-surface p-4 text-text">
+  <p class="text-sm text-text-muted">Total</p>
+  <a class="text-primary-text" href="#">Details</a>
+</div>
+```
+
+Use `text-primary-text` for text in the brand color and `bg-primary` for a fill: the text stays readable even when the brand color is a light one.
+
+Every seed also has 12 numbered tones, from a page background to a strong text: `bg-primary-3`, `border-success-6`, `text-warning-11`. Tone 9 is the seed itself, 10 its hover, 1-5 suit backgrounds, 6-8 borders, 11 and 12 text. In CSS and in charts use the variables: `var(--color-primary-9)`.
+
+### Main button in another color
+
+The main action button of a screen (Save, Create, every AFCL `Button` of the `primary` variant) takes the `primary` color, its text is black or white, whichever reads better. If you want a neutral button and keep `primary` for links, focus rings and checkboxes, set the button colors:
+
+```ts title='./index.ts'
+styles: {
+  colors: {
+    primary: '#b400b8',
+//diff-add
+    light: { button: 'var(--color-ink)', buttonHover: 'var(--color-neutral-11)', onButton: 'var(--color-on-ink)' },
+//diff-add
+    dark: { button: 'var(--color-ink)', buttonHover: 'var(--color-neutral-12)', onButton: 'var(--color-on-ink)' },
+  },
+}
+```
 
 ## Single theme
 

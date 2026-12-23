@@ -34,6 +34,7 @@ async function discover(columns: any[]) {
   delete (globalThis as any).adminforth;
   const admin = new AdminForth({
     baseUrl: '',
+    customization: { styles: { colors: { primary: '#1a56db' } } },
     databaseConnectors: { sortingkey: SortingKeyConnector },
     dataSources: [{ id: 'events', url: 'sortingkey://events' }],
     resources: [{ resourceId: 'transactions', table: 'transactions', dataSource: 'events', columns }],

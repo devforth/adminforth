@@ -51,13 +51,13 @@
           <!-- a narrow header keeps only the icon, the label stays for screen readers -->
           <span class="sr-only @lg/header:not-sr-only">{{ $t('Filter') }}</span>
           <div v-if="filtersStore.visibleFiltersCount" class="flex items-center gap-1 ms-1">
-            <span class="inline-flex items-center justify-center min-w-4.5 h-4.5 px-1 rounded-full text-[11px] font-semibold tabular-nums bg-lightPrimary text-lightPrimaryContrast dark:bg-darkPrimary dark:text-darkPrimaryContrast">
+            <span class="inline-flex items-center justify-center min-w-4.5 h-4.5 px-1 rounded-full text-[11px] font-semibold tabular-nums bg-primary text-on-primary">
                 {{ filtersStore.visibleFiltersCount }}
             </span>
           
             <div 
               @click.stop="filtersStore.clearFilters()"
-              class="p-0.5 rounded-sm text-lightInputIconColor hover:text-lightInputText hover:bg-lightButtonGroupBackgroundHover dark:text-darkInputIconColor dark:hover:text-darkInputText dark:hover:bg-darkButtonGroupBackgroundHover transition-colors"
+              class="p-0.5 rounded-sm text-text-muted hover:text-text hover:bg-surface-hover transition-colors"
             >
               <IconX class="w-3.5 h-3.5" />
             </div>
@@ -143,11 +143,11 @@
           <div
             role="toolbar"
             :aria-label="$t('Bulk actions')"
-            class="af-bulk-actions-bar pointer-events-auto flex items-center gap-1 max-w-full p-1 ps-3.5 rounded-lg bg-lightTooltipBackground text-lightTooltipText shadow-popover dark:bg-darkTooltipBackground dark:text-darkTooltipText dark:shadow-darkPopover"
+            class="af-bulk-actions-bar pointer-events-auto flex items-center gap-1 max-w-full p-1 ps-3.5 rounded-lg bg-ink text-on-ink shadow-popover dark:shadow-darkPopover"
           >
             <span class="af-bulk-actions-count shrink-0 me-1.5 text-[13px] font-medium tabular-nums whitespace-nowrap">{{ $t('{count} selected', { count: checkboxes.length }) }}</span>
             <!-- dividers take the height of the wrapped actions -->
-            <span class="shrink-0 self-stretch w-px my-1 mx-1 bg-lightTooltipText/20 dark:bg-darkTooltipText/20" aria-hidden="true"></span>
+            <span class="shrink-0 self-stretch w-px my-1 mx-1 bg-on-ink/20" aria-hidden="true"></span>
             <div class="flex flex-wrap items-center gap-1">
               <Button
                 v-for="action in coreStore.resource?.options?.bulkActions?.filter(a => !a.showInThreeDotsDropdown)"
@@ -161,7 +161,7 @@
               >
                 <component v-if="action.icon && !bulkActionLoadingStates[action.id!]" :is="getIcon(action.icon)" class="w-4 h-4" />
                 {{ action.label }}
-                <span v-if="action.badge" class="inline-flex items-center h-4.5 px-1.5 rounded-full text-[11px] font-semibold bg-lightPrimary text-lightPrimaryContrast dark:bg-darkPrimary dark:text-darkPrimaryContrast">
+                <span v-if="action.badge" class="inline-flex items-center h-4.5 px-1.5 rounded-full text-[11px] font-semibold bg-primary text-on-primary">
                   {{ action.badge }}
                 </span>
               </Button>
@@ -179,7 +179,7 @@
                 {{ action.name }}
               </Button>
             </div>
-            <span class="shrink-0 self-stretch w-px my-1 mx-1 bg-lightTooltipText/20 dark:bg-darkTooltipText/20" aria-hidden="true"></span>
+            <span class="shrink-0 self-stretch w-px my-1 mx-1 bg-on-ink/20" aria-hidden="true"></span>
             <Button
               @click="clearCheckboxes"
               variant="ghost"
@@ -243,9 +243,9 @@ const isResourceReady = computed(() => coreStore.resource?.resourceId === route.
 const beforeActionButtons = computed(() => (coreStore.resourceOptions?.pageInjections?.list?.beforeActionButtons || []) as AdminForthComponentDeclaration[]);
 
 // ghost buttons on the bar of checked rows take its text color, the bar is dark in the light theme and light in the dark one
-const BULK_BAR_BUTTON_CLASSES = 'text-lightTooltipText hover:bg-lightTooltipText/10 hover:text-lightTooltipText dark:text-darkTooltipText dark:hover:bg-darkTooltipText/10 dark:hover:text-darkTooltipText';
-// so a destructive action on it takes the danger color of the opposite theme
-const BULK_BAR_DANGER_CLASSES = 'text-darkDanger hover:text-darkDanger dark:text-lightDanger dark:hover:text-lightDanger';
+const BULK_BAR_BUTTON_CLASSES = 'text-on-ink hover:bg-on-ink/10 hover:text-on-ink';
+// the bar is dark in the light theme and light in the dark one
+const BULK_BAR_DANGER_CLASSES = 'text-danger-7 hover:text-danger-7 dark:text-danger-8 dark:hover:text-danger-8';
 
 const page = ref(1);
 const columnsMinMax = ref({});

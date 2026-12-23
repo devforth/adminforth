@@ -16,7 +16,7 @@
         v-show="isModalOpen" 
         v-if="!removeFromDom" 
         @click="backdropClick" 
-        class="afcl-modal-backdrop group/modal fixed inset-0 z-50 flex justify-center overflow-y-auto overflow-x-hidden overscroll-contain bg-lightScrim dark:bg-darkScrim max-sm:pt-12"
+        class="afcl-modal-backdrop group/modal fixed inset-0 z-50 flex justify-center overflow-y-auto overflow-x-hidden overscroll-contain bg-scrim max-sm:pt-12"
         :class="props.backgroundCustomClasses"
       >
         <!-- Modal content -->
@@ -31,14 +31,14 @@
         >
 
           <!-- Modal body -->
-          <div class="text-lightDialogBodyText dark:text-darkDialogBodyText">
+          <div class="text-text-muted">
             <slot ></slot>
           </div>
          
           <!-- Confirmation Modal -->
           <div
             v-if="showConfirmationOnClose"
-            class="fixed inset-0 z-60 flex justify-center overflow-y-auto bg-lightScrim dark:bg-darkScrim max-sm:pt-12"
+            class="fixed inset-0 z-60 flex justify-center overflow-y-auto bg-scrim max-sm:pt-12"
             :class="props.modalCustomClasses"
           >
             <div
@@ -49,8 +49,8 @@
               :class="dialogPanelClasses"
             >
               <div class="px-5 py-[18px]">
-                <h2 :id="confirmationTitleId" class="mb-1.5 text-base font-semibold text-lightDialogHeaderText dark:text-darkDialogHeaderText">{{ t('Confirm Close') }}</h2>
-                <p class="text-sm text-lightDialogBodyText dark:text-darkDialogBodyText">{{ props.closeConfirmationText }}</p>
+                <h2 :id="confirmationTitleId" class="mb-1.5 text-base font-semibold text-text">{{ t('Confirm Close') }}</h2>
+                <p class="text-sm text-text-muted">{{ props.closeConfirmationText }}</p>
               </div>
               <div :class="dialogFooterClasses">
                 <Button

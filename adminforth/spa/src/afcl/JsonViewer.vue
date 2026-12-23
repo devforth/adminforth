@@ -2,7 +2,7 @@
   <div v-if="inline" ref="rootEl" class="afcl-json-viewer afcl-json-viewer-inline inline-flex min-w-0 max-w-xs" :style="{ anchorName }">
     <button
       type="button"
-      class="afcl-json-viewer-trigger inline-flex items-center gap-1.5 min-w-0 -mx-1 px-1 rounded-sm font-mono text-xs leading-5 text-left hover:bg-lightSecondaryDarken dark:hover:bg-darkSecondaryLighten focus:outline-hidden focus-visible:ring-[3px] focus-visible:ring-lightFocusRing dark:focus-visible:ring-darkFocusRing"
+      class="afcl-json-viewer-trigger inline-flex items-center gap-1.5 min-w-0 -mx-1 px-1 rounded-sm font-mono text-xs leading-5 text-left hover:bg-surface-hover focus:outline-hidden focus-visible:ring-[3px] focus-visible:ring-ring"
       :aria-expanded="isOpen"
       @click.stop="isOpen = !isOpen"
     >
@@ -15,7 +15,7 @@
         popover="manual"
         role="dialog"
         :style="{ positionAnchor: anchorName }"
-        class="afcl-json-viewer-popover w-112 max-w-[calc(100vw-2rem)] max-h-96 overflow-auto py-2.5 pl-1.5 pr-2.5 rounded-lg bg-lightDropdownOptionsBackground shadow-popover dark:bg-darkDropdownOptionsBackground dark:shadow-darkPopover"
+        class="afcl-json-viewer-popover w-112 max-w-[calc(100vw-2rem)] max-h-96 overflow-auto py-2.5 pl-1.5 pr-2.5 rounded-lg bg-surface-raised shadow-popover dark:shadow-darkPopover"
       >
         <JsonViewer :value="value" :expandDepth="expandDepth" />
       </div>
@@ -30,7 +30,7 @@
     </div>
     <button
       type="button"
-      class="afcl-json-viewer-copy flex items-center justify-center w-6 h-6 -mt-0.5 shrink-0 rounded-md text-lightInputIconColor hover:text-lightShowTableBodyText hover:bg-lightSecondaryDarken dark:text-darkInputIconColor dark:hover:text-darkShowTableBodyText dark:hover:bg-darkSecondaryLighten opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus:outline-hidden focus-visible:ring-[3px] focus-visible:ring-lightFocusRing dark:focus-visible:ring-darkFocusRing"
+      class="afcl-json-viewer-copy flex items-center justify-center w-6 h-6 -mt-0.5 shrink-0 rounded-md text-text-muted hover:text-text hover:bg-surface-hover opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus:outline-hidden focus-visible:ring-[3px] focus-visible:ring-ring"
       :aria-label="t('Copy JSON')"
       @click="copy"
     >

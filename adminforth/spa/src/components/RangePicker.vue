@@ -1,10 +1,10 @@
 <template>
   <div class="range-slider" ref="trackRef" @mousedown="onTrackMouseDown">
-    <div class="track bg-lightProgressBarUnfilledColor dark:bg-darkProgressBarUnfilledColor"></div>
-    <div class="range bg-lightPrimary dark:bg-darkPrimary" :style="rangeStyle"></div>
+    <div class="track bg-surface-active"></div>
+    <div class="range bg-primary" :style="rangeStyle"></div>
 
     <div
-      class="thumb bg-white border border-lightInputBorderHover shadow-[0_1px_2px_rgba(24,24,27,0.2)] dark:border-darkInputBorder"
+      class="thumb bg-white border border-border-control-hover shadow-[0_1px_2px_rgba(24,24,27,0.2)] dark:border-border-control"
       :style="minThumbStyle"
       @mousedown.stop.prevent="startDrag('min', $event)"
       @mouseenter="minHovered = true"
@@ -13,7 +13,7 @@
     <div v-if="minHovered || activeThumb === 'min'" class="thumb-tooltip" :style="minTooltipStyle">{{ minVal }}</div>
 
     <div
-      class="thumb bg-white border border-lightInputBorderHover shadow-[0_1px_2px_rgba(24,24,27,0.2)] dark:border-darkInputBorder"
+      class="thumb bg-white border border-border-control-hover shadow-[0_1px_2px_rgba(24,24,27,0.2)] dark:border-border-control"
       :style="maxThumbStyle"
       @mousedown.stop.prevent="startDrag('max', $event)"
       @mouseenter="maxHovered = true"

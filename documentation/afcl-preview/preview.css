@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./palette.generated.css";
 @import "@/base.css";
 @config "./tailwind.config.mjs";
 /* the dark class is on the custom element of an example, its styles live in its shadow root */

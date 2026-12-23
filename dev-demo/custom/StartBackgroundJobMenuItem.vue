@@ -1,6 +1,6 @@
 <template>
   <div class="flex cursor-pointer items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-200">
-    <IconGridSolid class="h-4 w-4 text-lightPrimary dark:text-darkPrimary" />
+    <IconGridSolid class="h-4 w-4 text-primary-text" />
     <span>Start Example Job</span>
   </div>
 </template>

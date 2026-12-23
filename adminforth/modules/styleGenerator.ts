@@ -1,155 +1,26 @@
-import { styles } from "./styles.js";
+import type { AdminForthStyles, ColorSeed } from '../types/Back.js';
+import {
+  coloredTones,
+  deriveDarkSeed,
+  formatColor,
+  neutralTones,
+  onColor,
+  parseColor,
+  type Oklch,
+  type Theme,
+} from './palette.js';
+import { CONFIGURABLE_TOKENS, DEFAULT_SEEDS, ON_FILL_TOKENS, TOKENS, styles } from './styles.js';
 
-const csscolors = {
-  "aliceblue": "#f0f8ff",
-  "antiquewhite": "#faebd7",
-  "aqua": "#00ffff",
-  "aquamarine": "#7fffd4",
-  "azure": "#f0ffff",
-  "beige": "#f5f5dc",
-  "bisque": "#ffe4c4",
-  "black": "#000000",
-  "blanchedalmond": "#ffebcd",
-  "blue": "#0000ff",
-  "blueviolet": "#8a2be2",
-  "brown": "#a52a2a",
-  "burlywood": "#deb887",
-  "cadetblue": "#5f9ea0",
-  "chartreuse": "#7fff00",
-  "chocolate": "#d2691e",
-  "coral": "#ff7f50",
-  "cornflowerblue": "#6495ed",
-  "cornsilk": "#fff8dc",
-  "crimson": "#dc143c",
-  "cyan": "#00ffff",
-  "darkblue": "#00008b",
-  "darkcyan": "#008b8b",
-  "darkgoldenrod": "#b8860b",
-  "darkgray": "#a9a9a9",
-  "darkgreen": "#006400",
-  "darkgrey": "#a9a9a9",
-  "darkkhaki": "#bdb76b",
-  "darkmagenta": "#8b008b",
-  "darkolivegreen": "#556b2f",
-  "darkorange": "#ff8c00",
-  "darkorchid": "#9932cc",
-  "darkred": "#8b0000",
-  "darksalmon": "#e9967a",
-  "darkseagreen": "#8fbc8f",
-  "darkslateblue": "#483d8b",
-  "darkslategray": "#2f4f4f",
-  "darkslategrey": "#2f4f4f",
-  "darkturquoise": "#00ced1",
-  "darkviolet": "#9400d3",
-  "deeppink": "#ff1493",
-  "deepskyblue": "#00bfff",
-  "dimgray": "#696969",
-  "dimgrey": "#696969",
-  "dodgerblue": "#1e90ff",
-  "firebrick": "#b22222",
-  "floralwhite": "#fffaf0",
-  "forestgreen": "#228b22",
-  "fuchsia": "#ff00ff",
-  "gainsboro": "#dcdcdc",
-  "ghostwhite": "#f8f8ff",
-  "goldenrod": "#daa520",
-  "gold": "#ffd700",
-  "gray": "#808080",
-  "green": "#008000",
-  "greenyellow": "#adff2f",
-  "grey": "#808080",
-  "honeydew": "#f0fff0",
-  "hotpink": "#ff69b4",
-  "indianred": "#cd5c5c",
-  "indigo": "#4b0082",
-  "ivory": "#fffff0",
-  "khaki": "#f0e68c",
-  "lavenderblush": "#fff0f5",
-  "lavender": "#e6e6fa",
-  "lawngreen": "#7cfc00",
-  "lemonchiffon": "#fffacd",
-  "lightblue": "#add8e6",
-  "lightcoral": "#f08080",
-  "lightcyan": "#e0ffff",
-  "lightgoldenrodyellow": "#fafad2",
-  "lightgray": "#d3d3d3",
-  "lightgreen": "#90ee90",
-  "lightgrey": "#d3d3d3",
-  "lightpink": "#ffb6c1",
-  "lightsalmon": "#ffa07a",
-  "lightseagreen": "#20b2aa",
-  "lightskyblue": "#87cefa",
-  "lightslategray": "#778899",
-  "lightslategrey": "#778899",
-  "lightsteelblue": "#b0c4de",
-  "lightyellow": "#ffffe0",
-  "lime": "#00ff00",
-  "limegreen": "#32cd32",
-  "linen": "#faf0e6",
-  "magenta": "#ff00ff",
-  "maroon": "#800000",
-  "mediumaquamarine": "#66cdaa",
-  "mediumblue": "#0000cd",
-  "mediumorchid": "#ba55d3",
-  "mediumpurple": "#9370db",
-  "mediumseagreen": "#3cb371",
-  "mediumslateblue": "#7b68ee",
-  "mediumspringgreen": "#00fa9a",
-  "mediumturquoise": "#48d1cc",
-  "mediumvioletred": "#c71585",
-  "midnightblue": "#191970",
-  "mintcream": "#f5fffa",
-  "mistyrose": "#ffe4e1",
-  "moccasin": "#ffe4b5",
-  "navajowhite": "#ffdead",
-  "navy": "#000080",
-  "oldlace": "#fdf5e6",
-  "olive": "#808000",
-  "olivedrab": "#6b8e23",
-  "orange": "#ffa500",
-  "orangered": "#ff4500",
-  "orchid": "#da70d6",
-  "palegoldenrod": "#eee8aa",
-  "palegreen": "#98fb98",
-  "paleturquoise": "#afeeee",
-  "palevioletred": "#db7093",
-  "papayawhip": "#ffefd5",
-  "peachpuff": "#ffdab9",
-  "peru": "#cd853f",
-  "pink": "#ffc0cb",
-  "plum": "#dda0dd",
-  "powderblue": "#b0e0e6",
-  "purple": "#800080",
-  "rebeccapurple": "#663399",
-  "red": "#ff0000",
-  "rosybrown": "#bc8f8f",
-  "royalblue": "#4169e1",
-  "saddlebrown": "#8b4513",
-  "salmon": "#fa8072",
-  "sandybrown": "#f4a460",
-  "seagreen": "#2e8b57",
-  "seashell": "#fff5ee",
-  "sienna": "#a0522d",
-  "silver": "#c0c0c0",
-  "skyblue": "#87ceeb",
-  "slateblue": "#6a5acd",
-  "slategray": "#708090",
-  "slategrey": "#708090",
-  "snow": "#fffafa",
-  "springgreen": "#00ff7f",
-  "steelblue": "#4682b4",
-  "tan": "#d2b48c",
-  "teal": "#008080",
-  "thistle": "#d8bfd8",
-  "tomato": "#ff6347",
-  "turquoise": "#40e0d0",
-  "violet": "#ee82ee",
-  "wheat": "#f5deb3",
-  "white": "#ffffff",
-  "whitesmoke": "#f5f5f5",
-  "yellow": "#ffff00",
-  "yellowgreen": "#9acd32"
-}
+const UPPERCASE_RE = /[A-Z]/g;
+const REMOVED_ALIAS_PREFIX = 'alias:';
+const COLORS_PATH = 'customization.styles.colors';
+const COLORS_DOCS_URL = 'https://adminforth.dev/docs/tutorial/Customization/branding/';
+
+const THEMES: Theme[] = ['light', 'dark'];
+const COLOR_SEEDS = ['primary', ...Object.keys(DEFAULT_SEEDS), 'info'] as ColorSeed[]; // info takes primary, so it goes last
+
+const isSeed = (name: string): name is ColorSeed => (COLOR_SEEDS as string[]).includes(name);
+const tokenName = (key: string) => key.replace(UPPERCASE_RE, (letter) => `-${letter.toLowerCase()}`);
 
 export function deepMerge(target, source) {
   if (typeof target !== 'object' || target === null) {
@@ -201,155 +72,102 @@ export function transformObject(obj, parentKey = '', result = {}) {
   return result;
 }
 
-
-function hexToRGBA(hex,opacity){
-  var c;
-  if(/^#([A-Fa-f0-9]{3}){1,2}$/.test(hex)){
-      c= hex.substring(1).split('');
-      if(c.length== 3){
-          c= [c[0], c[0], c[1], c[1], c[2], c[2]];
-      }
-      c= '0x'+c.join('');
-      return 'rgba(' + [(c >> 16) & 255, (c >> 8) & 255, c & 255].join(',') + ',' + opacity + ')';
-  }
-  throw new Error('Bad Hex');
-}
-
- export function createRGBA(color:string, opacity:number) {
-  if(!color) return
-  else if (color.startsWith("rgba")) {
-    //add opacity to existing rgba color
-    const rgb = color.match(/[\d.]+/g);
-    return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${Number(rgb[3]) * opacity})`;
-  }
-  else if (color.startsWith("rgb")) {
-    const rgb = color.match(/\d+/g);
-    return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${opacity})`;
-  }
-  else if (color.startsWith("#")) {
-    return hexToRGBA(color, opacity);
-  }
-  else if (csscolors[color]) {
-    return hexToRGBA(csscolors[color], opacity);
-  }
-  else {
-    return color;
+function parseSeed(path: string, color: string): Oklch {
+  try {
+    return parseColor(color);
+  } catch (error) {
+    throw new Error(`${path}: ${error.message}`);
   }
 }
 
-export function parseColorForAliases(str){
-  const aliasRegex = /alias:([^ ]+)/;
-  const opacityRegex = /opacity:([0-9.]+)/;
-  const darkenRegex = /darken/;
-  const lightenRegex = /lighten/;
-  const inverseRegex = /inverse/;
-
-  // Extract alias and properties
-  const aliasMatch = str.match(aliasRegex);
-  const opacityMatch = str.match(opacityRegex)
-  const darkenMatch = str.match(darkenRegex)
-  const lightenMatch = str.match(lightenRegex)
-  const inverseMatch = str.match(inverseRegex)
-  return {aliasMatch,opacityMatch,darkenMatch,lightenMatch, inverseMatch}
-}
-
-export function darkenRGBA(rgba) {
-  let amount = 0.2
-  // Extract the RGBA components
-  let [r, g, b, a] = rgba.match(/\d+/g).map(Number);
-
-  // Ensure amount is between 0 and 1
-  amount = Math.max(0, Math.min(1, amount));
-
-  // Calculate the new RGB values
-  r = Math.max(0, r * (1 - amount));
-  g = Math.max(0, g * (1 - amount));
-  b = Math.max(0, b * (1 - amount));
-
-  // Return the new RGBA color
-  return `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${a})`;
-}
-
-export function lightenRGBA(rgba) {
-  let amount = 0.2
-  // Extract the RGBA components
-  let [r, g, b, a] = rgba.match(/\d+/g).map(Number);
-
-  // Ensure amount is between 0 and 1
-  amount = Math.max(0, Math.min(1, amount));
-
-  // Calculate the new RGB values
-  r = Math.min(255, r * (1 + amount));
-  g = Math.min(255, g * (1 + amount));
-  b = Math.min(255, b * (1 + amount));
-
-  // Return the new RGBA color
-  return `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${a})`;
-}
-
-
-export function inverseRGBA(rgba) {
-  // return white or black depending on the brightness of the color
-  let [r, g, b] = rgba.match(/\d+/g).map(Number);
-  let brightness = (r * 299 + g * 587 + b * 114) / 1000;
-  return brightness > 128 ? 'rgba(0,0,0,1)' : 'rgba(255,255,255,1)';
-}
-
+const declarations = (colors: Record<string, string>) =>
+  Object.entries(colors).map(([name, value]) => `  --color-${name}: ${value};\n`).join('');
 
 export class StylesGenerator {
-    styleConfig: any;
-    defaultStyles: any;
-  
-    constructor(styleConfig: any) {
-     
-      this.styleConfig = styleConfig;
-      this.defaultStyles = styles();
-    }
-  
-    private generatePlainStyles(styleObj:any) {
-      let plainCustomStyles = {}
-      if (styleObj) {
-        Object.keys(styleObj).forEach((k)=>{
-          plainCustomStyles[k] = transformObject(styleObj[k])
-        })
-      }
-      return plainCustomStyles;
-    }
-   
-    // a token may alias a token which is itself an alias further down the list, so the target is resolved first;
-    // `chain` is the tokens being resolved above this one and catches a cycle such as a -> b -> a
-    private resolveColor(key: string, colors: Record<string, string>, chain: string[] = []): string {
-      const { aliasMatch, opacityMatch, darkenMatch, lightenMatch, inverseMatch } = parseColorForAliases(colors[key]);
-      if (!aliasMatch) {
-        return colors[key];
-      }
-      const alias = aliasMatch[1];
-      if (!(alias in colors)) {
-        throw new Error(`Styles color ${key} aliases unknown token ${alias}`);
-      }
-      if (alias === key || chain.includes(alias)) {
-        throw new Error(`Styles color alias cycle: ${[...chain, key, alias].join(' -> ')}`);
-      }
-      const opacity = opacityMatch ? parseFloat(opacityMatch[1]) : 1;
-      const color = createRGBA(this.resolveColor(alias, colors, [...chain, key]), opacity);
-      if (darkenMatch) {
-        return darkenRGBA(color);
-      }
-      if (lightenMatch) {
-        return lightenRGBA(color);
-      }
-      if (inverseMatch) {
-        return inverseRGBA(color);
-      }
-      return color;
-    }
+  private readonly seeds: Record<Theme, Record<ColorSeed, Oklch>>;
+  private readonly overrides: Record<Theme, Record<string, string>>;
 
-    mergeStyles() {
-      const mergedStyles = deepMerge(this.defaultStyles, this.generatePlainStyles(this.styleConfig));
-      const colors = mergedStyles.colors;
-      Object.keys(colors).forEach((key) => {
-        colors[key] = this.resolveColor(key, colors);
-      });
-      return mergedStyles;
+  constructor(private readonly styleConfig: AdminForthStyles) {
+    const { light = {}, dark = {}, ...shared }: Partial<AdminForthStyles['colors']> = styleConfig?.colors ?? {};
+    const byTheme: Record<Theme, Record<string, string>> = { light: transformObject(light), dark: transformObject(dark) };
+    const unknown = [
+      ...Object.keys(shared).filter((name) => !isSeed(name)),
+      ...THEMES.flatMap((theme) => Object.keys(byTheme[theme]).filter((key) => !isSeed(key) && !CONFIGURABLE_TOKENS.includes(tokenName(key))).map((key) => `${theme}.${key}`)),
+    ];
+    if (unknown.length) {
+      throw new Error(`${COLORS_PATH}: unknown ${unknown.join(', ')}, see ${COLORS_DOCS_URL}`);
     }
+    if (!shared.primary) {
+      throw new Error(`${COLORS_PATH}.primary is required, see ${COLORS_DOCS_URL}`);
+    }
+    this.overrides = { light: this.tokenOverrides('light', byTheme.light), dark: this.tokenOverrides('dark', byTheme.dark) };
+    this.seeds = { light: this.resolveSeeds('light', shared, byTheme.light), dark: this.resolveSeeds('dark', shared, byTheme.dark) };
   }
+
+  private tokenOverrides(theme: Theme, themeConfig: Record<string, string>): Record<string, string> {
+    const overrides: Record<string, string> = {};
+    for (const [key, value] of Object.entries(themeConfig)) {
+      if (isSeed(key)) {
+        continue;
+      }
+      if (value.startsWith(REMOVED_ALIAS_PREFIX)) {
+        throw new Error(`${COLORS_PATH}.${theme}.${key}: "alias:" was removed in v5, use var(--color-<name>), see ${COLORS_DOCS_URL}`);
+      }
+      overrides[tokenName(key)] = value;
+    }
+    return overrides;
+  }
+
+  private resolveSeeds(theme: Theme, shared: Partial<Record<ColorSeed, string>>, themeConfig: Record<string, string>) {
+    const seeds = {} as Record<ColorSeed, Oklch>;
+    for (const name of COLOR_SEEDS) {
+      if (themeConfig[name]) {
+        seeds[name] = parseSeed(`${COLORS_PATH}.${theme}.${name}`, themeConfig[name]);
+      } else if (shared[name]) {
+        const seed = parseSeed(`${COLORS_PATH}.${name}`, shared[name]);
+        seeds[name] = theme === 'dark' ? deriveDarkSeed(seed) : seed;
+      } else if (name === 'info') {
+        seeds.info = seeds.primary;
+      } else {
+        const [light, dark] = DEFAULT_SEEDS[name];
+        seeds[name] = theme === 'light' ? parseColor(light) : dark ? parseColor(dark) : deriveDarkSeed(parseColor(light));
+      }
+    }
+    return seeds;
+  }
+
+  private themeColors(theme: Theme): Record<string, string> {
+    const colors: Record<string, string> = {};
+    for (const name of COLOR_SEEDS) {
+      const tones = (name === 'neutral' ? neutralTones : coloredTones)(this.seeds[theme][name], theme);
+      tones.forEach((color, i) => {
+        colors[`${name}-${i + 1}`] = formatColor(color);
+      });
+    }
+    for (const [name, values] of Object.entries(TOKENS)) {
+      colors[name] = values[THEMES.indexOf(theme)];
+    }
+    for (const [name, fill] of Object.entries(ON_FILL_TOKENS)) {
+      colors[name] = onColor(this.seeds[theme][fill]);
+    }
+    return { ...colors, ...this.overrides[theme] };
+  }
+
+  // names of Tailwind colors (`primary-9`, `surface`) and their CSS values
+  colors(): Record<Theme, Record<string, string>> {
+    return { light: this.themeColors('light'), dark: this.themeColors('dark') };
+  }
+
+  // `static` keeps variables which no class uses, custom components read them with var()
+  colorsCss(darkSelector = '.dark'): string {
+    const { light, dark } = this.colors();
+    return `@theme static {\n${declarations(light)}}\n${darkSelector} {\n${declarations(dark)}}\n`;
+  }
+
+  // everything except colors, in the shape of the Tailwind theme
+  mergeStyles() {
+    const { colors, ...rest } = this.styleConfig;
+    const plain = Object.fromEntries(Object.entries(rest).map(([key, value]) => [key, transformObject(value)]));
+    return deepMerge(styles(), plain);
+  }
+}

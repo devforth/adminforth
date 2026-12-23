@@ -4,9 +4,9 @@
       <span>{{ leftLabel }}</span>
       <span>{{ rightLabel }}</span>
     </div>
-    <div class="w-full bg-lightProgressBarUnfilledColor rounded-full h-1.5 dark:bg-darkProgressBarUnfilledColor" :class="props.height ? `h-${props.height}` : ''">
+    <div class="w-full bg-surface-active rounded-full h-1.5" :class="props.height ? `h-${props.height}` : ''">
       <div
-        class="bg-lightPrimary dark:bg-darkPrimary h-1.5 rounded-full transition-all duration-300 ease-in-out"
+        class="bg-primary h-1.5 rounded-full transition-all duration-300 ease-in-out"
         :class="{ 'progress-bar': showAnimation, [`h-${props.height}`]: props.height }"
         :style="{ width: `${percentage}%` }"
       ></div>
@@ -45,7 +45,7 @@ const props = withDefaults(defineProps<Props>(), {
   progressFormatter: (value: number, percentage: number) => `${value}`,
   showValues: true,
   showProgress: true,
-  textClass: 'text-lightProgressBarText dark:text-darkProgressBarText',
+  textClass: 'text-text-muted',
 })
 
 const percentage = computed((): number => {

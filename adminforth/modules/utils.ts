@@ -10,7 +10,7 @@ import { encodeRecordId, isCompositePrimaryKey } from './recordId.js';
 import { PERIOD_UNITS, type PeriodString, type PeriodUnit, type HttpExtra } from '../types/Back.js';
 
 // theme helpers live next to StylesGenerator, so it can be imported without the server
-export { deepMerge, transformObject, createRGBA, parseColorForAliases, darkenRGBA, lightenRGBA, inverseRGBA } from './styleGenerator.js';
+export { deepMerge, transformObject } from './styleGenerator.js';
 
 export async function getLoginPromptHTML(
   loginPrompt: string | (() => string | void | undefined | Promise<string | void | undefined>) | undefined,

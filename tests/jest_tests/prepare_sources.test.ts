@@ -7,7 +7,7 @@ const spaBuildDir = mkdtempSync(path.join(os.tmpdir(), 'af-prepare-sources-'));
 
 const injector = new CodeInjector({
   config: {
-    customization: { brandName: 'Test', brandNameSlug: 'test', spaBuildDir, singleTheme: 'dark' },
+    customization: { brandName: 'Test', brandNameSlug: 'test', spaBuildDir, singleTheme: 'dark', styles: { colors: { primary: '#1a56db' } } },
     auth: {},
     resources: [],
   },

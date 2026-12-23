@@ -343,7 +343,7 @@ The form, the injections and the `auth` options (`loginPromptHTML`, `loginBackgr
 <template>
   <div class="relative">
     <LoginView />
-    <a href="https://example.com" class="absolute top-4 left-4 z-50 text-sm text-lightPrimary dark:text-darkPrimary">
+    <a href="https://example.com" class="absolute top-4 left-4 z-50 text-sm text-primary-text">
       ← {{ $t('Back to website') }}
     </a>
   </div>
@@ -381,9 +381,9 @@ A minimal page which implements the contract:
 
 ```html title="./custom/CustomLoginPage.vue"
 <template>
-  <div class="flex items-center justify-center min-h-screen bg-lightHtml dark:bg-darkHtml">
+  <div class="flex items-center justify-center min-h-screen bg-page">
     <Spinner v-if="oauthRedirecting" class="w-10 h-10" />
-    <div v-show="!oauthRedirecting" class="w-full max-w-[400px] p-6 bg-lightLoginViewBackground dark:bg-darkLoginViewBackground rounded-default shadow-sm">
+    <div v-show="!oauthRedirecting" class="w-full max-w-[400px] p-6 bg-surface rounded-default shadow-sm">
       <component
         v-for="(c, index) in coreStore.config?.loginPageInjections.panelHeader"
         :key="`panel-header-${index}`"

@@ -11,15 +11,15 @@
       <div class="flex items-start gap-3">
         <span
           v-if="dangerous"
-          class="flex w-9 h-9 shrink-0 items-center justify-center rounded-lg bg-lightDangerSoft text-lightDanger dark:bg-darkDangerSoft dark:text-darkDanger"
+          class="flex w-9 h-9 shrink-0 items-center justify-center rounded-lg bg-danger-soft text-danger"
         >
           <component :is="icon" class="w-5 h-5" aria-hidden="true" />
         </span>
         <div class="flex-1 min-w-0 flex flex-col gap-1" :class="dangerous ? 'pt-1.5' : ''">
-          <h3 :id="titleId" class="text-base font-semibold tracking-[-0.01em] text-lightDialogHeaderText dark:text-darkDialogHeaderText">
+          <h3 :id="titleId" class="text-base font-semibold tracking-[-0.01em] text-text">
             {{ title }}
           </h3>
-          <p v-if="subtitle" class="text-sm leading-5 text-lightDialogBodyText dark:text-darkDialogBodyText">{{ subtitle }}</p>
+          <p v-if="subtitle" class="text-sm leading-5 text-text-muted">{{ subtitle }}</p>
         </div>
         <Button
           v-if="!dangerous"
@@ -27,7 +27,7 @@
           variant="ghost"
           size="sm"
           iconOnly
-          class="-mt-0.5 -me-1.5 text-lightDialogCloseButton hover:text-lightDialogCloseButtonHover hover:bg-lightDialogCloseButtonHoverBackground dark:text-darkDialogCloseButton dark:hover:text-darkDialogCloseButtonHover dark:hover:bg-darkDialogCloseButtonHoverBackground"
+          class="-mt-0.5 -me-1.5 text-icon hover:text-text-strong hover:bg-surface-active"
           :aria-label="t('Close Modal')"
           @click="answer(false)"
         >
@@ -35,9 +35,9 @@
         </Button>
       </div>
 
-      <div v-if="modalContent.contentHTML" class="text-sm text-lightDialogBodyText dark:text-darkDialogBodyText" v-html="modalContent.contentHTML"></div>
+      <div v-if="modalContent.contentHTML" class="text-sm text-text-muted" v-html="modalContent.contentHTML"></div>
 
-      <p v-if="modalContent.guardMessage" class="flex items-center gap-1.5 text-xs font-medium text-lightInputIconColor dark:text-darkInputIconColor">
+      <p v-if="modalContent.guardMessage" class="flex items-center gap-1.5 text-xs font-medium text-text-muted">
         <IconShieldCheck class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
         {{ modalContent.guardMessage }}
       </p>

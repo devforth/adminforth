@@ -1,6 +1,6 @@
 <template>
   <div class="w-full mt-[36px]">
-    <div class="w-full border dark:border-darkFormBorder border-lightFormBorder rounded-lg overflow-hidden shadow-resourseFormShadow dark:shadow-darkResourseFormShadow bg-lightForm dark:bg-darkForm divide-y divide-lightShowTableBodyBorder dark:divide-darkShowTableBodyBorder">
+    <div class="w-full border border-border rounded-lg overflow-hidden shadow-resourseFormShadow dark:shadow-darkResourseFormShadow bg-surface divide-y divide-border">
       <div
         v-for="i in 10"
         :key="i"

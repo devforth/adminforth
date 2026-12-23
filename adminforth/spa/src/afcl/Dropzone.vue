@@ -6,12 +6,12 @@
     @drop.prevent="dragging = false; doEmit(($event.dataTransfer as DataTransfer).files)"
   >
       <label ref="labelEl" :id="id" class="flex flex-col items-center justify-center w-full border border-dashed rounded-lg cursor-pointer transition-colors
-        hover:bg-lightDropzoneBackgroundHover hover:border-lightDropzoneBorderHover  dark:hover:border-darkDropzoneBorderHover dark:hover:bg-darkDropzoneBackgroundHover"
+        hover:bg-surface-hover hover:border-border-control-hover"
         :class="{
-          'border-lightDropzoneBorderDragging dark:border-darkDropzoneBorderDragging': dragging,
-          'border-lightDropzoneBorder dark:border-darkDropzoneBorder': !dragging,
-          'bg-lightDropzoneBackgroundDragging dark:bg-darkDropzoneBackgroundDragging': dragging,
-          'bg-lightDropzoneBackground dark:bg-darkDropzoneBackground': !dragging,
+          'border-primary': dragging,
+          'border-border-control': !dragging,
+          'bg-primary-soft': dragging,
+          'bg-surface-hover/50': !dragging,
           'min-h-32 h-full': props.multiple,
           'h-32': !props.multiple,
         }"
@@ -26,7 +26,7 @@
         />
 
         <div class="flex flex-col items-center justify-center pt-5 pb-6">
-          <span v-if="!selectedFiles.length" class="flex items-center justify-center w-9 h-9 mb-3 rounded-lg border border-lightDropzoneBorder bg-lightDropzoneBackgroundHover text-lightDropzoneIcon dark:border-darkDropzoneBorder dark:bg-darkDropzoneBackgroundHover dark:text-darkDropzoneIcon">
+          <span v-if="!selectedFiles.length" class="flex items-center justify-center w-9 h-9 mb-3 rounded-lg border border-border-control bg-surface-hover text-text-muted">
             <IconCloudUpload class="w-5 h-5" />
           </span>
 
@@ -36,7 +36,7 @@
           >
             <template v-for="(file, index) in selectedFiles" :key="index">
               <div
-                class="text-sm text-lightDropzoneIcon dark:text-darkDropzoneIcon  bg-lightDropzoneBackgroundHover dark:bg-darkDropzoneBackgroundHover rounded-default 
+                class="text-sm text-text-muted  bg-surface-hover rounded-default 
                       flex items-center gap-1 px-2 py-1 group"
               >
                 <IconFile class="w-4 h-4 shrink-0" />
@@ -50,7 +50,7 @@
                 <button
                   type="button"
                   @click.prevent.stop="removeFile(index)"
-                  class="text-lightDropzoneIcon dark:text-darkDropzoneIcon hover:text-lightInputErrorColor dark:hover:text-darkInputErrorColor 
+                  class="text-text-muted hover:text-danger 
                         opacity-70 hover:opacity-100 transition-all"
                   :title="$t('Remove file')"
                 >
@@ -62,13 +62,13 @@
 
           <p
             v-if="!selectedFiles.length"
-            class="mb-2 text-sm text-lightDropzoneText dark:text-darkDropzoneText"
+            class="mb-2 text-sm text-text-muted"
           >
-            <span class="font-medium text-lightPrimary dark:text-darkPrimary">{{ $t('Click to upload') }}</span>
+            <span class="font-medium text-primary-text">{{ $t('Click to upload') }}</span>
             {{ $t('or drag and drop') }}
           </p>
 
-          <p class="text-xs text-lightDropzoneText dark:text-darkDropzoneText">
+          <p class="text-xs text-text-muted">
             {{ normalizedExtensions.join(', ').toUpperCase().replace(/\./g, '') }}
             <template v-if="props.maxSizeBytes">
               (Max size: {{ humanifySize(props.maxSizeBytes) }})
