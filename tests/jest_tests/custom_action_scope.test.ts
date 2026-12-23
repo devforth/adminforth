@@ -69,3 +69,20 @@ it('runs a bulk action on records the user can list', async () => {
   expect(result).toMatchObject({ ok: true });
   expect(action.bulkHandler).toHaveBeenCalledWith(expect.objectContaining({ recordIds: ['item-1', 'item-2'] }));
 });
+
+it('answers a failed action with an error', async () => {
+  const call = setup({ visibleCount: 1, action: { action: async () => ({ ok: false, message: 'Card is expired' }) } });
+
+  const result = await call('/start_custom_action', { resourceId: 'items', actionId: 'act', recordId: 'item-1' });
+
+  expect(result).toMatchObject({ ok: false, error: 'Card is expired' });
+});
+
+it('takes no internal adminforth_ marks from the request', async () => {
+  const action = { action: jest.fn(async () => ({ ok: true })) };
+  const call = setup({ visibleCount: 1, action });
+
+  await call('/start_custom_action', { resourceId: 'items', actionId: 'act', recordId: 'item-1', extra: { adminforth_mark: true, mine: 1 } });
+
+  expect(action.action).toHaveBeenCalledWith(expect.objectContaining({ extra: { mine: 1, cookies: [], headers: {} } }));
+});

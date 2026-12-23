@@ -48,6 +48,7 @@ import {
   stripReadForbiddenColumns,
 } from './columnAccess.js';
 import { authorizeResourceOperation, interpretResource, RESOURCE_ACCESS_GRANT } from './resourceAccess.js';
+import { getRequestContext } from './requestContext.js';
 
 function stripResourceColumnFrontendMeta(column: Record<string, any>) {
   const { default: _default, _baseTypeDebug, ...sanitizedColumn } = column;
@@ -697,7 +698,10 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
     const count = await this.adminforth
       .resource(resource.resourceId)
       .asUser(adminUser, { meta: { requestBody: extra.body }, extra })
-      .count(Filters.OR(recordIds.map((recordId) => Filters.AND(connector.getPrimaryKeyFilters(resource, recordId)))));
+      .count(isCompositePrimaryKey(resource)
+        ? Filters.OR(recordIds.map((recordId) => Filters.AND(connector.getPrimaryKeyFilters(resource, recordId))))
+        // inside AND, so a list hook which replaces the top filter of the key column does not remove it
+        : Filters.AND(Filters.IN(primaryKeyColumnNames(resource)[0], recordIds)));
     return count === new Set(recordIds).size;
   }
 
@@ -722,7 +726,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
       handler: async ({ body, response, headers, query, cookies, requestUrl, tr }) => {
        
         const INVALID_MESSAGE = await tr('Invalid username or password', 'errors');
-        const loginRateLimitKey = this.adminforth.auth.getClientIp(headers) || 'unknown';
+        const loginRateLimitKey = this.adminforth.auth.getClientIp(headers) || getRequestContext()?.remoteAddress || 'unknown';
         const rateLimitResults = await Promise.all(this.loginRateLimiters.map((limiter) => limiter.consume(loginRateLimitKey)));
         if (!rateLimitResults.every(Boolean)) {
           response.setStatus(429);
@@ -1091,7 +1095,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
           processMenuItem(menuItem)
         })
 
-        await Promise.all(badgeFunctions.map((fn) => fn()));
+        await Promise.all(badgeFunctions.map((fn) => fn().catch((e) => afLogger.error(`Error in menu badge function, badge is skipped: ${e?.stack ?? e}`))));
         return badges;
       }
     }); 
@@ -1552,7 +1556,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
                   if (item[col.name]?.length) {
                     pks = pks.concat(item[col.name]);
                   }
-                } else {
+                } else if (item[col.name] != null) {
                   pks.push(item[col.name]);
                 }
                 return pks;
@@ -1597,7 +1601,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
                 targetResources[pr.whenValue] = targetResource;
                 targetConnectors[pr.whenValue] = this.adminforth.connectors[targetResources[pr.whenValue].dataSource];
                 targetResourcePkFields[pr.whenValue] = targetResources[pr.whenValue].columns.find((col) => col.primaryKey).name;
-                const pksUnique = [...new Set(data.data.filter((item) => item[col.foreignResource.polymorphicOn] === pr.whenValue).map((item) => item[col.name]))];
+                const pksUnique = [...new Set(data.data.filter((item) => item[col.name] != null && item[col.foreignResource.polymorphicOn] === pr.whenValue).map((item) => item[col.name]))];
                 if (pksUnique.length !== 0) {
                   pksUniques[pr.whenValue] = pksUnique;
                 }
@@ -1935,7 +1939,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
               }
               if (Array.isArray(filters)) {
                 // if filters are an array, they will be connected with "AND" operator by default
-                normalizedFilters.subFilters = filters;
+                normalizedFilters.subFilters = [...filters];
               } else if (filters.field) {
                 // assume filter is a SingleFilter
                 normalizedFilters.subFilters = [filters];
@@ -2036,6 +2040,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
             // remove _item from response (might expose sensitive data like backendOnly fields)
             response.items.forEach((item) => {
               delete item._item;
+              item.label = String(item.label ?? item.value);
             });
 
             return response;
@@ -2553,12 +2558,13 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
             redirectUrl,
           }
         }
-        const actionResponse = await action.action({ recordId, adminUser, resource, tr, adminforth: this.adminforth, response, extra: {...extra, cookies: cookies, headers: headers} });
+        const actionResponse = await action.action({ recordId, adminUser, resource, tr, adminforth: this.adminforth, response, extra: {...Object.fromEntries(Object.entries(extra ?? {}).filter(([key]) => !key.startsWith('adminforth_'))), cookies: cookies, headers: headers} as HttpExtra });
         return {
           actionId,
-          recordId,
           resourceId,
-          ...actionResponse
+          ...actionResponse,
+          recordId: String((actionResponse as any)?.recordId ?? recordId),
+          ...(actionResponse?.ok === false && actionResponse.error == null && { error: actionResponse.message || 'Action failed' }),
         }
       }
     });
@@ -2614,9 +2620,15 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
           tr,
           adminforth: this.adminforth,
           response,
-          extra: { ...extra, cookies, headers },
+          extra: { ...Object.fromEntries(Object.entries(extra ?? {}).filter(([key]) => !key.startsWith('adminforth_'))), cookies, headers } as HttpExtra,
         });
-        return { actionId, recordIds, resourceId, ...result };
+        return {
+          actionId,
+          resourceId,
+          ...result,
+          recordIds: ((result as any)?.recordIds ?? recordIds).map(String),
+          ...(result?.ok === false && result.error == null && { error: (result as any).message || 'Action failed' }),
+        };
       }
     });
     server.endpoint({
