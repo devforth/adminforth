@@ -721,14 +721,14 @@ class CodeInjector implements ICodeInjector {
                 path: '${item.path}',
                 name: '${item.path}',
                 component: () => import('${item.component}'),
-                meta: { title: '${item?.meta?.title || item?.label ||  item.path.replace('/', '')}'}
+                meta: ${JSON.stringify({ title: item?.meta?.title || (typeof item?.label === 'string' && item.label) || item.path.replace('/', '') })}
               },\n`
             } else {
               routes += `{
                 path: '${item.path}',
                 name: '${item.path}',
                 component: ${getComponentNameFromPath(item.component)},
-                meta: { title: '${item?.meta?.title || item?.label ||item.path.replace('/', '')}'}
+                meta: ${JSON.stringify({ title: item?.meta?.title || (typeof item?.label === 'string' && item.label) || item.path.replace('/', '') })}
               },\n`
               const componentName = `${getComponentNameFromPath(item.component)}`;
               routerComponents += `import ${componentName} from '${item.component}';\n`;
@@ -739,7 +739,7 @@ class CodeInjector implements ICodeInjector {
                   path: '${item.path}',
                   name: '${item.path}',
                   component: ${getComponentNameFromPath(item.component)},
-                  meta: { title: '${item?.meta?.title || item?.label || item.path.replace('/', '')}'}
+                  meta: ${JSON.stringify({ title: item?.meta?.title || (typeof item?.label === 'string' && item.label) || item.path.replace('/', '') })}
                 },\n`
                 const componentName = `${getComponentNameFromPath(item.component)}`;
                 routerComponents += `import ${componentName} from '${item.component}';\n`;
@@ -748,7 +748,7 @@ class CodeInjector implements ICodeInjector {
                   path: '${item.path}',
                   name: '${item.path}',
                   component: () => import('${item.component}'),
-                  meta: { title: '${item?.meta?.title || item.path.replace('/', '')}'}
+                  meta: ${JSON.stringify({ title: item?.meta?.title || item.path.replace('/', '') })}
                 },\n` 
                 }
           }
@@ -829,8 +829,8 @@ class CodeInjector implements ICodeInjector {
       process.env.HEAVY_DEBUG && console.log(`🪲⚙️ srcFoldersToSync: copyTreeAtomic from ${src}, ${to}`);
 
       await copyTreeAtomic(src, to, {
-        // exclude if node_modules comes after /custom/ in path
-        filter: (src) => !src.includes(path.join('custom', 'node_modules')),
+        // plugin folders live in node_modules of the app, so only the path inside the copied folder counts
+        filter: (file) => !path.relative(src, file).split(path.sep).includes('node_modules'),
       });
     }
 
@@ -993,8 +993,8 @@ class CodeInjector implements ICodeInjector {
     // inject that code into spa_tmp/src/App.vue
     const appVuePath = path.join(this.spaTmpPath(), 'src', 'main.ts');
     let appVueContent = await fs.promises.readFile(appVuePath, 'utf-8');
-    appVueContent = appVueContent.replace('/* IMPORTANT:ADMINFORTH IMPORTS */', imports);
-    appVueContent = appVueContent.replace('/* IMPORTANT:ADMINFORTH COMPONENT REGISTRATIONS */', iconComponents + '\n' + customComponentsComponents + '\n');
+    appVueContent = appVueContent.replace('/* IMPORTANT:ADMINFORTH IMPORTS */', () => imports);
+    appVueContent = appVueContent.replace('/* IMPORTANT:ADMINFORTH COMPONENT REGISTRATIONS */', () => iconComponents + '\n' + customComponentsComponents + '\n');
     if (this.adminforth.config.customization?.vueUsesFile) {
       appVueContent = appVueContent.replace('/* IMPORTANT:ADMINFORTH CUSTOM USES */', 'addCustomUses(app);');
     }
@@ -1006,37 +1006,37 @@ class CodeInjector implements ICodeInjector {
     const safelistText = JSON.stringify(this.collectTailwindSafelist(), null, 2).slice(1, -1);
     let tailwindConfigPath = path.join(this.spaTmpPath(), 'tailwind.config.js');
     let tailwindConfigContent = await fs.promises.readFile(tailwindConfigPath, 'utf-8');
-    tailwindConfigContent = tailwindConfigContent.replace('/* IMPORTANT:ADMINFORTH TAILWIND STYLES */', stylesText);
-    tailwindConfigContent = tailwindConfigContent.replace('/* IMPORTANT:ADMINFORTH TAILWIND SAFELIST */', safelistText);
+    tailwindConfigContent = tailwindConfigContent.replace('/* IMPORTANT:ADMINFORTH TAILWIND STYLES */', () => stylesText);
+    tailwindConfigContent = tailwindConfigContent.replace('/* IMPORTANT:ADMINFORTH TAILWIND SAFELIST */', () => safelistText);
     await fs.promises.writeFile(tailwindConfigPath, tailwindConfigContent);
     
 
     const routerVuePath = path.join(this.spaTmpPath(), 'src', 'router', 'index.ts');
 
     let routerVueContent = await fs.promises.readFile(routerVuePath, 'utf-8');
-    routerVueContent = routerVueContent.replace('/* IMPORTANT:ADMINFORTH ROUTES IMPORTS */', routerComponents);
+    routerVueContent = routerVueContent.replace('/* IMPORTANT:ADMINFORTH ROUTES IMPORTS */', () => routerComponents);
 
     const loginPage = this.adminforth.config.customization.loginPage;
     if (loginPage) {
       // path, name and beforeEnter of the built-in route are kept, so all redirects to { name: 'login' } still work
-      routerVueContent = routerVueContent.replace(LOGIN_PAGE_ROUTE_PART_RE, `component: () => import('${loginPage.file}'),
+      routerVueContent = routerVueContent.replace(LOGIN_PAGE_ROUTE_PART_RE, () => `component: () => import('${loginPage.file}'),
       meta: ${JSON.stringify({ title: 'Login', ...loginPage.meta })},`);
     }
 
     // inject title to index.html
     const indexHtmlPath = path.join(this.spaTmpPath(), 'index.html');
     let indexHtmlContent = await fs.promises.readFile(indexHtmlPath, 'utf-8');
-    indexHtmlContent = indexHtmlContent.replace('/* IMPORTANT:ADMINFORTH TITLE */', `${this.adminforth.config.customization?.title || this.adminforth.config.customization?.brandName || 'AdminForth'}`);
+    indexHtmlContent = indexHtmlContent.replace('/* IMPORTANT:ADMINFORTH TITLE */', () => `${this.adminforth.config.customization?.title || this.adminforth.config.customization?.brandName || 'AdminForth'}`);
     
     // we dont't need to add baseUrl in front of assets here, because it is already added by Vite/Vue
     indexHtmlContent = indexHtmlContent.replace(
       '/* IMPORTANT:ADMINFORTH FAVICON */',
-      this.adminforth.config.customization.favicon?.replace('@@/', `/assets/`)
+      () => this.adminforth.config.customization.favicon?.replace('@@/', `/assets/`)
           ||
        `/assets/favicon.png`
     );
 
-    indexHtmlContent = indexHtmlContent.replace('<!-- /* IMPORTANT:ADMINFORTH HEAD */ -->', `<script>document.documentElement.classList.toggle('dark', (${JSON.stringify(this.adminforth.config.customization.singleTheme ?? null)} ?? localStorage.getItem(${JSON.stringify(`af_${this.adminforth.config.customization.brandNameSlug}_theme`)})) === 'dark');</script>\n    <!-- /* IMPORTANT:ADMINFORTH HEAD */ -->`);
+    indexHtmlContent = indexHtmlContent.replace('<!-- /* IMPORTANT:ADMINFORTH HEAD */ -->', () => `<script>document.documentElement.classList.toggle('dark', (${JSON.stringify(this.adminforth.config.customization.singleTheme ?? null)} ?? localStorage.getItem(${JSON.stringify(`af_${this.adminforth.config.customization.brandNameSlug}_theme`)})) === 'dark');</script>\n    <!-- /* IMPORTANT:ADMINFORTH HEAD */ -->`);
     // inject heads to index.html
     const headItems = this.adminforth.config.customization?.customHeadItems;
     if(headItems){
@@ -1050,7 +1050,7 @@ class CodeInjector implements ICodeInjector {
         : `<${tagName} ${attrs}> ${innerCode} </${tagName}>`;
       }).join('\n    ');
 
-      indexHtmlContent = indexHtmlContent.replace("    <!-- /* IMPORTANT:ADMINFORTH HEAD */ -->", `${renderedHead}` );
+      indexHtmlContent = indexHtmlContent.replace("    <!-- /* IMPORTANT:ADMINFORTH HEAD */ -->", () => renderedHead);
     }
     await fs.promises.writeFile(indexHtmlPath, indexHtmlContent);
 
@@ -1075,7 +1075,7 @@ class CodeInjector implements ICodeInjector {
       //redirect to login 
       redirect: '${homePagePath}'
     },\n`;
-    routerVueContent = routerVueContent.replace('/* IMPORTANT:ADMINFORTH ROUTES */', routes);
+    routerVueContent = routerVueContent.replace('/* IMPORTANT:ADMINFORTH ROUTES */', () => routes);
     await fs.promises.writeFile(routerVuePath, routerVueContent);
     
 
