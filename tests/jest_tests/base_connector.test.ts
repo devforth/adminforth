@@ -23,4 +23,12 @@ describe('validateAndSetFieldValue', () => {
     expect(connector.validateAndSetFieldValue(id, '2104548604266761968')).toBe('2104548604266761968');
     expect(connector.validateAndSetFieldValue(id, '-2104548604266761968')).toBe('-2104548604266761968');
   });
+
+  it('stores an emptied field as null, a database refuses an empty text for these types', () => {
+    const connector = new Connector();
+
+    for (const type of [AdminForthDataTypes.JSON, AdminForthDataTypes.DATE, AdminForthDataTypes.TIME]) {
+      expect(connector.validateAndSetFieldValue({ name: 'field', type } as any, '')).toBeNull();
+    }
+  });
 });

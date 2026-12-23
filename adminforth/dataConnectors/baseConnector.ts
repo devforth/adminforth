@@ -610,10 +610,8 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
       return this.setFieldValue(field, value);
     }
     
-    // JSON
-
-    // String
-    if (field.type === AdminForthDataTypes.STRING) {
+    // String, JSON, Date, Time
+    if ([AdminForthDataTypes.STRING, AdminForthDataTypes.JSON, AdminForthDataTypes.DATE, AdminForthDataTypes.TIME].includes(field.type)) {
       if (value === "" || value === null){
         return this.setFieldValue(field, null);
       }
@@ -631,6 +629,9 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
 
   async checkUnique(resource: AdminForthResource, column: AdminForthResourceColumn, value: any, record?: any): Promise<boolean> {
     afLogger.trace(`☝️🪲🪲🪲🪲 checkUnique||| ${column.name}, ${value}`);
+    if (value === undefined || value === null) {
+      return false; // SQL unique indexes accept many rows without a value
+    }
 
     const primaryKeyField = this.getPrimaryKey(resource);
     const existingRecord = await this.getData({
@@ -675,6 +676,11 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
         // no sense to set value if it is not defined
         recordWithOriginalValues[col.name] = this.validateAndSetFieldValue(col, filledRecord[col.name]);
       }
+    }
+    const pk = this.getPrimaryKey(resource);
+    if (!isCompositePrimaryKey(resource) && recordWithOriginalValues[pk] === null && Object.keys(recordWithOriginalValues).length > 1
+      && resource.dataSourceColumns.find((c) => c.name === pk)?.type === AdminForthDataTypes.INTEGER) {
+      delete recordWithOriginalValues[pk];
     }
 
     let error: string | null = null;
