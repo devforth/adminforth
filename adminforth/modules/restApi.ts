@@ -1152,7 +1152,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
             resource.options.actions.map(async (action) => {
               if (typeof action.allowed === 'function') {
                 const res = await action.allowed({ adminUser, standardAllowedActions: allowedActions });
-                allowedCustomActions.push({ ...action, allowed: !!res });
+                allowedCustomActions.push({ ...action, allowed: !!res && typeof res !== 'string' });
               } else {
                 allowedCustomActions.push({ ...action, allowed: action.allowed !== false });
               }

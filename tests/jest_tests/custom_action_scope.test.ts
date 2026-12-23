@@ -6,12 +6,13 @@ function setup({ visibleCount, action }: { visibleCount: number, action: any }) 
   const resource = {
     resourceId: 'items',
     dataSource: 'main',
-    columns: [{ name: 'id', primaryKey: true }],
-    options: { allowedActions: {}, actions: [{ id: 'act', name: 'Act', ...action }] },
+    columns: [{ name: 'id', primaryKey: true, showIn: {} }],
+    options: { allowedActions: {}, bulkActions: [], pageInjections: {}, actions: [{ id: 'act', name: 'Act', ...action }] },
   };
   const adminforth = {
     config: { auth: { rateLimit: [] }, resources: [resource] },
     activatedPlugins: [],
+    statuses: { dbDiscover: 'done' },
     connectors: {
       main: {
         getRecordByPrimaryKey: async (_resource: any, id: string) => ({ id, secret: 'hidden' }),
@@ -78,6 +79,7 @@ it('refuses an action when allowed answers with a text', async () => {
   expect(await call('/start_custom_bulk_action', { resourceId: 'items', actionId: 'act', recordIds: ['item-1'] })).toEqual({ error: 'Only superadmins can' });
   expect(action.action).not.toHaveBeenCalled();
   expect(action.bulkHandler).not.toHaveBeenCalled();
+  expect((await call('/get_resource', { resourceId: 'items' })).resource.options.actions[0].allowed).toBe(false);
 });
 
 it('answers a failed action with an error', async () => {
