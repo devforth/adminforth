@@ -1,5 +1,5 @@
 ---
-description: "Guide to deploying AdminForth in Docker, including Dockerfile setup, image builds, CI automation, SSL termination, and SQLite-specific notes."
+description: "Guide to deploying AdminForth in Docker or on Floo, including Dockerfile setup, image builds, CI automation, SSL termination, and SQLite-specific notes."
 ---
 
 # Deploy in Docker
@@ -102,6 +102,58 @@ Relative paths are resolved against the current working directory. Neither direc
 ## Automating deployments with CI
 
 If you are looking for a professional way to deploy your AdminForth application, you can follow our blog post [how to deploy your AdminForth application with Terraform From GitHub actions](https://adminforth.dev/blog/compose-aws-ec2-ecr-terraform-github-actions/)
+
+## Deploy on Floo
+
+[Floo](https://getfloo.com) is a managed platform for running production web
+applications, with managed Postgres, secrets, logs, and scheduled jobs. Your
+agent manages the deployment through Floo's MCP server or API, so there is no
+server, Traefik compose stack, or SSL certificate to maintain yourself.
+
+1. Use Postgres instead of SQLite, so no persistent volume is needed. Install
+   the connector (see [Connectors](/docs/tutorial/04-connectors.md)):
+
+   ```bash
+   pnpm add @adminforth/connector-postgres
+   ```
+
+   and point your datasource at the `DATABASE_URL` environment variable, as in
+   [Hello World](/docs/tutorial/01-helloWorld.md):
+
+   ```ts title='./index.ts'
+   dataSources: [
+     {
+       id: 'maindb',
+       url: `${process.env.DATABASE_URL}`,
+     },
+   ],
+   ```
+
+2. Listen on the port Floo assigns to your app, falling back to `3500` locally:
+
+   ```ts title='./index.ts'
+   const port = Number(process.env.PORT) || 3500;
+   ```
+
+3. Connect your agent to the Floo MCP server
+   (`https://api.getfloo.com/mcp`, Streamable HTTP, authenticated with OAuth or
+   an `Authorization: Bearer` header carrying your Floo API key from the
+   `FLOO_KEY` environment variable; see the
+   [Floo MCP guide](https://getfloo.com/docs/guides/mcp)), then ask it to
+   deploy this application on Floo with a managed Postgres database. Keep
+   `npx adminforth bundle` in the build step, as in the Dockerfile above, so
+   the SPA is pre-bundled and redeploys have no bundling downtime.
+
+4. Set the production environment variables as Floo secrets:
+
+   - `DATABASE_URL` - the connection string of the Floo managed Postgres
+     database (`postgresql://...`)
+   - `ADMINFORTH_SECRET` - the signing key from the Docker example above;
+     generate it once and keep it stable across deploys
+   - `NODE_ENV=production`
+
+Floo then serves the application over HTTPS at its Floo URL, and redeploys,
+logs, and database access are managed through the same MCP server or API.
 
 ## Adding SSL (https) to AdminForth
 
