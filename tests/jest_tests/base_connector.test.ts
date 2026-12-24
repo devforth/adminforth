@@ -32,3 +32,48 @@ describe('validateAndSetFieldValue', () => {
     }
   });
 });
+
+describe('createRecord', () => {
+  const refusals = {
+    Postgres: (column: string) => Object.assign(new Error('null value violates not-null constraint'), { column }),
+    MySQL: (name: string) => new Error(`Column '${name}' cannot be null`),
+    SQLite: (name: string) => new Error(`NOT NULL constraint failed: item.${name}`),
+    DuckDB: (name: string) => new Error(`Constraint Error: NOT NULL constraint failed: item."${name}"`),
+  };
+  const dataSourceColumns = [
+    { name: 'id', primaryKey: true }, { name: 'day', default: "'2020-02-02'" }, { name: 'unit price', default: '7' },
+    { name: 'until', default: "'2030-01-01'" }, { name: 'title', default: null },
+  ];
+  const resource = { columns: dataSourceColumns, dataSourceColumns } as any;
+
+  const create = async (record: any, refusal: (name: string) => Error, notNull: string[]) => {
+    const inserts: any[] = [];
+    const connector = new Connector();
+    connector.createRecordOriginalValues = async ({ record }: any) => {
+      inserts.push({ ...record });
+      const refused = notNull.find((name) => record[name] === null);
+      if (refused) {
+        throw refusal(refused);
+      }
+      return record.id;
+    };
+    connector.getRecordByPrimaryKey = async () => inserts.at(-1);
+    const result = await connector.createRecord({ resource, record, adminUser: null as any }).catch((e) => e);
+    return { inserts, result };
+  };
+
+  it.each(Object.entries(refusals))('%s: a null that a NOT NULL column refuses gives way to the default, other nulls stay', async (_db, refusal) => {
+    const { inserts } = await create({ id: 'a', day: null, 'unit price': null, until: null }, refusal, ['day', 'unit price']);
+
+    expect(inserts).toEqual([
+      { id: 'a', day: null, 'unit price': null, until: null },
+      { id: 'a', 'unit price': null, until: null },
+      { id: 'a', until: null },
+    ]);
+  });
+
+  it.each(Object.entries(refusals))('%s: the error stays when the column has no default or is a primary key', async (_db, refusal) => {
+    expect((await create({ id: 'a', title: null }, refusal, ['title'])).result).toEqual(refusal('title'));
+    expect((await create({ id: null, day: '2026-12-24' }, refusal, ['id'])).result).toEqual(refusal('id'));
+  });
+});

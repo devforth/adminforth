@@ -16,6 +16,8 @@ import dayjs from "dayjs";
 import { afLogger } from '../modules/logger.js';
 
 const INTEGER_STRING_RE = /^-?\d+$/;
+// MySQL, then SQLite and DuckDB; Postgres names the column in a field of the error
+const REFUSED_NULL = /Column '(.+?)' cannot be null|NOT NULL constraint failed: .+\."?([^"\n]+)/;
 
 type AdminForthFilterNode = IAdminForthSingleFilter | IAdminForthAndOrFilter;
 type AdminForthFilterInput = AdminForthFilterNode | AdminForthFilterNode[];
@@ -700,7 +702,21 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
     }
 
     afLogger.trace(`🪲🆕 creating record, ${JSON.stringify(recordWithOriginalValues)}`);
-    let pkValue = await this.createRecordOriginalValues({ resource, record: recordWithOriginalValues });
+    let pkValue: string;
+    while (true) {
+      try {
+        pkValue = await this.createRecordOriginalValues({ resource, record: recordWithOriginalValues });
+        break;
+      } catch (e) {
+        // only after the database refuses the null: a trigger of the table may fill it
+        const name = e?.column ?? String(e?.message).match(REFUSED_NULL)?.slice(1).find(Boolean);
+        const col: any = resource.dataSourceColumns.find((c) => c.name === name);
+        if (!col || col.primaryKey || col.default == null || recordWithOriginalValues[name] !== null || Object.keys(recordWithOriginalValues).length < 2) {
+          throw e;
+        }
+        delete recordWithOriginalValues[name]; // the database default applies
+      }
+    }
     if (isCompositePrimaryKey(resource)) {
       // composite key is never auto generated, so all its columns must be filled by caller
       const missingPks = this.getPrimaryKeys(resource).filter((pk) => recordWithOriginalValues[pk] === undefined);
