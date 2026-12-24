@@ -7,13 +7,28 @@ import type { IAdminForth } from '../types/Back.js';
 const POLL_INTERVAL_MS = 500;
 const STUCK_HINT_DELAY_MS = 10_000;
 
-const colorVars = (colors: Record<string, string>) =>
-  Object.entries(colors).map(([name, value]) => `--color-${name}: ${value};`).join(' ');
+const PAGE_TOKENS: Record<string, [light: string, dark: string]> = {
+  'bg': ['lightHtml', 'darkHtml'],
+  'surface': ['lightForm', 'darkForm'],
+  'border': ['lightFormBorder', 'darkFormBorder'],
+  'text': ['lightFormFieldTextColor', 'darkFormFieldTextColor'],
+  'muted': ['lightInputIconColor', 'darkInputIconColor'],
+  'success': ['lightSuccess', 'darkSuccess'],
+  'primary': ['lightPrimary', 'darkPrimary'],
+  'track': ['lightProgressBarUnfilledColor', 'darkProgressBarUnfilledColor'],
+  'ink': ['lightButtonsBackground', 'darkButtonsBackground'],
+  'on-ink': ['lightButtonsText', 'darkButtonsText'],
+  'button': ['lightSecondary', 'darkSecondary'],
+  'button-hover': ['lightSecondaryDarken', 'darkSecondaryLighten'],
+  'button-text': ['lightSecondaryContrast', 'darkSecondaryContrast'],
+  'ring': ['lightFocusRing', 'darkFocusRing'],
+};
+
+const tokenVars = (colors: Record<string, string>, theme: 0 | 1) =>
+  Object.entries(PAGE_TOKENS).map(([name, tokens]) => `--${name}: ${colors[tokens[theme]]};`).join(' ');
 
 function renderPage(adminforth: IAdminForth, title: string, body: string) {
-  const stylesGenerator = new StylesGenerator(adminforth.config.customization.styles);
-  const colors = stylesGenerator.colors();
-  const { fontFamily } = stylesGenerator.mergeStyles();
+  const { colors, fontFamily } = new StylesGenerator(adminforth.config.customization.styles).mergeStyles();
   // same key as lsKey('theme') in the SPA
   const themeLsKey = `af_${adminforth.config.customization.brandNameSlug}_theme`;
   return `<!DOCTYPE html>
@@ -26,10 +41,10 @@ function renderPage(adminforth: IAdminForth, title: string, body: string) {
     document.documentElement.classList.toggle('dark', (${JSON.stringify(adminforth.config.customization.singleTheme ?? null)} ?? localStorage.getItem(${JSON.stringify(themeLsKey)})) === 'dark');
   </script>
   <style>
-    :root { ${colorVars(colors.light)} color-scheme: light; }
-    :root.dark { ${colorVars(colors.dark)} color-scheme: dark; }
+    :root { ${tokenVars(colors, 0)} color-scheme: light; }
+    :root.dark { ${tokenVars(colors, 1)} color-scheme: dark; }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; background: var(--color-page); color: var(--color-text); font: 14px/20px ${[fontFamily.sans].flat(2).filter((f) => typeof f === 'string').join(', ')}; -webkit-font-smoothing: antialiased; }
+    body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 14px/20px ${[fontFamily.sans].flat(2).filter((f) => typeof f === 'string').join(', ')}; -webkit-font-smoothing: antialiased; }
     main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 32px 16px; }
     h1 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.015em; }
     p { margin: 0; }
@@ -37,22 +52,22 @@ function renderPage(adminforth: IAdminForth, title: string, body: string) {
     .column { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 16px; text-align: center; }
     .column.centered { max-width: 360px; align-items: center; }
     .heading { display: flex; flex-direction: column; gap: 6px; }
-    .muted { color: var(--color-text-muted); }
-    .spinner { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--color-surface-active); border-top-color: var(--color-primary); animation: spin .7s linear infinite; }
+    .muted { color: var(--muted); }
+    .spinner { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--track); border-top-color: var(--primary); animation: spin .7s linear infinite; }
     .spinner.large { width: 24px; height: 24px; border-width: 2.5px; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .banner { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 16px; background: var(--color-button); color: var(--color-on-button); font-size: 13px; line-height: 18px; font-weight: 500; text-align: center; }
-    .steps { list-style: none; margin: 0; padding: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; text-align: left; }
+    .banner { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 16px; background: var(--ink); color: var(--on-ink); font-size: 13px; line-height: 18px; font-weight: 500; text-align: center; }
+    .steps { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; text-align: left; }
     .steps li { display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-weight: 500; }
-    .steps li + li { border-top: 1px solid var(--color-border); }
-    .steps .done { color: var(--color-success); }
-    .steps .waiting { color: var(--color-text-muted); }
+    .steps li + li { border-top: 1px solid var(--border); }
+    .steps .done { color: var(--success); }
+    .steps .waiting { color: var(--muted); }
     .stuck { display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 13px; line-height: 18px; }
     .stuck[hidden] { display: none; }
-    button { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--color-border-control); background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
-    button:hover { background: var(--color-surface-hover); }
-    button:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--color-ring); }
-    button svg { color: var(--color-text-muted); }
+    button { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--button-text) 17%, transparent); background: var(--button); color: var(--button-text); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+    button:hover { background: var(--button-hover); }
+    button:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring); }
+    button svg { color: var(--muted); }
   </style>
 </head>
 <body>

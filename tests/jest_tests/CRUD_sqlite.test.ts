@@ -1037,7 +1037,7 @@ describe('POST /get_resource_data', () => {
       expect(res.body.resource.table).toBeUndefined();
       expect(res.body.resource.dataSource).toBeUndefined();
       expect(res.body.resource.dataSourceColumns).toBeUndefined();
-      expect(res.body.resource.columns.find((column: any) => column.name === 'model').listCssClass).toBe('text-primary-text');
+      expect(res.body.resource.columns.find((column: any) => column.name === 'model').listCssClass).toBe('text-lightPrimary dark:text-darkPrimary');
     });
 
     it('resolves allowed actions for every polymorphic foreign resource', async () => {

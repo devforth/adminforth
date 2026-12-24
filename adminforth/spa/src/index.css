@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "./palette.css";
 @import "./base.css";
 @config "../tailwind.config.js";
 @plugin "@tailwindcss/typography";

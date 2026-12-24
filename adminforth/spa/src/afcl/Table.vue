@@ -1,7 +1,7 @@
 <template>
-  <div class="afcl-table-container relative overflow-x-auto overflow-y-auto overscroll-x-contain border border-border rounded-lg bg-surface">
-      <table class="afcl-table w-full text-[13px] text-left rtl:text-right text-text-secondary overflow-x-auto">
-          <thead class="afcl-table-thread z-40 text-xs font-medium text-text-secondary border-b border-border bg-surface" :class="makeHeaderSticky ? 'sticky top-0' : ''">
+  <div class="afcl-table-container relative overflow-x-auto overflow-y-auto overscroll-x-contain border border-lightTableBorder dark:border-darkTableBorder rounded-lg bg-lightTableBackground dark:bg-darkTableBackground">
+      <table class="afcl-table w-full text-[13px] text-left rtl:text-right text-lightTableText dark:text-darkTableText overflow-x-auto">
+          <thead class="afcl-table-thread z-40 text-xs font-medium text-lightTableHeadingText border-b border-lightTableBorder dark:border-darkTableBorder bg-lightTableHeadingBackground dark:bg-darkTableHeadingBackground dark:text-darkTableHeadingText" :class="makeHeaderSticky ? 'sticky top-0' : ''">
             <tr>
               <th
                 scope="col"
@@ -17,7 +17,7 @@
 
                 <span v-else class="inline-flex items-center">
                   {{ column.label }}
-                  <span v-if="isColumnSortable(column)" class="text-text-secondary">
+                  <span v-if="isColumnSortable(column)" class="text-lightTableHeadingText dark:text-darkTableHeadingText">
                     <!-- Unsorted -->
                     <IconChevronsUpDown v-if="currentSortField !== column.fieldName" class="w-3.5 h-3.5 ms-1 opacity-40" aria-hidden="true" />
 
@@ -41,8 +41,8 @@
             />
             <tr v-else-if="!isLoading && !props.isLoading && dataPage.length === 0" class="afcl-table-empty-body">
               <td :colspan="columns.length" class="px-6 py-12 text-center">
-                <div class="flex flex-col items-center justify-center text-text-secondary">
-                  <IconRows3 class="w-6 h-6 mb-3 text-text-muted" />
+                <div class="flex flex-col items-center justify-center text-lightTableText dark:text-darkTableText">
+                  <IconRows3 class="w-6 h-6 mb-3 text-lightTablePaginationText dark:text-darkTablePaginationText" />
                   <p class="text-sm">{{ $t('No data available') }}</p>
                 </div>
               </td>
@@ -53,8 +53,8 @@
               :key="`row-${index}`"
               ref="rowRefs"
               :class="{
-                'afcl-table-body odd:bg-surface even:bg-surface-hover/50': evenHighlights,
-                'border-b border-border': index !== dataPage.length - 1 || totalPages > 1,
+                'afcl-table-body odd:bg-lightTableOddBackground odd:dark:bg-darkTableOddBackground even:bg-lightTableEvenBackground even:dark:bg-darkTableEvenBackground': evenHighlights,
+                'border-b border-lightTableBorder dark:border-darkTableBorder': index !== dataPage.length - 1 || totalPages > 1,
               }"
               @click="tableRowClick(item)"
             >
@@ -78,29 +78,29 @@
             </tr>
           </tbody>
       </table>
-    <nav class="afcl-table-pagination-container bg-surface pt-2 flex flex-col gap-2 items-center sm:flex-row justify-center sm:justify-between px-4 pb-4" 
+    <nav class="afcl-table-pagination-container bg-lightTableBackground dark:bg-darkTableBackground pt-2 flex flex-col gap-2 items-center sm:flex-row justify-center sm:justify-between px-4 pb-4" 
       v-if="totalPages > 1"
       :aria-label="$t('Table navigation')"
       :class="makePaginationSticky ? 'sticky bottom-0 pt-4' : ''"
     >
     <i18n-t 
-      keypath="Showing {from} to {to} of {total}" tag="span" class="afcl-table-pagination-text text-sm font-normal text-center text-text-muted sm:mb-4 md:mb-0 block w-full md:inline md:w-auto"
+      keypath="Showing {from} to {to} of {total}" tag="span" class="afcl-table-pagination-text text-sm font-normal text-center text-lightTablePaginationText dark:text-darkTablePaginationText sm:mb-4 md:mb-0 block w-full md:inline md:w-auto"
     >
-      <template #from><span class="font-semibold text-text">{{ Math.min((currentPage - 1) * props.pageSize + 1, dataResult.total) }}</span></template>
-      <template #to><span class="font-semibold text-text">{{ Math.min(currentPage * props.pageSize, dataResult.total) }}</span></template>
-      <template #total><span class="font-semibold text-text">{{ dataResult.total }}</span></template>
+      <template #from><span class="font-semibold text-lightTablePaginationNumeration dark:text-darkTablePaginationNumeration">{{ Math.min((currentPage - 1) * props.pageSize + 1, dataResult.total) }}</span></template>
+      <template #to><span class="font-semibold text-lightTablePaginationNumeration dark:text-darkTablePaginationNumeration">{{ Math.min(currentPage * props.pageSize, dataResult.total) }}</span></template>
+      <template #total><span class="font-semibold text-lightTablePaginationNumeration dark:text-darkTablePaginationNumeration">{{ dataResult.total }}</span></template>
     </i18n-t>
     <div class="af-pagination-container flex flex-row items-center xs:flex-row xs:justify-between xs:items-center gap-3">
       <div class="inline-flex" :class="blockPagination ? 'pointer-events-none select-none opacity-50' : ''">
           <!-- Buttons -->
           <button
-            class="flex items-center h-7 focus-visible:z-20 focus-visible:ring-[3px] focus-visible:ring-ring px-2.5 gap-1 text-sm font-medium text-on-ink focus:outline-hidden bg-ink border-r-0 rounded-s-default hover:opacity-90 disabled:opacity-50"
+            class="flex items-center h-7 focus-visible:z-20 focus-visible:ring-[3px] focus-visible:ring-lightFocusRing dark:focus-visible:ring-darkFocusRing px-2.5 gap-1 text-sm font-medium text-lightActivePaginationButtonText focus:outline-hidden bg-lightActivePaginationButtonBackground border-r-0 rounded-s-default hover:opacity-90 dark:bg-darkActivePaginationButtonBackground dark:text-darkActivePaginationButtonText disabled:opacity-50"
             @click="currentPage--; pageInput = currentPage.toString();" 
             :disabled="currentPage <= 1 || blockPagination">
             <IconChevronLeft class="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
           </button>
           <button
-            class="flex items-center h-7 focus-visible:z-20 focus-visible:ring-[3px] focus-visible:ring-ring px-3 text-sm font-medium tabular-nums text-text-secondary focus:outline-hidden bg-surface border-r-0  border border-border-control hover:bg-surface-hover hover:text-text-strong disabled:opacity-50"
+            class="flex items-center h-7 focus-visible:z-20 focus-visible:ring-[3px] focus-visible:ring-lightFocusRing dark:focus-visible:ring-darkFocusRing px-3 text-sm font-medium tabular-nums text-lightUnactivePaginationButtonText focus:outline-hidden bg-lightUnactivePaginationButtonBackground border-r-0  border border-lightUnactivePaginationButtonBorder hover:bg-lightUnactivePaginationButtonHoverBackground hover:text-lightUnactivePaginationButtonHoverText dark:bg-darkUnactivePaginationButtonBackground dark:text-darkUnactivePaginationButtonText dark:border-darkUnactivePaginationButtonBorder dark:hover:text-darkUnactivePaginationButtonHoverText dark:hover:bg-darkUnactivePaginationButtonHoverBackground disabled:opacity-50"
             @click="switchPage(1); pageInput = currentPage.toString();" 
             :disabled="currentPage <= 1 || blockPagination">
             <!-- <IconChevronDoubleLeftOutline class="w-4 h-4" /> -->
@@ -110,14 +110,14 @@
             type="text"
             v-model="pageInput"
             :style="{ width: `${Math.max(1, pageInput.length+4)}ch` }"
-            class="min-w-10 outline-hidden inline-block w-auto h-7 px-3 text-sm font-medium tabular-nums text-center text-text border border-border-control bg-surface z-10"
+            class="min-w-10 outline-hidden inline-block w-auto h-7 px-3 text-sm font-medium tabular-nums text-center text-lightTablePaginationInputText border border-lightTablePaginationInputBorder bg-lightTablePaginationInputBackground dark:border-darkTablePaginationInputBorder dark:text-darkTablePaginationInputText dark:bg-darkTablePaginationInputBackground z-10"
             @keydown="onPageKeydown($event)"
             @blur="validatePageInput()"
           >
           </input>
 
           <button
-            class="flex items-center h-7 focus-visible:z-20 focus-visible:ring-[3px] focus-visible:ring-ring px-3 text-sm font-medium tabular-nums text-text-secondary focus:outline-hidden bg-surface border-l-0  border border-border-control hover:bg-surface-hover hover:text-text-strong disabled:opacity-50"
+            class="flex items-center h-7 focus-visible:z-20 focus-visible:ring-[3px] focus-visible:ring-lightFocusRing dark:focus-visible:ring-darkFocusRing px-3 text-sm font-medium tabular-nums text-lightUnactivePaginationButtonText focus:outline-hidden bg-lightUnactivePaginationButtonBackground border-l-0  border border-lightUnactivePaginationButtonBorder hover:bg-lightUnactivePaginationButtonHoverBackground hover:text-lightUnactivePaginationButtonHoverText dark:bg-darkUnactivePaginationButtonBackground dark:text-darkUnactivePaginationButtonText dark:border-darkUnactivePaginationButtonBorder dark:hover:text-darkUnactivePaginationButtonHoverText dark:hover:bg-darkUnactivePaginationButtonHoverBackground disabled:opacity-50"
             @click="currentPage = totalPages; pageInput = currentPage.toString();" 
             :disabled="currentPage >= totalPages || blockPagination"
           >
@@ -125,7 +125,7 @@
 
           </button>
           <button
-            class="flex items-center h-7 focus-visible:z-20 focus-visible:ring-[3px] focus-visible:ring-ring px-2.5 gap-1 text-sm font-medium text-on-ink focus:outline-hidden bg-ink border-l-0 rounded-e-default hover:opacity-90 disabled:opacity-50"
+            class="flex items-center h-7 focus-visible:z-20 focus-visible:ring-[3px] focus-visible:ring-lightFocusRing dark:focus-visible:ring-darkFocusRing px-2.5 gap-1 text-sm font-medium text-lightActivePaginationButtonText focus:outline-hidden bg-lightActivePaginationButtonBackground border-l-0 rounded-e-default hover:opacity-90 dark:bg-darkActivePaginationButtonBackground dark:text-darkActivePaginationButtonText disabled:opacity-50"
             @click="currentPage++; pageInput = currentPage.toString();" 
             :disabled="currentPage >= totalPages || blockPagination"
           >

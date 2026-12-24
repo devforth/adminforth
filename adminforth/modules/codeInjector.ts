@@ -1000,12 +1000,8 @@ class CodeInjector implements ICodeInjector {
     }
     await fs.promises.writeFile(appVuePath, appVueContent);
 
-    const stylesGenerator = new StylesGenerator(this.adminforth.config.customization?.styles);
-    const palettePath = path.join(this.spaTmpPath(), 'src', 'palette.css');
-    const paletteContent = await fs.promises.readFile(palettePath, 'utf-8');
-    await fs.promises.writeFile(palettePath, paletteContent.replace('/* IMPORTANT:ADMINFORTH PALETTE */', stylesGenerator.colorsCss()));
-
     // generate tailwind extend styles
+    const stylesGenerator = new StylesGenerator(this.adminforth.config.customization?.styles); 
     const  stylesText = JSON.stringify(stylesGenerator.mergeStyles(), null, 2).slice(1, -1);
     const safelistText = JSON.stringify(this.collectTailwindSafelist(), null, 2).slice(1, -1);
     let tailwindConfigPath = path.join(this.spaTmpPath(), 'tailwind.config.js');

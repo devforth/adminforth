@@ -1,6 +1,6 @@
 <template>
   <div class="afcl-vertical-tabs md:flex">
-    <div :class="mergeClasses('afcl-vertical-tabs-list mb-4 md:mb-0 md:me-6 md:self-start md:min-w-44 p-1 rounded-lg border border-border bg-surface', tabsClass)">
+    <div :class="mergeClasses('afcl-vertical-tabs-list mb-4 md:mb-0 md:me-6 md:self-start md:min-w-44 p-1 rounded-lg border border-lightCardBorder bg-lightCardBackground dark:border-darkCardBorder dark:bg-darkCardBackground', tabsClass)">
       <slot name="tabs-header"></slot>
       <ul class="space-y-0.5 text-sm">
         <li v-for="tab in tabs" :key="`${tab}-tab-controll`">
@@ -10,8 +10,8 @@
             @click.prevent="setActiveTab(tab)"
             class="flex items-center gap-2 w-full min-h-[34px] px-2.5 py-1.5 rounded-default transition-colors [&>svg]:shrink-0"
             :class="tab === activeTab
-              ? 'font-medium text-text-strong bg-surface-active'
-              : 'text-text-muted hover:text-text hover:bg-surface-hover [&>svg]:text-text-muted'"
+              ? 'font-medium text-lightVerticalTabsTextActive bg-lightVerticalTabsBackgroundActive dark:text-darkVerticalTabsTextActive dark:bg-darkVerticalTabsBackgroundActive'
+              : 'text-lightVerticalTabsText hover:text-lightVerticalTabsTextHover hover:bg-lightVerticalTabsBackgroundHover dark:text-darkVerticalTabsText dark:hover:text-darkVerticalTabsTextHover dark:hover:bg-darkVerticalTabsBackgroundHover [&>svg]:text-lightInputIconColor dark:[&>svg]:text-darkInputIconColor'"
             :aria-current="tab === activeTab ? 'page' : undefined"
           >
             <slot :name="`tab:${tab}`"></slot>
@@ -19,7 +19,7 @@
         </li>
       </ul>
     </div>
-    <div :class="mergeClasses('afcl-vertical-tabs-content w-full text-sm text-text-secondary', contentClass)">
+    <div :class="mergeClasses('afcl-vertical-tabs-content w-full text-sm text-lightVerticalTabsSlotText dark:text-darkVerticalTabsSlotText', contentClass)">
       <slot :name="activeTab"></slot>
     </div>
   </div>

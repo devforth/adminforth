@@ -55,12 +55,12 @@ import { IconLink, IconMonitorSmartphone } from '@iconify-prerendered/vue-lucide
 
 ```html
 <VerticalTabs
-  class="overflow-hidden rounded-xl border border-border bg-surface"
-  tabsClass="m-0 md:m-0 md:self-stretch md:w-64 shrink-0 px-3 py-4 rounded-none border-0 border-b md:border-b-0 md:border-e border-border bg-surface-hover/50"
+  class="overflow-hidden rounded-xl border border-lightCardBorder bg-lightCardBackground dark:border-darkCardBorder dark:bg-darkCardBackground"
+  tabsClass="m-0 md:m-0 md:self-stretch md:w-64 shrink-0 px-3 py-4 rounded-none border-0 border-b md:border-b-0 md:border-e border-lightCardBorder dark:border-darkCardBorder bg-lightVerticalTabsBackground dark:bg-darkVerticalTabsBackground"
   contentClass="p-5 md:ps-6"
 >
   <template #tabs-header>
-    <p class="px-2.5 pb-3 font-semibold text-text">Settings</p>
+    <p class="px-2.5 pb-3 font-semibold text-lightCardTitle dark:text-darkCardTitle">Settings</p>
   </template>
   <template #tab:accounts>
     <IconLink class="w-4 h-4" />
@@ -97,8 +97,8 @@ import { Card } from '@/afcl'
 
 ```html
 <Card>
-  <p class="text-sm text-text-muted">Total Profit</p>
-  <p class="mt-1 text-2xl font-semibold text-text">$100,000</p>
+  <p class="text-sm text-lightCardDescription dark:text-darkCardDescription">Total Profit</p>
+  <p class="mt-1 text-2xl font-semibold text-lightCardTitle dark:text-darkCardTitle">$100,000</p>
 </Card>
 ```
 

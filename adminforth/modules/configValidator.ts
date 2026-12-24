@@ -15,7 +15,6 @@ import {
   RateLimitString,
 } from "../types/Back.js";
 import { isCompositePrimaryKey } from './recordId.js';
-import { StylesGenerator } from './styleGenerator.js';
 
 import fs from 'fs';
 import path from 'path';
@@ -189,12 +188,6 @@ export default class ConfigValidator implements IConfigValidator {
       page.component.meta = meta;
     });
     
-    try {
-      new StylesGenerator(customization.styles);
-    } catch (error) {
-      errors.push(error.message);
-    }
-
     if (!customization.brandName) { //} === undefined) {
       customization.brandName = 'AdminForth';
     }

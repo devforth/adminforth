@@ -20,7 +20,7 @@
       </Button>
       <Button  
         @click="() => saveRecord()"
-        class="af-save-button h-8.5 px-3 text-on-button hover:text-on-button"
+        class="af-save-button h-8.5 px-3 text-lightCreateViewSaveButtonText hover:text-lightCreateViewSaveButtonTextHover dark:text-darkCreateViewSaveButtonText dark:hover:text-darkCreateViewSaveButtonTextHover"
         variant="primary"
         :disabled="saving || (validatingMode && !isValid) || resourceFormRef?.isValidating"
       > 

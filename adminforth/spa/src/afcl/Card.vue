@@ -1,8 +1,8 @@
 <template>
   <div v-bind="restAttrs" :class="rootClasses">
     <div v-if="title || description" class="afcl-card-header" :class="{ 'mb-4': $slots.default }">
-      <h3 v-if="title" class="afcl-card-title font-semibold tracking-tight text-text" :class="TITLE_SIZES[size]">{{ title }}</h3>
-      <p v-if="description" class="afcl-card-description mt-1 text-text-muted" :class="DESCRIPTION_SIZES[size]">{{ description }}</p>
+      <h3 v-if="title" class="afcl-card-title font-semibold tracking-tight text-lightCardTitle dark:text-darkCardTitle" :class="TITLE_SIZES[size]">{{ title }}</h3>
+      <p v-if="description" class="afcl-card-description mt-1 text-lightCardDescription dark:text-darkCardDescription" :class="DESCRIPTION_SIZES[size]">{{ description }}</p>
     </div>
     <slot></slot>
   </div>
@@ -38,8 +38,8 @@ const restAttrs = computed(() => {
 });
 
 const rootClasses = computed(() => mergeClasses(
-  'afcl-card rounded-lg bg-surface',
-  !props.hideBorder && 'border border-border',
+  'afcl-card rounded-lg bg-lightCardBackground dark:bg-darkCardBackground',
+  !props.hideBorder && 'border border-lightCardBorder dark:border-darkCardBorder',
   PADDINGS[props.size],
   attrs.class as ClassNameValue,
 ));

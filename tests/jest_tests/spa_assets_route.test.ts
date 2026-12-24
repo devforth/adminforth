@@ -13,7 +13,7 @@ mkdirSync(path.join(serveDir, 'assets', 'plugins'), { recursive: true });
 writeFileSync(path.join(serveDir, 'assets', 'app.js'), 'ok');
 
 const server = new ExpressServer({
-  config: { baseUrl: '', customization: { brandName: 'Test', styles: { colors: { primary: '#1a56db' } } } },
+  config: { baseUrl: '', customization: { brandName: 'Test' } },
   runningHotReload: false,
   codeInjector: { getServeDir: () => serveDir },
 } as any) as any;

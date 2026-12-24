@@ -1,6 +1,6 @@
 <template>
   <div class="afcl-datepicker" :class="{ 'opacity-50': readonly }">
-    <label v-if="label" :for="dateInputId" class="block mb-2 text-sm font-medium text-text">{{ label }}</label>
+    <label v-if="label" :for="dateInputId" class="block mb-2 text-sm font-medium text-lightDatePickerButtonText dark:text-darkDatePickerButtonText">{{ label }}</label>
     <div class="flex flex-wrap gap-1.5">
       <DateField
         v-if="fieldsType !== 'time'"

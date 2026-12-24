@@ -8,7 +8,6 @@ import { randomUUID } from 'node:crypto';
  */
 export const admin = new AdminForth({
   baseUrl: '',
-  customization: { styles: { colors: { primary: '#1a56db' } } },
   auth: {
     usersResourceId: 'adminuser',
     usernameField: 'email',

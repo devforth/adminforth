@@ -1,5 +1,5 @@
 <template>
-  <div class="relative flex items-center justify-center min-h-screen bg-page w-full h-screen"
+  <div class="relative flex items-center justify-center min-h-screen bg-lightHtml dark:bg-darkHtml w-full h-screen"
     :style="coreStore.config?.loginBackgroundImage && backgroundPosition === 'over' ? {
       'background-image': 'url(' + loadFile(coreStore.config?.loginBackgroundImage) + ')',
       'background-size': 'cover',
@@ -35,7 +35,7 @@
             <!-- dropdowns of the injections (the language select) open past the card edge;
                  the card has no footer whose corners the panel would have to clip -->
             <DialogPanel
-              class="af-login-popup af-login-modal-content max-w-none overflow-visible bg-surface"
+              class="af-login-popup af-login-modal-content max-w-none overflow-visible bg-lightLoginViewBackground dark:bg-darkLoginViewBackground"
               :error="error"
               :classes="{
                 header: 'af-login-modal-header',
@@ -52,13 +52,13 @@
                         @update:setLoginParam="setLoginParam"
                       />
                     </template>
-                    <p v-else class="text-lg leading-6 font-semibold text-text">
+                    <p v-else class="text-lg leading-6 font-semibold text-lightLoginViewTextColor dark:text-darkLoginViewTextColor">
                       {{ $t('Sign in to') }} {{ coreStore.config?.brandName }}
                     </p>
                 </template>
                 <form class="space-y-4" @submit.prevent>
                         <div>
-                            <label for="username" class="block mb-2 text-sm font-medium text-text">{{ $t('Your') }} {{ coreStore.config?.usernameFieldName?.toLowerCase() }}</label>
+                            <label for="username" class="block mb-2 text-sm font-medium text-lightLoginViewTextColor dark:text-darkLoginViewTextColor">{{ $t('Your') }} {{ coreStore.config?.usernameFieldName?.toLowerCase() }}</label>
                             <Input 
                               v-model="username"
                               autocomplete="username"  
@@ -71,7 +71,7 @@
                               placeholder="name@company.com" required />
                         </div>
                         <div class="">
-                            <label for="password" class="block mb-2 text-sm font-medium text-text">{{ $t('Your password') }}</label>
+                            <label for="password" class="block mb-2 text-sm font-medium text-lightLoginViewTextColor dark:text-darkLoginViewTextColor">{{ $t('Your password') }}</label>
                             <Input 
                               v-model="password"
                               ref="passwordInput"
@@ -101,7 +101,7 @@
                         />
                         
                         <div v-if="coreStore.config?.loginPromptHTML"
-                          class="flex items-center p-4 mb-4 text-sm text-text-secondary rounded-lg bg-surface-hover/50" role="alert"
+                          class="flex items-center p-4 mb-4 text-sm text-lightLoginViewPromptText rounded-lg bg-lightLoginViewPromptBackground dark:bg-darkLoginViewPromptBackground dark:text-darkLoginViewPromptText" role="alert"
                         >
                           <IconInfo class="shrink-0 w-4 h-4 me-3" />
                           <span class="sr-only">{{ $t('Info') }}</span>

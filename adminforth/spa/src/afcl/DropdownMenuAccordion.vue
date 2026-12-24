@@ -12,7 +12,7 @@
       {{ label }}
       <template #suffix>
         <IconChevronDown
-          class="w-4 h-4 text-text-muted transition-transform duration-150"
+          class="w-4 h-4 text-lightInputIconColor dark:text-darkInputIconColor transition-transform duration-150"
           :class="isOpen && 'rotate-180'"
         />
       </template>

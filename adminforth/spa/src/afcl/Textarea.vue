@@ -1,7 +1,7 @@
 <template>
   <textarea
     ref="input"
-    class="afcl-textarea bg-surface border border-border-control text-text placeholder-text-faint text-sm leading-5 rounded-default block w-full px-2.5 py-2 shadow-customLight hover:border-border-control-hover focus:outline-hidden focus:ring-[3px] focus:ring-ring focus:border-primary transition-colors"
+    class="afcl-textarea bg-lightInputBackground border border-lightInputBorder text-lightInputText placeholder-lightInputPlaceholderText text-sm leading-5 rounded-default block w-full px-2.5 py-2 shadow-customLight hover:border-lightInputBorderHover dark:hover:border-darkInputBorderHover dark:bg-darkInputBackground dark:border-darkInputBorder dark:placeholder-darkInputPlaceholderText dark:text-darkInputText dark:border-darkInputBorder focus:outline-hidden focus:ring-[3px] focus:ring-lightInputFocusRing focus:border-lightInputFocusBorder dark:focus:ring-darkInputFocusRing dark:focus:border-darkInputFocusBorder transition-colors"
     :class="`${readonly ? 'opacity-50' : ''} ${isIos ? 'text-md' : 'text-sm'}`"
     :placeholder="placeholder"
     :value="modelValue"

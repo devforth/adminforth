@@ -56,7 +56,7 @@
           <component
             v-if="action.icon"
             :is="getIcon(action.icon)"
-            class="w-4 h-4 text-text-muted"
+            class="w-4 h-4 text-lightInputIconColor dark:text-darkInputIconColor"
           />
           {{ $t(action.name) }}
         </span>

@@ -14,48 +14,60 @@ export const buttonBaseStyles = `
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary: `
-    text-on-button bg-button border-button
-    focus-visible:ring-ring
+    text-lightButtonsText bg-lightButtonsBackground border-lightButtonsBorder
+    focus-visible:ring-lightButtonFocusRing
+
+    dark:text-darkButtonsText dark:bg-darkButtonsBackground dark:border-darkButtonsBorder
+    dark:focus-visible:ring-darkButtonFocusRing
   `,
 
   secondary: `
-    text-text bg-surface border-border-control
-    focus-visible:ring-ring
+    text-lightSecondaryContrast/90 bg-lightSecondary border-lightSecondaryContrast/[0.17]
+    focus-visible:ring-lightFocusRing
+
+    dark:text-darkSecondaryContrast/80 dark:bg-darkSecondary dark:border-darkSecondaryContrast/[0.17]
+    dark:focus-visible:ring-darkFocusRing
   `,
 
   danger: `
-    text-on-danger
-    bg-danger-9
-    focus-visible:ring-danger-6
+    text-lightAcceptModalConfirmButtonText dark:text-darkAcceptModalConfirmButtonText
+    bg-lightAcceptModalConfirmButtonBackground dark:bg-darkAcceptModalConfirmButtonBackground
+    focus-visible:ring-lightAcceptModalConfirmButtonFocus dark:focus-visible:ring-darkAcceptModalConfirmButtonFocus
     border-transparent
   `,
 
   // a quieter destructive action which sits next to secondary buttons, e.g. Remove on a card
   'danger-soft': `
-    text-danger bg-surface border-danger-6 focus-visible:ring-danger/20 dark:focus-visible:ring-danger/30
+    text-lightDanger bg-lightSecondary border-lightDangerBorder focus-visible:ring-lightDanger/20
+    dark:text-darkDanger dark:bg-darkSecondary dark:border-darkDangerBorder dark:focus-visible:ring-darkDanger/30
   `,
 
   ghost: `
-    bg-transparent border-transparent text-text-muted focus-visible:ring-ring
+    bg-transparent border-transparent text-lightInputIconColor focus-visible:ring-lightFocusRing
+    dark:text-darkInputIconColor dark:focus-visible:ring-darkFocusRing
   `,
 };
 
 // kept apart so a disabled button gets no hover feedback
 const variantHoverStyles: Record<ButtonVariant, string> = {
   primary: `
-    hover:bg-button-hover hover:border-button-hover
+    hover:bg-lightButtonsHover hover:border-lightButtonsBorderHover
+    dark:hover:bg-darkButtonsHover dark:hover:border-darkButtonsBorderHover
   `,
   secondary: `
-    hover:bg-surface-hover hover:text-text-strong
+    hover:bg-lightSecondaryDarken hover:text-lightSecondaryContrast
+    dark:hover:bg-darkSecondaryLighten dark:hover:text-darkSecondaryContrast
   `,
   danger: `
-    hover:bg-danger-10 hover:border-transparent
+    hover:bg-lightAcceptModalConfirmButtonBackgroundHover hover:border-transparent
+    dark:hover:bg-darkAcceptModalConfirmButtonBackgroundHover
   `,
   'danger-soft': `
-    hover:bg-danger-soft
+    hover:bg-lightDangerSoft dark:hover:bg-darkDangerSoft
   `,
   ghost: `
-    hover:bg-surface-hover hover:text-text
+    hover:bg-lightSecondaryDarken hover:text-lightInputText
+    dark:hover:bg-darkSecondaryLighten dark:hover:text-darkInputText
   `,
 };
 

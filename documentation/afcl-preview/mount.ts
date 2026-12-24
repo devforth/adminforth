@@ -40,7 +40,7 @@ function exampleRoot(example: Component) {
       useShadowRoot()!.append(teleportTarget);
       provide(AFCL_TELEPORT_TARGET, teleportTarget);
       return () => h('div', {
-        class: 'bg-page text-text-secondary antialiased p-4 sm:p-6',
+        class: 'bg-lightHtml text-lightListTableText dark:bg-darkHtml dark:text-darkListTableText antialiased p-4 sm:p-6',
         style: { borderRadius: 'inherit' },
       }, h(example));
     },

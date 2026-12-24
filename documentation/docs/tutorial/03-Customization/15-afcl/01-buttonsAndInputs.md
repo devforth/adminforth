@@ -411,7 +411,7 @@ import { IconSearch } from '@iconify-prerendered/vue-lucide'
 ```html
 <Input type="text" class="w-full">
   <template #rightIcon>
-    <IconSearch class="w-4 h-4 text-text-muted" />
+    <IconSearch class="w-4 h-4 text-lightInputIconColor dark:text-darkInputIconColor" />
   </template>
 </Input>
 ```

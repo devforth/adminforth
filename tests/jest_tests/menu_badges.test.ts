@@ -29,7 +29,6 @@ const hiddenBadge = jest.fn(async () => 2);
 delete (globalThis as any).adminforth;
 const app = new AdminForth({
   baseUrl: '',
-  customization: { styles: { colors: { primary: '#1a56db' } } },
   auth: {
     usersResourceId: 'users',
     usernameField: 'email',

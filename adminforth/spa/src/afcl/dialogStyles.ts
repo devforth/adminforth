@@ -2,7 +2,7 @@
 // `max-sm:` keeps the width classes an app passes to Dialog/Modal in charge on desktop
 export const dialogPanelClasses = `
   relative mt-auto sm:mb-auto rounded-xl
-  bg-surface shadow-popover dark:shadow-darkPopover
+  bg-lightDialogBackgorund dark:bg-darkDialogBackgorund shadow-popover dark:shadow-darkPopover
   max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:rounded-t-2xl max-sm:pb-[env(safe-area-inset-bottom)]
 `;
 
@@ -10,6 +10,6 @@ export const dialogPanelClasses = `
 export const dialogFooterClasses = `
   flex flex-col-reverse gap-2 px-5 pb-5
   sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:py-3 sm:rounded-b-xl
-  sm:border-t sm:border-border
-  sm:bg-surface-hover/50
+  sm:border-t sm:border-lightDialogBreakLine sm:dark:border-darkDialogBreakLine
+  sm:bg-lightFormHeading sm:dark:bg-darkFormHeading
 `;

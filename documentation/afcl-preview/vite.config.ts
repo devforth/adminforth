@@ -17,12 +17,10 @@ const spaSrc = path.join(spaDir, 'src');
 const afclDir = path.join(spaSrc, 'afcl');
 const stubs = path.join(previewDir, 'stubs.ts');
 
-const stylesGenerator = new StylesGenerator({ colors: { primary: '#1a56db' } }); // the color of a new app
-// the default theme of an app, as codeInjector writes it for an app; the dark class is on the custom element of an example
-fs.writeFileSync(path.join(previewDir, 'palette.generated.css'), stylesGenerator.colorsCss(':host(.dark)'));
+// @config of preview.css needs a file: the default theme of an app, as codeInjector writes it for an app
 fs.writeFileSync(path.join(previewDir, 'tailwind.config.mjs'), `export default ${JSON.stringify({
   content: [`${spaSrc}/{afcl,components}/**/*.{vue,ts}`, `${previewDir}/{mount.ts,examples/*.vue}`],
-  theme: { extend: stylesGenerator.mergeStyles() },
+  theme: { extend: new StylesGenerator({}).mergeStyles() },
 })};\n`);
 
 const PREVIEW_RE = /<AfclPreview id="([^"]+)"[^>]*>([\s\S]*?)<\/AfclPreview>/g;

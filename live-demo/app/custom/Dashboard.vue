@@ -1,6 +1,6 @@
 <template>
   <!-- ApexCharts takes colors as values, so the grid and the axis labels get the tokens from here -->
-  <div class="@container p-4 [&_.apexcharts-gridline]:stroke-border [&_.apexcharts-text]:fill-text-muted">
+  <div class="@container p-4 [&_.apexcharts-gridline]:stroke-lightCardBorder dark:[&_.apexcharts-gridline]:stroke-darkCardBorder [&_.apexcharts-text]:fill-lightCardDescription dark:[&_.apexcharts-text]:fill-darkCardDescription">
     <PageHeader :title="$t('Dashboard')" class="mb-6" />
 
     <div v-if="data" class="grid grid-cols-1 gap-4 @xl:grid-cols-2 @5xl:grid-cols-6">
@@ -37,8 +37,8 @@
           <div class="relative w-36 shrink-0">
             <PieChart :data="apartsCountsByRooms" :options="pieOptions('donut')" />
             <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <span class="text-sm font-semibold tabular-nums text-text">{{ NUMBER.format(data.totalSquareMeters) }} m²</span>
-              <span class="text-xs text-text-muted">{{ $t('Total square') }}</span>
+              <span class="text-sm font-semibold tabular-nums text-lightCardTitle dark:text-darkCardTitle">{{ NUMBER.format(data.totalSquareMeters) }} m²</span>
+              <span class="text-xs text-lightCardDescription dark:text-darkCardDescription">{{ $t('Total square') }}</span>
             </div>
           </div>
           <ul :class="LEGEND_CLASS">
@@ -55,7 +55,7 @@
         <h3 :class="TITLE_CLASS">{{ $t('Unlisted vs Listed price') }}</h3>
         <dl class="flex flex-wrap gap-x-8 gap-y-2">
           <div v-for="total in priceTotals" :key="total.label">
-            <dt class="flex items-center gap-1.5 text-xs text-text-muted">
+            <dt class="flex items-center gap-1.5 text-xs text-lightCardDescription dark:text-darkCardDescription">
               <span class="h-0.5 w-3 rounded-full" :style="{ backgroundColor: total.color }"></span>
               {{ total.label }}
             </dt>
@@ -75,7 +75,7 @@
       <Card size="md" :class="[TILE_CLASS, '@xl:col-span-2 @5xl:col-span-3']">
         <dl class="flex flex-wrap gap-x-8 gap-y-2">
           <div v-for="total in countTotals" :key="total.label">
-            <dt class="flex items-center gap-1.5 text-xs text-text-muted">
+            <dt class="flex items-center gap-1.5 text-xs text-lightCardDescription dark:text-darkCardDescription">
               <span class="h-2 w-2 rounded-xs" :style="{ backgroundColor: total.color }"></span>
               {{ total.label }}
             </dt>
@@ -119,10 +119,10 @@ type DashboardData = {
 
 // title and value of a chart tile, see the Charts board in adminforth/design/system.html
 const TILE_CLASS = 'flex min-w-0 flex-col gap-3';
-const TITLE_CLASS = 'text-xs font-medium text-text-muted';
-const VALUE_CLASS = 'text-xl font-semibold tracking-tight tabular-nums text-text';
-const LEGEND_CLASS = 'flex min-w-0 flex-1 flex-col gap-1.5 text-xs text-text-muted';
-const LEGEND_VALUE_CLASS = 'ml-auto font-medium tabular-nums text-text';
+const TITLE_CLASS = 'text-xs font-medium text-lightCardDescription dark:text-darkCardDescription';
+const VALUE_CLASS = 'text-xl font-semibold tracking-tight tabular-nums text-lightCardTitle dark:text-darkCardTitle';
+const LEGEND_CLASS = 'flex min-w-0 flex-1 flex-col gap-1.5 text-xs text-lightCardDescription dark:text-darkCardDescription';
+const LEGEND_VALUE_CLASS = 'ml-auto font-medium tabular-nums text-lightCardTitle dark:text-darkCardTitle';
 
 const NUMBER = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 const USD = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });

@@ -62,9 +62,14 @@ export const admin = new AdminForth({
     emptyFieldPlaceholder: '-',
     styles: {
       colors: {
-        primary: '#1a56db',
-        light: { sidebar: { main: '#f9fafb', text: '#213045' } },
-        dark: { sidebar: { main: '#1f2937', text: '#9ca3af' } },
+        light: {
+          primary: '#1a56db',
+          sidebar: { main: '#f9fafb', text: '#213045' },
+        },
+        dark: {
+          primary: '#82ACFF',
+          sidebar: { main: '#1f2937', text: '#9ca3af' },
+        }
       }
     },
   },

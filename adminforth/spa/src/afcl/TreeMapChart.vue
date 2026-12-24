@@ -131,10 +131,10 @@ onUnmounted(() => {
   /* the light apexcharts tooltip has a white background but no text color, so in the dark theme
      it inherits the light page text; the tooltip is an ink layer and takes the Tooltip tokens */
   .apexcharts-tooltip.apexcharts-theme-light {
-    @apply border-none rounded-md text-on-ink bg-ink shadow-popover dark:shadow-darkPopover;
+    @apply border-none rounded-md text-lightTooltipText bg-lightTooltipBackground shadow-popover dark:text-darkTooltipText dark:bg-darkTooltipBackground dark:shadow-darkPopover;
 
     .apexcharts-tooltip-title {
-      @apply bg-transparent border-b-on-ink/10;
+      @apply bg-transparent border-b-lightTooltipText/10 dark:border-b-darkTooltipText/10;
     }
   }
 }

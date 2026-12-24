@@ -5,12 +5,12 @@
         {{ code[i - 1] }}
         <span
           v-if="i - 1 === activeIndex && !code[i - 1]"
-          class="afcl-code-input-caret w-px h-6 bg-text animate-pulse"
+          class="afcl-code-input-caret w-px h-6 bg-lightInputText dark:bg-darkInputText animate-pulse"
         />
       </div>
       <span
         v-if="isGroupEnd(i)"
-        class="afcl-code-input-separator w-3 h-0.5 shrink-0 rounded-full bg-border-control"
+        class="afcl-code-input-separator w-3 h-0.5 shrink-0 rounded-full bg-lightInputBorder dark:bg-darkInputBorder"
         aria-hidden="true"
       />
     </template>
@@ -104,13 +104,14 @@ function cellClasses(index: number) {
   const isActive = index === activeIndex.value;
   return [
     'afcl-code-input-cell flex items-center justify-center w-11 h-12 shrink-0 rounded-default border',
-    'bg-surface text-xl font-medium tabular-nums text-text shadow-customLight transition-[border-color,box-shadow]',
+    'bg-lightInputBackground text-xl font-medium tabular-nums text-lightInputText shadow-customLight transition-[border-color,box-shadow]',
+    'dark:bg-darkInputBackground dark:text-darkInputText',
     props.invalid
-      ? 'border-danger'
-      : 'border-border-control',
+      ? 'border-lightDanger dark:border-darkDanger'
+      : 'border-lightInputBorder dark:border-darkInputBorder',
     isActive && (props.invalid
-      ? 'ring-[3px] ring-danger/20 dark:ring-danger/30'
-      : 'border-primary ring-[3px] ring-ring'),
+      ? 'ring-[3px] ring-lightDanger/20 dark:ring-darkDanger/30'
+      : 'border-lightInputFocusBorder ring-[3px] ring-lightInputFocusRing dark:border-darkInputFocusBorder dark:ring-darkInputFocusRing'),
   ];
 }
 

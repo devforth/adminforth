@@ -5,9 +5,9 @@
         ? { href: item.url }
         : { to: item.url || { name: item.resourceId ? 'resource-list' : item.path, params: item.resourceId ? { resourceId: item.resourceId }: {} } }"
       :target="item.isOpenInNewTab ? '_blank' : '_self'"
-      class="af-menu-link flex group relative items-center py-1.5 text-sidebar-text rounded-default transition-colors duration-150 ease-in-out"
+      class="af-menu-link flex group relative items-center py-1.5 text-lightSidebarText dark:text-darkSidebarText rounded-default transition-colors duration-150 ease-in-out"
       :class="{
-        'hover:bg-sidebar-text/5 hover:text-sidebar-text-strong active:bg-sidebar-text/10': !['divider', 'gap', 'heading'].includes(item.type),
+        'hover:bg-lightSidebarItemHover hover:text-lightSidebarTextHover dark:hover:bg-darkSidebarItemHover dark:hover:text-darkSidebarTextHover active:bg-lightSidebarItemActive dark:active:bg-darkSidebarItemActive': !['divider', 'gap', 'heading'].includes(item.type),
         'pl-2.5 pr-3': isChild && !isSidebarIconOnly && !isSidebarHovering,
         'pl-6 pr-3': isChild && isSidebarIconOnly && isSidebarHovering,
         'w-full': !isSidebarIconOnly || isSidebarHovering,
@@ -15,16 +15,16 @@
         'pl-4 pr-3': !isChild && isSidebarIconOnly && isSidebarHovering,
         'h-9': isSidebarIconOnly,
         'w-10 ml-1 px-3': isSidebarIconOnly && !isSidebarHovering,
-        'bg-sidebar-text/10 text-sidebar-text-strong font-medium': isItemActive(item)
+        'bg-lightSidebarItemActive text-lightSidebarTextActive font-medium dark:bg-darkSidebarItemActive dark:text-darkSidebarTextActive': isItemActive(item)
       }"
   >
     <component v-if="item.icon" :is="getIcon(item.icon)"
-      class="min-w-4 w-4 h-4 group-hover:text-sidebar-text transition-colors duration-150 ease-in-out"
-      :class="isItemActive(item) ? 'text-sidebar-text' : 'text-sidebar-text/75'"
+      class="min-w-4 w-4 h-4 text-lightSidebarIcons dark:text-darkSidebarIcons group-hover:text-lightSidebarIconsHover dark:group-hover:text-darkSidebarIconsHover transition-colors duration-150 ease-in-out"
+      :class="{ 'text-lightSidebarIconsHover dark:text-darkSidebarIconsHover': isItemActive(item) }"
     >
     </component>
     <IconFileImage v-else-if="!isChild || isSidebarIconOnly"
-      class="min-w-4 w-4 h-4 text-sidebar-text/75 group-hover:text-sidebar-text transition-colors duration-150 ease-in-out"
+      class="min-w-4 w-4 h-4 text-lightSidebarIcons dark:text-darkSidebarIcons group-hover:text-lightSidebarIconsHover dark:group-hover:text-darkSidebarIconsHover transition-colors duration-150 ease-in-out"
     />
     <div 
       class="overflow-hidden block ms-3 pr-4 text-left rtl:text-right transition-all duration-200 ease-in-out"
@@ -46,19 +46,19 @@
     </div>
     <span class="absolute flex items-center justify-center right-1 top-1/2 -translate-y-1/2" v-if="(item.badge || item.badge === 0) && showExpandedBadge ">
       <Tooltip v-if="item.badgeTooltip">
-        <div class="af-badge inline-flex items-center justify-center h-5 px-1.5 ms-2 text-[11px] font-medium tabular-nums rounded-full bg-primary 
-        fill-on-primary text-on-primary min-w-5 max-w-12">{{ item.badge }}</div>
+        <div class="af-badge inline-flex items-center justify-center h-5 px-1.5 ms-2 text-[11px] font-medium tabular-nums rounded-full bg-lightAnnouncementBG dark:bg-darkAnnouncementBG 
+        fill-lightAnnouncementText dark:fill-darkAnnouncementText text-lightAnnouncementText dark:text-darkAnnouncementText min-w-5 max-w-12">{{ item.badge }}</div>
         <template #tooltip>
           {{ item.badgeTooltip }}
         </template>
       </Tooltip>
       <template v-else>
-        <div class="af-badge inline-flex items-center justify-center h-5 px-1.5 ms-2 text-[11px] font-medium tabular-nums rounded-full bg-primary 
-        fill-on-primary text-on-primary min-w-5 max-w-12">{{ item.badge }}</div>
+        <div class="af-badge inline-flex items-center justify-center h-5 px-1.5 ms-2 text-[11px] font-medium tabular-nums rounded-full bg-lightAnnouncementBG dark:bg-darkAnnouncementBG 
+        fill-lightAnnouncementText dark:fill-darkAnnouncementText text-lightAnnouncementText dark:text-darkAnnouncementText min-w-5 max-w-12">{{ item.badge }}</div>
       </template>
     </span>
-    <div v-if="(item.badge || item.badge === 0) && isSidebarIconOnly && !isSidebarHovering"  class="af-badge absolute right-0.5 bottom-1 -translate-y-1/2 inline-flex items-center justify-center h-2 w-2 text-sm font-medium rounded-full bg-primary 
-      fill-on-primary text-on-primary">
+    <div v-if="(item.badge || item.badge === 0) && isSidebarIconOnly && !isSidebarHovering"  class="af-badge absolute right-0.5 bottom-1 -translate-y-1/2 inline-flex items-center justify-center h-2 w-2 text-sm font-medium rounded-full bg-lightAnnouncementBG dark:bg-darkAnnouncementBG 
+      fill-lightAnnouncementText dark:fill-darkAnnouncementText text-lightAnnouncementText dark:text-darkAnnouncementText">
     </div>
   </component>
 </template>

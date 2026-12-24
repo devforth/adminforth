@@ -36,7 +36,7 @@
       disableTogleOfSelectedItem
     >
       <template #extra-item v-if="columnLoadingState && columnLoadingState[column.name]?.loading">
-        <div class="text-center text-text-faint py-2 flex items-center justify-center gap-2">
+        <div class="text-center text-lightDropdownButtonsPlaceholderText dark:text-darkDropdownButtonsPlaceholderText py-2 flex items-center justify-center gap-2">
           <Spinner class="w-4 h-4" />
           {{ $t('Loading...') }}
         </div>
@@ -159,7 +159,7 @@
       class="h-6 inset-y-2 right-0 flex items-center px-2 pt-4 z-index-100 focus:outline-hidden"
       @click="$emit('delete')"
     >
-      <IconTrash2 class="w-4 h-4 text-text-muted hover:text-text"/>
+      <IconTrash2 class="w-4 h-4 text-lightInputIconColor hover:text-lightInputText dark:text-darkInputIconColor dark:hover:text-darkInputText"/>
     </button>
     <button
       v-else-if="column.masked"
@@ -167,8 +167,8 @@
       @click="$emit('update:unmasked')"
       class="h-6 inset-y-2 right-0 flex items-center px-2 pt-4 z-index-100 focus:outline-hidden"
     >
-      <IconEye class="w-4 h-4 text-text-muted hover:text-text"  v-if="!unmasked[column.name]"/>
-      <IconEyeOff class="w-4 h-4 text-text-muted hover:text-text" v-else />
+      <IconEye class="w-4 h-4 text-lightInputIconColor hover:text-lightInputText dark:text-darkInputIconColor dark:hover:text-darkInputText"  v-if="!unmasked[column.name]"/>
+      <IconEyeOff class="w-4 h-4 text-lightInputIconColor hover:text-lightInputText dark:text-darkInputIconColor dark:hover:text-darkInputText" v-else />
     </button>
   </div>
 </template>

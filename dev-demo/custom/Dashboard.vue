@@ -2,13 +2,13 @@
   <!-- columns follow the width of the page content, not of the screen: the sidebar and the agent panel take part of it -->
   <div class="@container flex flex-col gap-4 p-4">
     <div class="flex min-h-9 flex-wrap items-center justify-between gap-4">
-      <h1 class="text-xl font-semibold tracking-tight text-text">
+      <h1 class="text-xl font-semibold tracking-tight text-lightBreadcrumbsText dark:text-darkBreadcrumbsText">
         {{ t('Dev demo dashboard') }}
       </h1>
       <dl v-if="dashboard" class="flex flex-wrap gap-x-6 gap-y-1 text-sm">
         <div v-for="metric in operationalMetrics" :key="metric.label" class="flex gap-2">
-          <dt class="text-text-muted">{{ metric.label }}</dt>
-          <dd class="font-semibold tabular-nums text-text">{{ metric.value }}</dd>
+          <dt class="text-lightCardDescription dark:text-darkCardDescription">{{ metric.label }}</dt>
+          <dd class="font-semibold tabular-nums text-lightCardTitle dark:text-darkCardTitle">{{ metric.value }}</dd>
         </div>
       </dl>
     </div>
@@ -21,10 +21,10 @@
           v-for="card in summaryCards"
           :key="card.label"
           size="md"
-          class="text-sm text-text-muted"
+          class="text-sm text-lightCardDescription dark:text-darkCardDescription"
         >
           <p>{{ card.label }}</p>
-          <p class="my-1 text-2xl font-semibold tabular-nums tracking-tight text-text">{{ card.value }}</p>
+          <p class="my-1 text-2xl font-semibold tabular-nums tracking-tight text-lightCardTitle dark:text-darkCardTitle">{{ card.value }}</p>
           <p>{{ card.helper }}</p>
         </Card>
       </div>

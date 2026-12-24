@@ -16,7 +16,6 @@ function appWithDefaultFilters(defaultFilters: any[]) {
   delete (globalThis as any).adminforth;
   return new AdminForth({
     baseUrl: '',
-    customization: { styles: { colors: { primary: '#1a56db' } } },
     auth: {
       usersResourceId: 'adminuser',
       usernameField: 'email',

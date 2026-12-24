@@ -15,7 +15,7 @@
         :to="nextRecordRoute ?? $route"
         @click="handleNextClick()"
         :class="!nextRecordRoute ? 'opacity-50 pointer-events-none cursor-not-allowed' : ''"
-        class="h-8.5 text-text px-3"
+        class="h-8.5 text-lightListViewButtonText dark:text-darkListViewButtonText px-3"
         variant="secondary"
       >
         <Spinner v-if="isFetchingNextPage" class="w-4 h-4" />
@@ -40,7 +40,7 @@
               <component 
                 v-if="action.icon && !actionLoadingStates[action.id!]" 
                 :is="getIcon(action.icon)" 
-                class="w-4 h-4 text-text-muted"
+                class="w-4 h-4 text-lightInputIconColor dark:text-darkInputIconColor"
               />
               <Spinner
                 v-if="actionLoadingStates[action.id!]"
@@ -69,7 +69,7 @@
       </LinkButton>
 
       <Button v-if="coreStore?.resourceOptions?.allowedActions?.delete"  @click="deleteRecord"
-        class="h-8.5 af-delete-button px-3 text-danger hover:text-danger focus-visible:z-10"
+        class="h-8.5 af-delete-button px-3 text-lightInputErrorColor hover:text-lightInputErrorColor focus-visible:z-10 dark:text-darkInputErrorColor dark:hover:text-darkInputErrorColor"
         variant="secondary"  
       >
         <IconTrash2 class="w-4 h-4" />
@@ -96,10 +96,10 @@
     <div 
       v-if="loading" 
       role="status" 
-      class="animate-pulse overflow-x-auto shadow-resourseFormShadow dark:shadow-darkResourseFormShadow rounded-lg overflow-hidden border border-border bg-surface"
+      class="animate-pulse overflow-x-auto shadow-resourseFormShadow dark:shadow-darkResourseFormShadow rounded-lg overflow-hidden border border-lightFormBorder dark:border-darkFormBorder bg-lightShowTablesBodyBackground dark:bg-darkShowTablesBodyBackground"
     >
       <div v-if="groups && groups.length > 0" class="px-5 pt-5 pb-2">
-        <div class="h-3 bg-surface-active rounded-full w-32"></div>
+        <div class="h-3 bg-lightSkeletonBackgroundColor dark:bg-darkSkeletonBackgroundColor rounded-full w-32"></div>
       </div>
 
       <table class="w-full text-sm text-left table-fixed border-collapse">
@@ -107,7 +107,7 @@
           <col class="md:w-56">
           <col>
         </colgroup>
-        <tbody class="divide-y divide-border">
+        <tbody class="divide-y divide-lightShowTableBodyBorder dark:divide-darkShowTableBodyBorder">
           <tr
             v-for="i in skeletonRowsCount"
             :key="i"
@@ -115,13 +115,13 @@
           >
             <td class="px-5 pt-2.5 pb-0 md:pb-2.5 block md:table-cell">
               <div class="flex items-center h-5">
-                <div class="h-2.5 bg-surface-active rounded-full w-24"></div>
+                <div class="h-2.5 bg-lightSkeletonBackgroundColor dark:bg-darkSkeletonBackgroundColor rounded-full w-24"></div>
               </div>
             </td>
 
             <td class="px-5 pt-1 pb-2.5 md:pt-2.5 block md:table-cell">
               <div class="flex items-center h-5">
-                <div class="h-2.5 bg-surface-active rounded-full w-full max-w-[280px]"></div>
+                <div class="h-2.5 bg-lightSkeletonBackgroundColor dark:bg-darkSkeletonBackgroundColor rounded-full w-full max-w-[280px]"></div>
               </div>
             </td>
           </tr>
@@ -162,7 +162,7 @@
     </template>
     </div>
 
-    <div v-else class="text-center text-sm text-text-muted mt-10">
+    <div v-else class="text-center text-sm text-lightListTablePaginationHelpText dark:text-darkListTablePaginationHelpText mt-10">
       {{ $t('Ooops. Record not found') }}
     </div>
 

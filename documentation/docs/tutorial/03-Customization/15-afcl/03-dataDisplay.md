@@ -593,7 +593,7 @@ import { ZoomableImage } from '@/afcl'
 <ZoomableImage
   src="/img/preview_light.png"
   alt="AdminForth admin panel"
-  class="max-w-64 rounded-default border border-border"
+  class="max-w-64 rounded-default border border-lightListBorder dark:border-darkListBorder"
 />
 ```
 
