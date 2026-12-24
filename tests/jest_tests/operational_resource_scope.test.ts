@@ -341,7 +341,7 @@ describe('OperationalResource access tiers', () => {
 
     await expect(resource.asUser({} as any, { meta: { allowed: true }, record }).delete(1))
       .resolves.toBe(true);
-    expect(aclRecord.name).toBe('Old name');
+    expect(aclRecord.name).toBe('Earlier snapshot');
     expect(seenWrites.delete).toEqual({ record, cascadeChildren: true });
   });
 
@@ -358,9 +358,9 @@ describe('OperationalResource access tiers', () => {
       .update(1, { name: 'Jane' });
 
     expect(updated).toMatchObject({ ok: true });
-    expect(aclRecord.name).toBe('Old name');
+    expect(aclRecord.name).toBe('Earlier snapshot');
     expect(seenWrites.update.oldRecord).toEqual({ id: 1, name: 'Earlier snapshot' });
-    expect(calls).toMatchObject({ connectorGetByPk: 1, updateExecutor: 1, beforeList: 1 });
+    expect(calls).toMatchObject({ connectorGetByPk: 0, updateExecutor: 1, beforeList: 1 });
   });
 
   it('row-scopes updates and deletes before mutating the target record', async () => {

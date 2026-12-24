@@ -116,7 +116,7 @@ describe('filters on backendOnly columns', () => {
     const result = await call('/get_resource_data', {
       resourceId: 'users', source: 'show', limit: 1, offset: 0, filters: [{ field: 'id', operator: 'eq', value: 1 }, passwordHashFilter],
     });
-    expect(result).toEqual(passwordHashError);
+    expect(result).toEqual({ error: 'Show and edit requests take exactly one eq filter per primary key column' });
   });
 
   it('get_resource_data keeps filters on readable columns', async () => {

@@ -12,9 +12,13 @@ export default {
   columns: [
     ...cars_sl.columns
       .filter(c => c.name !== "mileage" && c.name !== "photos" && c.name !== "generated_promo_picture")
-      .map((column) => column.name === 'model'
-        ? { ...column, listCssClass: 'text-lightPrimary dark:text-darkPrimary' }
-        : column),
+      .map((column) => {
+        if (column.name === 'model') {
+          return { ...column, listCssClass: 'text-lightPrimary dark:text-darkPrimary' };
+        }
+        // the import tests set ids of new records
+        return column.name === 'id' ? { ...column, allowModifyWhenNotShowInCreate: true } : column;
+      }),
     {
       name: "mileage",
       type: "number",
