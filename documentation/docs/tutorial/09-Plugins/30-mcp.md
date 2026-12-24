@@ -146,7 +146,7 @@ The plugin adds **MCP Settings** under the user profile. **Connect agent** opens
 
 ## OAuth sign-in
 
-When an agent calls the MCP endpoint without a token, the server answers `401` with a `WWW-Authenticate` header that leads the agent to the OAuth metadata. The agent then opens the browser on the consent page `/mcp-authorize`. If the user is not logged in, AdminForth shows its login page first, including two-factor authentication if it is enabled, and returns to the consent page. The consent page has two steps: first the user sees which client asks to connect and where the browser returns, then chooses its access with the **Read only** checkbox, see [Read-only mode](#read-only-mode). After the user clicks **Allow full access** or **Allow read-only access**, the agent gets an access token and a refresh token and the connection appears in **MCP Settings** under the client's name.
+When an agent calls the MCP endpoint without a token, the server answers `401` with a `WWW-Authenticate` header that leads the agent to the OAuth metadata. The agent then opens the browser on the consent page `/mcp-authorize`. If the user is not logged in, AdminForth shows its login page first, including two-factor authentication if it is enabled, and returns to the consent page. The consent page shows which client asks to connect, and the user chooses its access with the **Read only** checkbox, see [Read-only mode](#read-only-mode). After the user clicks **Allow full access** or **Allow read-only access**, the agent gets an access token and a refresh token and the connection appears in **MCP Settings** under the client's name.
 
 The plugin is an OAuth 2.1 authorization server for public clients:
 
