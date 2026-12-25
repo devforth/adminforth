@@ -136,11 +136,14 @@ export function collectFilterFields(filters: any, fields: Set<string> = new Set(
     return fields;
   }
 
-  if (typeof filters.field === 'string') {
-    fields.add(filters.field);
-  }
-  if (typeof filters.rightField === 'string') {
-    fields.add(filters.rightField);
+  for (const key of ['field', 'rightField']) {
+    if (filters[key] == null) {
+      continue;
+    }
+    if (typeof filters[key] !== 'string') {
+      throw new Error(`Filter: "${key}" must be a string, got ${JSON.stringify(filters[key])}`);
+    }
+    fields.add(filters[key]);
   }
   if (Array.isArray(filters.subFilters)) {
     filters.subFilters.forEach((filter) => collectFilterFields(filter, fields));

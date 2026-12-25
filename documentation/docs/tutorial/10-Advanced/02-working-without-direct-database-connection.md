@@ -112,23 +112,25 @@ const typeDefs = /* GraphQL */ `
   }
 `;
 
-// Filter comes in AdminForth format:
+// Filter comes in AdminForth format, operators mean what the filter operator contract says:
 // { operator: 'and', subFilters: [{ field: 'status', operator: 'eq', value: 'paid' }] }
+const get = (row, f) => row[f.field] ?? null;
+const ordered = (test) => (row, f) => get(row, f) !== null && f.value !== null && test(get(row, f), f.value);
 const OPERATORS = {
   and: (row, f) => f.subFilters.every((sub) => matches(row, sub)),
   or: (row, f) => f.subFilters.some((sub) => matches(row, sub)),
-  eq: (row, f) => row[f.field] === f.value,
-  ne: (row, f) => row[f.field] !== f.value,
-  gt: (row, f) => row[f.field] > f.value,
-  gte: (row, f) => row[f.field] >= f.value,
-  lt: (row, f) => row[f.field] < f.value,
-  lte: (row, f) => row[f.field] <= f.value,
-  like: (row, f) => String(row[f.field]).includes(f.value),
-  ilike: (row, f) => String(row[f.field]).toLowerCase().includes(f.value.toLowerCase()),
-  in: (row, f) => f.value.includes(row[f.field]),
-  nin: (row, f) => !f.value.includes(row[f.field]),
-  isEmpty: (row, f) => row[f.field] == null,
-  isNotEmpty: (row, f) => row[f.field] != null,
+  eq: (row, f) => get(row, f) === f.value,
+  ne: (row, f) => get(row, f) !== f.value,
+  gt: ordered((a, b) => a > b),
+  gte: ordered((a, b) => a >= b),
+  lt: ordered((a, b) => a < b),
+  lte: ordered((a, b) => a <= b),
+  like: (row, f) => get(row, f) !== null && String(get(row, f)).includes(f.value),
+  ilike: (row, f) => get(row, f) !== null && String(get(row, f)).toLowerCase().includes(String(f.value).toLowerCase()),
+  in: (row, f) => f.value.includes(get(row, f)),
+  nin: (row, f) => !f.value.includes(get(row, f)),
+  isEmpty: (row, f) => get(row, f) === null,
+  isNotEmpty: (row, f) => get(row, f) !== null,
 };
 const matches = (row, filter) => OPERATORS[filter.operator](row, filter);
 
@@ -179,7 +181,8 @@ Every type follows the same convention, and the connector relies on it. For the 
 | `updateCustomer(id, data: CustomerInput)` | Updates only the fields passed in `data` |
 | `deleteCustomer(id)` | Deletes a record |
 
-`filter` is the AdminForth filter tree passed as JSON, so the API evaluates it directly. If your API already has its own filter format, keep it and convert filters in the connector.
+`filter` is the AdminForth filter tree passed as JSON, so the API evaluates it directly, following the
+[filter operator contract](../03-Customization/11-dataApi.md#filter-operator-contract). If your API already has its own filter format, keep it and convert filters in the connector.
 
 Start the API:
 
@@ -231,6 +234,12 @@ const GRAPHQL_TYPES: Record<string, AdminForthDataTypes> = {
 export default class GraphQLConnector extends AdminForthBaseConnector implements IAdminForthDataSourceConnector {
 
   endpoint!: string;
+
+  /**
+   * Filter features the API supports. Core rejects anything else (field-to-field comparison, raw SQL, `in` on array columns)
+   * with a clear error, see "Filters and the filter contract" below.
+   */
+  filterCapabilities = { contract: 1 as const };
 
   /**
    * Called once on startup with `url` of data source. Nothing to connect to, so we only remember API endpoint:
@@ -324,13 +333,15 @@ export default class GraphQLConnector extends AdminForthBaseConnector implements
 
   /**
    * Returns number of records which match filters. Used for pagination.
+   * `filters` are not normalized yet, so normalize them the same way as for getDataWithOriginalTypes.
    * REST: GET /customers/count?filter=<json>
    * Returns: 42
    */
   async getCount({ resource, filters }: { resource: AdminForthResource, filters: IAdminForthAndOrFilter }): Promise<number> {
+    const { normalizedFilters } = this.validateAndNormalizeFilters(filters, resource);
     const { count } = await this.request(
       `query ($filter: JSON!) { count: count${resource.table}(filter: $filter) }`,
-      { filter: filters },
+      { filter: normalizedFilters },
     );
     return count;
   }
@@ -521,3 +532,131 @@ The connector above covers the list, show, create, edit, and delete pages, filte
 - `getAggregateWithOriginalTypes` is needed for [aggregations](../03-Customization/11-dataApi.md#get-aggregated-data-from-database).
 - `supportsCompositePrimaryKey = true` and the `pkValues` argument of `updateRecordOriginalValues` and `deleteRecord` are needed for resources with [composite primary keys](../03-Customization/17-compositePrimaryKeys.md).
 - `getAllTables` and `getAllColumnsInTable` are used only by the [`resource`](../07-CLICommands.md#resource) CLI command, which generates resource files from existing tables.
+
+## Filters and the filter contract
+
+Filters reach `getDataWithOriginalTypes` and `getAggregateWithOriginalTypes` as a tree which core already validated and normalized
+(values went through `setFieldValue`), except the primary key lookup of `getRecordByPrimaryKeyWithOriginalTypes`, which passes the raw
+record id. `getCount` receives the tree as given: core validated it but did not normalize it, so `getCount` must normalize it with
+`this.validateAndNormalizeFilters(filters, resource)` and use its `normalizedFilters`, as the bundled SQL and Mongo connectors do.
+Every operator must mean what the [filter operator contract](../03-Customization/11-dataApi.md#filter-operator-contract) says.
+
+Declare what the connector supports in `filterCapabilities`. Core then rejects everything else with a clear error instead of passing it on:
+
+```ts
+filterCapabilities = {
+  contract: 1 as const,     // follows the filter contract
+  operators: [/* ... */],   // only these field operators, all when omitted; `and`/`or` groups are always allowed
+  rightField: true,         // field-to-field comparison
+  insecureRawSQL: true,     // raw SQL fragments
+  insecureRawNoSQL: false,  // raw query objects in the database's own language (MongoDB, Qdrant)
+  arrayMembership: true,    // `in`/`nin` on `isArray` columns match array items
+};
+```
+
+A connector which declares `filterCapabilities` gets `in`/`nin` lists as given, empty ones too, and `in`/`nin` on array columns only
+when it declares `arrayMembership`: core rejects them otherwise and does not rewrite them into `like`.
+With `arrayMembership` the items of `in`/`nin` lists on array columns are passed as given. With `contract: 1` core also passes `null`,
+`''` on STRING columns and `like`/`ilike` values (substrings, not column values) without `setFieldValue`, and turns numbers and
+booleans on STRING and TEXT columns into strings. Other values, also inside `in`/`nin` lists, still go through `setFieldValue`.
+Core throws on filters on columns which the data source does not have.
+Connectors without `filterCapabilities` get filters as before.
+
+Building blocks exported by `adminforth`:
+
+- `compileSqlFilter(filters, resource, dialect)` turns the tree into `{ sql, params }` for a SQL database. The `SqlDialect` holds what
+  differs between databases: the placeholder (`?`, `$1`, or a named typed one like ClickHouse `{p0:String}`, which gets the column and
+  the role of the value), identifier quoting, `like`/`ilike` with the escape clause, and `containsAny` for array columns.
+  `quoteIdentifier` must escape the quote character inside a name, and `like`/`ilike` should emit an explicit `ESCAPE '\'` where the
+  database has one (see the `SqlDialect` type for MySQL and ClickHouse). Values are bound as they are, so `setFieldValue` must return
+  a string, number, boolean, bigint, `null`, `Date` or `Buffer`; any other value is an error which names the field.
+
+  ```ts
+  import { compileSqlFilter, type SqlDialect } from 'adminforth';
+
+  const dialect: SqlDialect = {
+    placeholder: (index) => `$${index + 1}`,
+    quoteIdentifier: (name) => `"${name.replaceAll('"', '""')}"`,
+    like: (field, pattern) => `${field}::text LIKE ${pattern} ESCAPE '\\'`,
+    ilike: (field, pattern) => `${field}::text ILIKE ${pattern} ESCAPE '\\'`,
+    // node-pg sends untyped parameters, so ARRAY[$1] would be text[]; here each item takes the element type.
+    // The qualified af_item.v can't be taken for a column of the table.
+    containsAny: (field, items) => `EXISTS (SELECT 1 FROM unnest(${field}) AS af_item(v) WHERE af_item.v IN (${items.join(', ')}))`,
+  };
+
+  const { sql, params } = compileSqlFilter(filters, resource, dialect);
+  const rows = await client.query(`SELECT * FROM "${resource.table}" WHERE ${sql}`, params);
+  ```
+
+  SQLite's built-in `LOWER()` changes only ASCII letters, so a SQLite connector registers a function on the connection for `ilike`
+  (`function` exists in both better-sqlite3 and `node:sqlite`):
+
+  ```ts
+  db.function('unicode_lower', { deterministic: true }, (value) => value === null ? null : String(value).toLowerCase());
+  // in the dialect
+  ilike: (field, pattern) => `unicode_lower(${field}) LIKE unicode_lower(${pattern}) ESCAPE '\\'`,
+  ```
+
+- `walkFilter(filters, handlers)` folds the tree with one handler per node kind (`and`, `or`, `compare`, `in`, `nin`, `like`, `ilike`,
+  `isEmpty`, `isNotEmpty`, `fieldCompare`, `rawSql`, `rawNoSql`), for building query objects of other databases and APIs.
+- `matchesFilter(record, filters, resource)` is the reference implementation of the contract in plain JavaScript. Use it when the
+  data is in memory.
+
+### Contract tests
+
+`runFilterContract` runs the shared filter cases against a real database through your connector and returns, for every case, the
+expected and the actual ids and the count. A case rejected by validation, for example one which uses a capability the connector does
+not declare, is reported as `skipped` with the reason, and a case which throws as `ok: false` with the `error`.
+
+Create the `filter_contract` table with your database's DDL. Each column needs storage which the connector maps to the kit's type:
+
+- `id`: INTEGER, primary key
+- `name`: VARCHAR(255)
+- `note`: TEXT
+- `qty`: INTEGER
+- `price`: a floating point type (REAL, DOUBLE PRECISION)
+- `active`: BOOLEAN
+- `created_at`: the type the connector stores datetimes in (TIMESTAMP, DATETIME, or VARCHAR with ISO strings)
+- `tags`: the type the connector stores array columns in (JSON, or a native array of strings)
+- `nums`: the same for an array of integers (JSON, or a native array of integers)
+
+`buildFilterContractResource(connector)` then reads the table with `discoverFields` and returns the resource: column details the
+connector discovered (such as `_underlineType`) with the kit's `type` and `isArray`. Insert `filterContractRows` with `createRecord`
+and run the kit with any test runner.
+
+With `node:test` in the connector's repository, Node 24 runs the TypeScript test file as it is, but the connector itself is loaded
+from its build: build it first and import `../dist/index.js`. Keep the test out of the build with
+`"exclude": ["node_modules", "dist", "test"]` in `tsconfig.json`, and add the script
+`"test": "tsc && node --test \"test/**/*.test.ts\""` to `package.json`. For the SQLite connector, `test/filterContract.test.ts`:
+
+```ts
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildFilterContractResource, filterContractRows, runFilterContract } from 'adminforth';
+import SQLiteConnector from '../dist/index.js';
+
+// cases which need a capability the connector does not declare (rightField, arrayMembership, insecureRawSQL)
+const expectedSkipped: string[] = [];
+
+test('filter contract', async () => {
+  const connector = new SQLiteConnector();
+  await connector.setupClient('sqlite://:memory:');
+  connector.client.exec(`CREATE TABLE filter_contract (
+    id INTEGER PRIMARY KEY, name VARCHAR(255), note TEXT, qty INTEGER, price REAL,
+    active BOOLEAN, created_at TIMESTAMP, tags JSON, nums JSON
+  )`);
+  const resource = await buildFilterContractResource(connector);
+  for (const record of filterContractRows) {
+    await connector.createRecord({ resource, record, adminUser: null });
+  }
+
+  const results = await runFilterContract({ connector, resource });
+
+  assert.deepEqual(results.filter((result) => 'ok' in result && !result.ok), []);
+  assert.deepEqual(results.filter((result) => 'skipped' in result).map((result) => result.name), expectedSkipped);
+});
+```
+
+A connector whose `filterCapabilities` leave out `rightField`, `arrayMembership` or `insecureRawSQL` gets the cases which use them
+reported as `skipped`: put their names in `expectedSkipped`, so that a case rejected by mistake still fails the test. For another database
+create the table with its DDL in place of the SQLite one.

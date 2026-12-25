@@ -57,6 +57,14 @@ pnpm add @adminforth/connector-mongo
 pnpm add @adminforth/connector-qdrant
 ```
 
+## Filters in connectors
+
+Every connector must give filter operators the same meaning, described in the
+[filter operator contract](./03-Customization/11-dataApi.md#filter-operator-contract). Connectors declare what they support in
+`filterCapabilities`, SQL connectors compile filters with `compileSqlFilter` and a small database dialect, and every connector runs the
+shared contract tests (`runFilterContract`) against a real database. See
+[Filters and the filter contract](./10-Advanced/02-working-without-direct-database-connection.md#filters-and-the-filter-contract).
+
 ## How peer dependency loading works
 
 AdminForth keeps connectors optional and attempts to import only the connector that matches your datasource type.

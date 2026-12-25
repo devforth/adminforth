@@ -66,6 +66,23 @@ export { AdminForthPlugin };
 export { suggestIfTypo, RateLimiter, RAMLock, convertPeriodToSeconds };
 export { default as AdminForthBaseConnector } from './dataConnectors/baseConnector.js';
 export {
+  walkFilter,
+  matchesFilter,
+  compileSqlFilter,
+  type FilterHandlers,
+  type ComparisonOperator,
+  type SqlDialect,
+  type SqlParamRole,
+} from './dataConnectors/filters.js';
+export {
+  buildFilterContractResource,
+  filterContractRows,
+  filterContractCases,
+  runFilterContract,
+  type FilterContractCase,
+  type FilterContractResult,
+} from './dataConnectors/filterContract.js';
+export {
   COMPOSITE_RECORD_ID_SEPARATOR,
   primaryKeyColumns,
   primaryKeyColumnNames,

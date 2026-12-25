@@ -200,6 +200,47 @@ const users = await admin.resource('adminuser').list(
 );
 ```
 
+## Filter operator contract
+
+What each filter operator means. Connectors which declare the filter contract (`filterCapabilities.contract: 1`, see
+[custom connectors](../10-Advanced/02-working-without-direct-database-connection.md#filters-and-the-filter-contract)) follow it exactly and are tested against it.
+
+| Operator | Helper | Meaning |
+|---|---|---|
+| `eq` | `Filters.EQ(field, value)` | With `null`: the field is NULL (or missing). Otherwise equal; case and accents follow the database collation. `''` on a STRING column is compared literally, it is not NULL, and a number on a STRING or TEXT column is compared as text. |
+| `ne` | `Filters.NEQ(field, value)` | With `null`: the field is not NULL. Otherwise not equal **or NULL**: NULL rows are included. |
+| `gt`, `gte`, `lt`, `lte` | `Filters.GT(field, value)`, ... | Ordinary comparison; strings are ordered by the database collation. NULL rows never match, a `null` value matches nothing. |
+| `in` | `Filters.IN(field, values)` | Equal to one of the values. `null` in the list also matches NULL rows. An empty list matches nothing. |
+| `nin` | `Filters.NOT_IN(field, values)` | Equal to none of the values. NULL rows are included unless the list contains `null`. An empty list matches every row. |
+| `like` | `Filters.LIKE(field, value)` | Contains the value as a literal substring: `%`, `_` and `\` are not wildcards, so pass the plain text. Case follows the database collation. A `null` value is an error. |
+| `ilike` | `Filters.ILIKE(field, value)` | Contains the value as a literal substring, ignoring case. `%`, `_` and `\` are not wildcards, as in `like`. Case folding of non-ASCII letters needs a Unicode-aware database locale (for PostgreSQL, not `C`). A `null` value is an error. |
+| `isEmpty`, `isNotEmpty` | `Filters.IS_EMPTY(field)`, `Filters.IS_NOT_EMPTY(field)` | The field is NULL (or missing), or it is not. `''` and `[]` are not empty. |
+| `and`, `or` | `Filters.AND(...)`, `Filters.OR(...)` | Nested groups keep their grouping (they are parenthesised in SQL). An empty `and` matches every row, an empty `or` matches none. |
+
+- **Field-to-field comparison**: pass `rightField` instead of `value`, for example `Filters.GT_FIELD('updatedAt', 'createdAt')`
+  or `{ field: 'billingCity', operator: AdminForthFilterOperators.NE, rightField: 'shippingCity' }`. Only `eq`, `ne`, `gt`, `gte`, `lt`
+  and `lte` take it. `eq` needs both values equal and not NULL. `ne` matches when the values differ, where one NULL and the other not counts as
+  different (`IS DISTINCT FROM`), and two NULLs do not. The other comparisons never match NULL.
+- **`like` and `ilike`** are defined for STRING and TEXT columns only. On other column types the result depends on the database.
+- **Scope filters in hooks**: `ne`, `nin` and `in` with `null` include NULL rows. A row-level scope such as
+  `Filters.IN('tenantId', [adminUser.dbUser.tenantId])` also matches rows without a tenant when the user's `tenantId` is `null`, and
+  `Filters.NOT_IN('status', ['hidden'])` keeps rows whose `status` is NULL. Check for `null` before building such a filter, or add `Filters.IS_NOT_EMPTY`.
+- **Array columns** ([`isArray`](./13-standardPagesTuning.md#filling-an-array-of-values)): `in` matches records whose array contains any of the values (whole items,
+  not substrings), `nin` matches records whose array contains none of them, NULL arrays included.
+- **Columns the data source does not have**: a filter on a [virtual column](./03-virtualColumns.md) must be replaced in a
+  `beforeDatasourceRequest` hook. A contract connector rejects it with an error which names the column.
+- A connector which declares its filter capabilities rejects with an error the field operators and filter kinds it does not support,
+  for example `insecureRawSQL` on a NoSQL database. `and` and `or` groups work on every connector.
+
+Connectors which do not declare the contract can differ in edge cases: `nin` may drop NULL rows, `like` may treat `%` and `_` as wildcards,
+`eq ''` on a string column may match NULL rows, and a connector without SQL may ignore `insecureRawSQL`. On connectors which declare no
+filter capabilities at all, `in` on an array column with `enum` or `foreignResource` is a substring match of the stored value.
+
+Some checks apply to every connector, with or without the contract. Core rejects with an error a filter node which has `subFilters`
+together with `field`, `insecureRawSQL` or `insecureRawNoSQL` (such `subFilters` used to be ignored), `subFilters` which is not an array,
+a `field` or `rightField` which is not a string, a `rightField` which is not a column of the resource, and a filter node with a
+`__proto__` key. `count()` validates its filters the same way before the connector runs them.
+
 ## Using a raw SQL in queries.
 
 Rarely you might want to add condition for some exotic SQL but still want to keep the rest of API.
@@ -217,18 +258,21 @@ const usersWithNoUgcAccess = await admin.resource('adminuser').list(
   ], 15, 0, Sorts.DESC('createdAt')
 );
 ```
-This will produce next SQL query:
+With a connector which follows the [filter contract](#filter-operator-contract) this produces the next SQL query
+(values are sent as query parameters, they are inlined here for reading):
 
 ```
 SELECT *
 FROM "adminuser"
-WHERE "role" != 'Admin'
-  AND (user_meta->>'age') < 18
+WHERE ("role" <> 'Admin' OR "role" IS NULL)
+  AND ((user_meta->>'age') < 18)
 ORDER BY "createdAt" DESC
 LIMIT 15 OFFSET 0;
 ```
 
 Finds users with age less then 18 from meta field which should be a JSONB field in Postgress.
+The raw fragment is put in parentheses, so an `OR` inside it can't widen the other conditions.
+Connectors without SQL reject `insecureRawSQL` with an error once they declare their filter capabilities.
 
 ## Create a new item in database
 

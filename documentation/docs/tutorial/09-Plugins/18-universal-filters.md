@@ -75,12 +75,14 @@ Type into the input and (after debounce) the backend receives the term (as an in
 {
   "operator": "or",
   "subFilters": [
-    { "field": "title",       "operator": "ilike", "value": "%pent%" },
-    { "field": "description", "operator": "ilike", "value": "%pent%" },
-    { "field": "country",     "operator": "like",  "value": "%pent%" }
+    { "field": "title",       "operator": "ilike", "value": "pent" },
+    { "field": "description", "operator": "ilike", "value": "pent" },
+    { "field": "country",     "operator": "like",  "value": "pent" }
   ]
 }
 ```
+
+The values are the raw term: `like` and `ilike` match a substring, and the connector adds the wildcards itself.
 
 `price` (marked `exact`) will be compared for exact match (no wildcards). Numeric heuristics may be applied in future versions (current implementation sends the same OR group regardless of numeric content — adjust logic in hook if you need number detection).
 
