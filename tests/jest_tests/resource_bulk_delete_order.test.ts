@@ -51,7 +51,6 @@ function setup(parentBeforeSave: () => Promise<{ ok: boolean; error?: string }>)
   const admin = Object.create(AdminForth.prototype) as any;
   admin.config = { resources: [parent, child] };
   admin.statuses = { dbDiscover: 'done' };
-  admin.warnedDeprecatedResourceMutations = new Set();
   const connector = {
     validateAndNormalizeInputFilters: (filters: any) => filters,
     getRecordByPrimaryKey: async (resource: any) => resource.resourceId === 'parents'
@@ -178,39 +177,6 @@ describe('default bulk delete', () => {
     expect(hookPayload.extra.body).toBe(hookPayload.query);
     expect(hookPayload.extra.body).not.toBe(requestBody);
   });
-});
-
-it('keeps the legacy four-argument cascade helper hook-aware', async () => {
-  const parent = {
-    resourceId: 'parents',
-    columns: [{ name: 'id', primaryKey: true }],
-  } as any;
-  const child = {
-    resourceId: 'children',
-    columns: [
-      { name: 'id', primaryKey: true },
-      { name: 'parent_id', foreignResource: { resourceId: 'parents', onDelete: 'cascade' } },
-    ],
-  } as any;
-  const deleted: any[] = [];
-  const adminforth = {
-    config: { resources: [parent, child] },
-    resource: () => ({ list: async () => [{ id: 'c1', parent_id: 'p1' }] }),
-    deleteResourceRecord: async (params: any) => {
-      deleted.push(params);
-      return { error: null };
-    },
-  } as any;
-
-  await expect(cascadeChildrenDelete(
-    parent,
-    'p1',
-    { adminUser: { id: 'admin' } },
-    adminforth,
-  )).resolves.toEqual({ error: null });
-
-  expect(deleted).toHaveLength(1);
-  expect(deleted[0]).toMatchObject({ resource: child, recordId: 'c1' });
 });
 
 it('stops the cascade on a foreign key cycle', async () => {

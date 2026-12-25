@@ -174,10 +174,9 @@ describe('POST /update_record', () => {
   });
 });
 
-describe('createResourceRecord', () => {
+describe('asSystem().create()', () => {
   it('runs custom validators for records created from code', async () => {
-    const resource = app.config.resources.find((res: any) => res.resourceId === 'items');
-    const res = await app.createResourceRecord({ resource, record: { title: 'abc', code: 'abc' }, adminUser });
+    const res = await app.resource('items').asSystem({ adminUser }).create({ title: 'abc', code: 'abc' });
     expect(res.error).toBe('Code must differ from title');
   });
 });

@@ -759,22 +759,6 @@ class AdminForth implements IAdminForth {
     return users.data[0] || null;
   }
 
-  /**
-   * Create record and execute hooks.
-   * @deprecated Being replaced by the Data API. Use
-   * `adminforth.resource(id).asUser(adminUser, { meta }).create(record)` for anything a user
-   * requested, `adminforth.resource(id).asSystem({ adminUser }).create(record)` to run hooks
-   * without permission checks, or `adminforth.resource(id).create(record)` for plain data access.
-   * @param params - Parameters for record creation. See CreateResourceRecordParams.
-   * @returns Result of record creation. See CreateResourceRecordResult.
-   */
-  async createResourceRecord(
-    params: CreateResourceRecordParams,
-  ): Promise<CreateResourceRecordResult> {
-    this.warnDeprecatedResourceMutation('createResourceRecord', params.resource.resourceId, 'create');
-    return this.executeCreateResourceRecord(params);
-  }
-
   private async executeCreateResourceRecord(
     params: CreateResourceRecordParams,
   ): Promise<CreateResourceRecordResult> {
@@ -828,7 +812,7 @@ class AdminForth implements IAdminForth {
       }
     }
     const connector = this.connectors[resource.dataSource];
-    afLogger.trace(`🪲🆕 creating record createResourceRecord, record: ${JSON.stringify(record)}`);
+    afLogger.trace(`🪲🆕 creating record: ${JSON.stringify(record)}`);
     const { error, createdRecord } = await connector.createRecord({ resource, record, adminUser });
     if ( error ) {
       return { error };
@@ -858,28 +842,6 @@ class AdminForth implements IAdminForth {
     }
 
     return { error, createdRecord };
-  }
-
-  /**
-   * record is partial record with only changed fields
-   * 
-   * Update record by id and execute hooks.
-   * @deprecated Being replaced by the Data API. Use
-   * `adminforth.resource(id).asUser(adminUser, { meta }).update(pk, updates)` for anything a
-   * user requested, `adminforth.resource(id).asSystem({ adminUser }).update(pk, updates)` to run
-   * hooks without permission checks, or `adminforth.resource(id).update(pk, updates)` for plain
-   * data access.
-   * @param params - Parameters for record update. See UpdateResourceRecordParams.
-   * @returns Result of record update. See UpdateResourceRecordResult.
-   */
-  async updateResourceRecord(
-    params: UpdateResourceRecordParams,
-  ): Promise<UpdateResourceRecordResult> {
-    if ('record' in params) {
-      throw new Error(removedInV4('updateResourceRecord param "record"', 'updates'));
-    }
-    this.warnDeprecatedResourceMutation('updateResourceRecord', params.resource.resourceId, 'update');
-    return this.executeUpdateResourceRecord(params);
   }
 
   private async executeUpdateResourceRecord(
@@ -957,22 +919,6 @@ class AdminForth implements IAdminForth {
     return { error: null };
   }
 
-  /**
-   * Delete record by id and execute hooks.
-   * @deprecated Being replaced by the Data API. Use
-   * `adminforth.resource(id).asUser(adminUser, { meta }).delete(pk)` for anything a user
-   * requested, `adminforth.resource(id).asSystem({ adminUser }).delete(pk)` to run hooks
-   * without permission checks, or `adminforth.resource(id).delete(pk)` for plain data access.
-   * @param params - Parameters for record deletion. See DeleteResourceRecordParams.
-   * @returns Result of record deletion. See DeleteResourceRecordResult.
-   */
-  async deleteResourceRecord(
-    params: DeleteResourceRecordParams,
-  ): Promise<DeleteResourceRecordResult> {
-    this.warnDeprecatedResourceMutation('deleteResourceRecord', params.resource.resourceId, 'delete');
-    return this.executeDeleteResourceRecord(params);
-  }
-
   private async executeDeleteResourceRecord(
     params: DeleteResourceRecordParams,
     cascadeChildren = false,
@@ -1025,31 +971,6 @@ class AdminForth implements IAdminForth {
     }
 
     return { error: null };
-  }
-
-  private warnedDeprecatedResourceMutations = new Set<string>();
-
-  private warnDeprecatedResourceMutation(
-    method: 'createResourceRecord' | 'updateResourceRecord' | 'deleteResourceRecord',
-    resourceId: string,
-    operation: 'create' | 'update' | 'delete',
-  ): void {
-    // these run on every CRUD action of every plugin, so warn once per resource and method
-    const warnKey = `${resourceId}.${method}`;
-    if (this.warnedDeprecatedResourceMutations.has(warnKey)) {
-      return;
-    }
-    this.warnedDeprecatedResourceMutations.add(warnKey);
-    // frames: this method, the deprecated method, then the plugin or app code which has to migrate
-    const caller = new Error().stack?.split('\n')[3]?.trim();
-    afLogger.warn(
-      `${method} is deprecated and will be removed in the next major version`
-      + `${caller ? ` (called ${caller})` : ''}. `
-      + `Use adminforth.resource('${resourceId}').asUser(adminUser, { meta }).${operation}(...) `
-      + `for anything a user requested, adminforth.resource('${resourceId}').asSystem({ adminUser }).${operation}(...) `
-      + `to run hooks without permission checks, or adminforth.resource('${resourceId}').${operation}(...) `
-      + `for plain data access.`,
-    );
   }
 
   async runAction({

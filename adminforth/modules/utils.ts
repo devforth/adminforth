@@ -258,15 +258,11 @@ export async function cascadeChildrenDelete(
   primaryKey: string,
   context: {adminUser: any, extra?: HttpExtra},
   adminforth: IAdminForth,
-  deleteWithHooks?: (params: {
+  deleteWithHooks: (params: {
     resource: AdminForthResource, recordId: any, record: any, adminUser: any, extra?: HttpExtra,
   }) => Promise<{ error?: string }>,
 ): Promise<{ error: string | null }> {
   const { adminUser, extra } = context;
-  // Preserve the public four-argument contract. Core callers inject the non-deprecated executor;
-  // legacy external callers retain the hook-aware behavior they had before that executor existed.
-  const deleteChildWithHooks = deleteWithHooks
-    ?? ((params) => adminforth.deleteResourceRecord(params));
 
   const childResources = adminforth.config.resources.filter(r =>r.columns.some(c => c.foreignResource?.resourceId === resource.resourceId));
 
@@ -292,12 +288,12 @@ export async function cascadeChildrenDelete(
         if (visited.has(`${childRes.resourceId}:${childRecordId(childRecord)}`)) continue;
         // Grandchildren first, then the child itself.
         const childResult = await cascadeChildrenDelete(
-          childRes, childRecordId(childRecord), { ...context, visited } as typeof context, adminforth, deleteChildWithHooks,
+          childRes, childRecordId(childRecord), { ...context, visited } as typeof context, adminforth, deleteWithHooks,
         );
         if (childResult?.error) {
           return childResult;
         }
-        const deleteChild = await deleteChildWithHooks({
+        const deleteChild = await deleteWithHooks({
           resource: childRes, record: childRecord, adminUser, recordId: childRecordId(childRecord), extra,
         });
         if (deleteChild.error) {

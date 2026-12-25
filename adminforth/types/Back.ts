@@ -631,33 +631,6 @@ export interface IAdminForth {
   
   tr(msg: string, category: string, lang: string, params: any, pluralizationNumber?: number): Promise<string>;
 
-  /**
-   * Creates a record and runs the resource create hooks, without checking permissions.
-   * @deprecated Use `resource(resourceId).asSystem({ adminUser })` for the same behavior, or
-   * `resource(resourceId).asUser(adminUser, { meta })` for an operation a user requested.
-   */
-  createResourceRecord(
-    params: CreateResourceRecordParams,
-  ): Promise<CreateResourceRecordResult>;
-
-  /**
-   * Updates a record and runs the resource edit hooks, without checking permissions.
-   * @deprecated Use `resource(resourceId).asSystem({ adminUser })` for the same behavior, or
-   * `resource(resourceId).asUser(adminUser, { meta })` for an operation a user requested.
-   */
-  updateResourceRecord(
-    params: UpdateResourceRecordParams,
-  ): Promise<UpdateResourceRecordResult>;
-
-  /**
-   * Deletes a record and runs the resource delete hooks, without checking permissions.
-   * @deprecated Use `resource(resourceId).asSystem({ adminUser })` for the same behavior, or
-   * `resource(resourceId).asUser(adminUser, { meta })` for an operation a user requested.
-   */
-  deleteResourceRecord(
-    params: DeleteResourceRecordParams,
-  ): Promise<DeleteResourceRecordResult>;
-
   auth: IAdminForthAuth;
 
   /**
@@ -875,7 +848,7 @@ export interface HttpExtra {
 }
 
 /**
- * Result of {@link IAdminForth.createResourceRecord}.
+ * Result of creating a record.
  */
 export type CreateResourceRecordResult = {
   /** Optional error message if creation failed. */
@@ -892,7 +865,7 @@ export type CreateResourceRecordResult = {
 };
 
 /**
- * Parameters for {@link IAdminForth.createResourceRecord}.
+ * Parameters for creating a record with the resource lifecycle.
  */
 export type CreateResourceRecordParams = {
   /**
@@ -917,7 +890,7 @@ export type CreateResourceRecordParams = {
 };
 
 /**
- * Parameters for {@link IAdminForth.updateResourceRecord}.
+ * Parameters for updating a record with the resource lifecycle.
  */
 export type UpdateResourceRecordParams = {
   /**
@@ -952,7 +925,7 @@ export type UpdateResourceRecordParams = {
 };
 
 /**
- * Parameters for {@link IAdminForth.deleteResourceRecord}.
+ * Parameters for deleting a record with the resource lifecycle.
  */
 export type DeleteResourceRecordParams = {
   /**
@@ -982,7 +955,7 @@ export type DeleteResourceRecordParams = {
 };
 
 /**
- * Result of {@link IAdminForth.updateResourceRecord}.
+ * Result of updating a record.
  */
 export type UpdateResourceRecordResult = {
   /** Optional error message if update failed. */
@@ -990,7 +963,7 @@ export type UpdateResourceRecordResult = {
 };
 
 /**
- * Result of {@link IAdminForth.deleteResourceRecord}.
+ * Result of deleting a record.
  */
 export type DeleteResourceRecordResult = {
   /** Optional error message if delete failed. */

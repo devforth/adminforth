@@ -73,13 +73,8 @@ checks, no column access rules, no hooks. Writes are still normalized; the
 connector remains responsible for its own constraints.
 
 `admin.createResourceRecord`, `admin.updateResourceRecord` and
-`admin.deleteResourceRecord` are the older entry points which this API replaces.
-They still work and still run hooks, but they are deprecated: move calls to
-`asUser()` when a user asked for the operation, to `asSystem()` when hooks have
-to run without permission checks, and to the bare methods when nothing did.
-
-`asSystem({ adminUser }).delete()` also applies the `onDelete` strategy of child
-resources, which `admin.deleteResourceRecord` did not.
+`admin.deleteResourceRecord` were removed in v5, see
+[how to replace them](/docs/tutorial/Advanced/upgrading-to-v5/#removed-crud-methods).
 
 A denied or failed operation is always visible. `get`, `list`, `count`,
 `aggregate` and `delete` throw, since their return value carries no room for an

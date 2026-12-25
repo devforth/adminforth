@@ -189,10 +189,9 @@ describe('OperationalResource access tiers', () => {
     expect(calls).toMatchObject({ connectorCreate: 1, connectorUpdate: 1 });
   });
 
-  it('preserves validation before editReadonly stripping in the deprecated update executor', async () => {
+  it('preserves validation before editReadonly stripping in the update executor', async () => {
     let connectorUpdates = 0;
     const admin = Object.create(AdminForth.prototype) as any;
-    admin.warnedDeprecatedResourceMutations = new Set();
     admin.connectors = {
       main: {
         updateRecord: async () => {
@@ -213,7 +212,7 @@ describe('OperationalResource access tiers', () => {
     } as any;
     const updates = { readonly: 'invalid' };
 
-    await expect(admin.updateResourceRecord({
+    await expect(admin.executeUpdateResourceRecord({
       resource,
       recordId: 1,
       updates,

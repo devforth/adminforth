@@ -1,5 +1,5 @@
 ---
-description: "How to upgrade an AdminForth app to v5: the theme in a CSS file, Tailwind CSS 4, the browsers it needs, and what to change in custom components."
+description: "How to upgrade an AdminForth app to v5: the theme in a CSS file, Tailwind CSS 4, the browsers it needs, what to change in custom components, and the removed CRUD methods."
 ---
 
 # Upgrading to v5
@@ -185,3 +185,33 @@ pnpm dlx @tailwindcss/upgrade@4 --force
 Review the diff of your app before you commit it. The codemod recognizes classes by their names, so now and then it changes a JS string which only looks like a class, for example the event name in `addEventListener('blur', ...)` becomes `'blur-sm'`. Revert such changes. It also shortens some arbitrary values, for example `w-[28rem]` becomes `w-112`: these are the same classes. The codemod does not add `@reference` lines, see the section above.
 
 Delete the `tw-upgrade` folder when you are done. Plugin authors can run the same steps for the `custom` folder of a plugin.
+
+## Removed CRUD methods
+
+`admin.createResourceRecord`, `admin.updateResourceRecord` and `admin.deleteResourceRecord`, deprecated in v4, are removed. Use the [Data API](/docs/tutorial/Customization/dataApi/#access-levels) instead. `asSystem()` is the direct replacement: it runs validation and save hooks without permission checks. If a user asked for the operation, use `asUser(adminUser, { meta })`, which checks permissions as well.
+
+```ts
+//diff-remove
+await admin.createResourceRecord({ resource, record, adminUser, extra });
+//diff-add
+await admin.resource('apartments').asSystem({ adminUser, extra }).create(record);
+
+//diff-remove
+await admin.updateResourceRecord({ resource, recordId, updates, oldRecord, adminUser, extra });
+//diff-add
+await admin.resource('apartments').asSystem({ adminUser, extra, oldRecord }).update(recordId, updates);
+
+//diff-remove
+await admin.deleteResourceRecord({ resource, recordId, record, adminUser, extra });
+//diff-add
+await admin.resource('apartments').asSystem({ adminUser, extra, record }).delete(recordId);
+```
+
+`oldRecord` and `record` are optional now: without them AdminForth loads the record itself.
+
+`delete` works differently from `deleteResourceRecord`:
+
+- It throws when a hook rejects the deletion, instead of returning `{ error }`. It returns `true` when the record was deleted and `false` when there was no such record.
+- It applies the `onDelete` strategy to the child records, so remove your own `cascadeChildrenDelete` call before it.
+
+If you call `cascadeChildrenDelete` yourself, its last parameter, the function which deletes a child record, is now required.
