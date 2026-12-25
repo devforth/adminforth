@@ -3,7 +3,7 @@
     <label v-if="label" :for="dateInputId" class="block mb-2 text-sm font-medium text-text">{{ label }}</label>
     <div class="flex flex-wrap gap-1.5">
       <DateField
-        v-if="fieldsType !== 'time'"
+        v-if="type !== 'time'"
         ref="dateField"
         v-model="date"
         class="w-40"
@@ -14,7 +14,7 @@
         :autoHide="autoHide"
       />
       <TimeField
-        v-if="fieldsType !== 'date'"
+        v-if="type !== 'date'"
         ref="timeField"
         v-model="time"
         class="w-36"
@@ -26,7 +26,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ref, computed, watch, useId, getCurrentInstance } from 'vue';
+import { ref, computed, watch, useId } from 'vue';
 import dayjs, { type Dayjs } from 'dayjs';
 
 import { PICKER_DAY_FORMAT } from '@/utils/dateUtils';
@@ -42,43 +42,12 @@ const props = withDefaults(defineProps<{
   // closes the calendar once a day is picked
   autoHide?: boolean,
   readonly?: boolean,
-  /** @deprecated use `type`, removed in the next major version */
-  column?: { type: DatePickerType },
-  /** @deprecated use `v-model`, removed in the next major version */
-  valueStart?: string,
 }>(), {
   type: 'date',
 });
 
-const emit = defineEmits<{
-  /** @deprecated use `v-model`, removed in the next major version */
-  'update:valueStart': [value: string | undefined],
-}>();
-
 // "2026-10-14" for date, an ISO string in UTC for datetime, "14:20:00" for time
 const model = defineModel<string>();
-
-// TODO next major: remove column and valueStart with their warnings
-// the props and listeners the parent passed, to tell v-model:valueStart from v-model
-const parentProps = getCurrentInstance()!.vnode.props ?? {};
-const usesValueStart = ['valueStart', 'value-start', 'onUpdate:valueStart'].some((key) => key in parentProps);
-if (props.column) {
-  console.warn('AFCL DatePicker: the "column" prop is deprecated and will be removed in the next major version, pass type="date|datetime|time" instead');
-}
-if (usesValueStart) {
-  console.warn('AFCL DatePicker: "valueStart" is deprecated and will be removed in the next major version, use v-model instead');
-}
-
-const fieldsType = computed(() => props.column?.type ?? props.type);
-const current = computed(() => usesValueStart ? props.valueStart : model.value);
-
-function setValue(value: string | undefined) {
-  if (usesValueStart) {
-    emit('update:valueStart', value);
-  } else {
-    model.value = value;
-  }
-}
 
 const dateField = ref<InstanceType<typeof DateField>>();
 const timeField = ref<InstanceType<typeof TimeField>>();
@@ -89,7 +58,7 @@ const date = ref<string | null>(null);
 const time = ref('');
 
 const value = computed(() => {
-  if (fieldsType.value === 'time') {
+  if (props.type === 'time') {
     return formatTime(time.value);
   }
 
@@ -99,7 +68,7 @@ const value = computed(() => {
 
   let value = dayjs(date.value);
 
-  if (fieldsType.value === 'date') {
+  if (props.type === 'date') {
     return value.format('YYYY-MM-DD');
   }
 
@@ -111,22 +80,22 @@ const value = computed(() => {
 })
 
 function updateFromModel() {
-  if (!current.value) {
+  if (!model.value) {
     date.value = null;
     time.value = '';
-  } else if (fieldsType.value === 'time') {
-    time.value = current.value;
+  } else if (props.type === 'time') {
+    time.value = model.value;
   } else {
-    const value = dayjs(current.value);
+    const value = dayjs(model.value);
     date.value = value.format(PICKER_DAY_FORMAT);
     time.value = value.format('HH:mm:ss');
   }
 }
 
-watch(current, updateFromModel, { immediate: true });
+watch(model, updateFromModel, { immediate: true });
 
 watch(value, () => {
-  setValue(value.value);
+  model.value = value.value;
 })
 
 function formatTime(time: string) {
@@ -139,7 +108,7 @@ function addTimeToDate(time: string, date: Dayjs) {
 }
 
 function focus() {
-  (fieldsType.value === 'time' ? timeField : dateField).value!.focus();
+  (props.type === 'time' ? timeField : dateField).value!.focus();
 }
 
 defineExpose({

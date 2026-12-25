@@ -1,5 +1,5 @@
 ---
-description: "How to upgrade an AdminForth app to v5: the theme in a CSS file, Tailwind CSS 4, the browsers it needs, what to change in custom components, and the removed CRUD methods."
+description: "How to upgrade an AdminForth app to v5: the theme in a CSS file, Tailwind CSS 4, the browsers it needs, what to change in custom components, and the removed CRUD methods and DatePicker props."
 ---
 
 # Upgrading to v5
@@ -215,3 +215,16 @@ await admin.resource('apartments').asSystem({ adminUser, extra, record }).delete
 - It applies the `onDelete` strategy to the child records, so remove your own `cascadeChildrenDelete` call before it.
 
 If you call `cascadeChildrenDelete` yourself, its last parameter, the function which deletes a child record, is now required.
+
+## Removed DatePicker props
+
+The `column` and `valueStart` props of the AFCL [`DatePicker`](/docs/tutorial/Customization/afcl/buttonsAndInputs/#date-picker), deprecated in v4, are removed. Pass `type` (`date`, `datetime` or `time`) and use `v-model`:
+
+```html
+//diff-remove
+<DatePicker v-model:valueStart="start" :column="{ type: 'datetime' }" />
+//diff-add
+<DatePicker v-model="start" type="datetime" />
+```
+
+Check every `<DatePicker` in your `custom` folder: Vue does not report unknown props, so with the old ones the picker shows only a date, stays empty and does not return the picked value.
