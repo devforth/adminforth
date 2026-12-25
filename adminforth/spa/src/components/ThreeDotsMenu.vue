@@ -12,6 +12,7 @@
         iconOnly
         class="text-lightThreeDotsMenuIconDots hover:text-lightThreeDotsMenuIconDotsHover dark:text-darkThreeDotsMenuIconDots  dark:hover:text-darkThreeDotsMenuIconDotsHover"
         variant="secondary"
+        :aria-label="$t('Actions')"
       >
         <IconEllipsis aria-hidden="true" />
       </Button>

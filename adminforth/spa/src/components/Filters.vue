@@ -4,7 +4,8 @@
   
       class="af-filters-sidebar fixed right-0 z-50 p-5 overflow-y-auto transition-transform translate-x-full bg-lightFiltersBackgroung w-[22rem] max-w-full border-l border-lightUserMenuBorder dark:border-darkUserMenuBorder dark:bg-darkFiltersBackgroung shadow-popover dark:shadow-darkPopover"
 
-      :class="show ? 'top-0 transform-none' : ''"
+      :class="show ? 'top-0 transform-none' : '!shadow-none'"
+      :inert="!show"
       tabindex="-1" aria-labelledby="drawer-navigation-label"
       :style="{ height: `calc(100dvh ` }"
   >

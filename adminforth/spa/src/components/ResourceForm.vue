@@ -161,7 +161,7 @@ const columnError = (column: AdminForthResourceColumnCommon) => {
       return currentValues.value[column.name] && currentValues.value[column.name].reduce((error: any, item: any) => {
         if (column.isArray) {
           return error || validateValue(column.isArray.itemType, item, column) ||
-            (item === null || (!item || item.toString() === '') ? t('Array cannot contain empty items') : null);
+            ((!item && item !== 0 && item !== false) || item.toString() === '' ? t('Array cannot contain empty items') : null);
         } else {
           return error; 
         }
@@ -229,7 +229,7 @@ const setCurrentValue = (key: any, value: any, index = null) => {
       } else {
         currentValues.value[key][index] = value;
       }
-      if (col?.isArray && ['text', 'richtext', 'string', 'decimal'].includes(col.isArray.itemType) && col.enforceLowerCase) {
+      if (col?.isArray && ['text', 'richtext', 'string', 'decimal'].includes(col.isArray.itemType) && col.enforceLowerCase && typeof value === 'string') {
         currentValues.value[key][index] = currentValues.value[key][index].toLowerCase();
       }
     }
@@ -243,7 +243,7 @@ const setCurrentValue = (key: any, value: any, index = null) => {
     } else {
       currentValues.value[key] = value;
     }
-    if (col?.type && ['text', 'richtext', 'string', 'decimal'].includes(col?.type) && col.enforceLowerCase) {
+    if (col?.type && ['text', 'richtext', 'string', 'decimal'].includes(col?.type) && col.enforceLowerCase && typeof value === 'string') {
       currentValues.value[key] = currentValues.value[key].toLowerCase();
     }
   }
@@ -369,7 +369,7 @@ function checkIfColumnHasError(column: AdminForthResourceColumnCommon) {
 }
 
 const checkIfAnyColumnHasErrors = () => {
-  return Object.keys(columnsWithErrors.value).length > 0 ? false : true;
+  return !editableColumns.value?.some(column => columnsWithErrors.value[column.name]);
 }
 
 const debouncedValidation = debounce(async (columns: AdminForthResourceColumnCommon[]) => {

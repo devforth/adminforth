@@ -14,7 +14,7 @@
         :mode="mode"
         :columnOptions="columnOptions"
         :unmasked="unmasked"
-        :deletable="!column.editReadonly"
+        :deletable="!(column.editReadonly && (source === 'edit' || readonly))"
         @update:modelValue="setCurrentValue(column.name, $event, arrayItemIndex)"
         @update:recordFieldValue="recordFieldValueUpdate"
         @update:unmasked="$emit('update:unmasked', column.name)"
@@ -25,7 +25,7 @@
     </div>
     <div class="flex items-center">
       <Button
-        v-if="!column.editReadonly"
+        v-if="!(column.editReadonly && (source === 'edit' || readonly))"
         type="button"
         variant="secondary"
         class="me-2"

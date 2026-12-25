@@ -101,6 +101,7 @@
       :suffix="column.inputSuffix"
       :modelValue="value == null ? null : value.toString().replace(/(\.[0-9]*[1-9])0+$|\.0+$/, '$1')"
       @update:modelValue="(val: string | number | null | undefined) => $emit('update:modelValue', val == null || (typeof val === 'number' && Number.isNaN(val)) ? '' : String(val))"
+      :readonly="(column.editReadonly && source === 'edit') || readonly"
     />
     <Input
       v-else-if="(type || column.type) === 'float'"
@@ -130,8 +131,9 @@
       v-else-if="['json'].includes(type || column.type)"
       class="max-w-2xl"
       :placeholder="$t('Text')"
-      :modelValue="value"
+      :modelValue="value && typeof value === 'object' ? JSON.stringify(value, null, 2) : value"
       @update:modelValue="$emit('update:modelValue', $event)"
+      :readonly="(column.editReadonly && source === 'edit') || readonly"
     />
     <Input
       v-else
@@ -230,7 +232,8 @@ const input = ref<HTMLInputElement | null>(null);
     const optionsToReturn = [...options];
     if (!column.required[props.mode] && !column.isArray?.enabled) {
       if (!optionsToReturn.some((option: any) => option.value === null)) {
-        optionsToReturn[column.foreignResource ? 'unshift' : 'push']({ label: t('Unset'), value: null });
+        // the server sends 'Unset' when the config has no unsetLabel, this word is translated here
+        optionsToReturn[column.foreignResource ? 'unshift' : 'push']({ label: [undefined, 'Unset'].includes(column.foreignResource?.unsetLabel) ? t('Unset') : column.foreignResource.unsetLabel, value: null });
       }
     }
     return optionsToReturn;

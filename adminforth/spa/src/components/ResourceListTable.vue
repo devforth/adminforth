@@ -155,6 +155,7 @@
                   variant="ghost"
                   size="sm"
                   iconOnly
+                  :aria-label="$t('Show item')"
                 >
                   <IconEye class="af-show-icon"/>
                 </LinkButton>
@@ -176,6 +177,7 @@
                   variant="ghost"
                   size="sm"
                   iconOnly
+                  :aria-label="$t('Edit item')"
                 >
                   <IconPencil class="af-edit-icon"/>
                 </LinkButton>
@@ -190,6 +192,7 @@
                   variant="ghost"
                   size="sm"
                   iconOnly
+                  :aria-label="$t('Delete item')"
                 >
                   <IconTrash2 class="af-delete-icon"/>
                 </Button>
@@ -230,6 +233,7 @@
                         size="sm"
                         iconOnly
                         :disabled="!!actionLoadingStates[`${action.id}_${row._primaryKeyValue}`]"
+                        :aria-label="action.name"
                       >
                         <component
                           v-if="action.icon && !actionLoadingStates[`${action.id}_${row._primaryKeyValue}`]"
@@ -450,7 +454,7 @@ const props = withDefaults(defineProps<{
 
 //select between all rows or rows, that should be rendered in virtual scroll
 const rowsToRender = computed(() => {
-  if (!props.isVirtualScrollEnabled) {
+  if (!props.isVirtualScrollEnabled || !props.rows) {
     return props.rows || [];
   } else {
     return visibleRows.value;
@@ -595,13 +599,13 @@ const descArr = computed(() => sort.value.filter((s: any) => s.direction === 'de
 
 
 function onSortButtonClick(event: any, field: string) {
-  // if ctrl key is pressed, add to sort otherwise sort by this field
+  // if ctrl (or cmd on macOS) is pressed, add to sort otherwise sort by this field
   // in any case if field is already in sort, toggle direction
   
   const sortIndex = sort.value.findIndex((s: any) => s.field === field);
   if (sortIndex === -1) {
     // field is not in sort, add it
-    if (event.ctrlKey) {
+    if (event.ctrlKey || event.metaKey) {
       sort.value = [...sort.value,{field, direction: 'asc'}];
     } else {
       sort.value = [{field, direction: 'asc'}];

@@ -131,7 +131,7 @@
       </div>
     </div>
     <AcceptModal />
-    <ToastStack :style="{ right: `${appPaddingRight}px` }" />
+    <Teleport to="body"><ToastStack :style="{ right: `${appPaddingRight}px` }" /></Teleport>
 
 
     <div v-if="sideBarOpen"
