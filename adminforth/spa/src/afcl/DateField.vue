@@ -30,7 +30,7 @@
         popover="manual"
         role="dialog"
         :style="{ positionAnchor: anchorName }"
-        class="afcl-date-field-popover p-0 rounded-lg bg-lightDatePickerCalendarBackground shadow-popover dark:bg-darkDatePickerCalendarBackground dark:shadow-darkPopover"
+        class="afcl-date-field-popover p-0 rounded-lg bg-surface-raised shadow-popover"
         @mousedown.prevent
         @keydown="onPopoverKeydown"
       >

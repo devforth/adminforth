@@ -68,82 +68,90 @@ By default, the logo is shown when available. This flag controls the sidebar log
 
 ## Theming
 
-AdminForth uses TailwindCSS for styling. You are able to customize the look of the application by changing the TailwindCSS configuration.
+Colors, fonts, shadows and the corner radius are CSS variables. The app sets its own values in `custom/theme.css`: this file is loaded after all built-in styles, so whatever you write there wins. A change shows up without a restart.
 
-Use [styles.ts](https://github.com/devforth/adminforth/blob/main/adminforth/modules/styles.ts) file to see which variables are available for change.
+Let's say your brand has a primary purple color and you wish to make side bar purple with white text:
 
-Let's say your brand has a primary purple color and you wish to make side bar purple with white text.
-
-In `index.ts` file set the `styles` property in the configuration:
-
-```ts title='./index.ts'
-
-const admin = new AdminForth({
-  ...
-  customization: {
-    styles: {
-      colors: {
-        light: {
-//diff-add
-          // color for links, icons etc.
+```css title='./custom/theme.css'
+:root {
 //diff-remove
-          primary: '#1a56db',
+  --primary: #1a56db;
 //diff-add
-          primary: '#b400b8',
-//diff-add
-          // color for sidebar and text
+  --primary: #b400b8;
 //diff-remove
-          sidebar: { main: '#f9fafb', text: '#213045' },
+  --sidebar: #f9fafb;
 //diff-add
-          sidebar: { main:'#571e58', text: 'white'},
-        },
-      }
-    } 
-  },
-  ...
-});
+  --sidebar: #571e58;
+//diff-remove
+  --sidebar-text: #213045;
+//diff-add
+  --sidebar-text: white;
+}
 ```
+
 Here is how it looks:
 ![AdminForth Themes](image-10.png)
 
+`:root` holds the light theme. For the dark theme set the same variables in the `.dark` block below it. If you set a variable only in `:root`, it changes both themes.
+
+Text on the primary color, for example the number in a menu badge, is `--on-primary`: white in the light theme, black in the dark one. If your color is bright, such as yellow or light green, set `--on-primary: black;` next to it.
+
+If your app has no `custom/theme.css`, create it and restart the app.
+
+### Variables
+
+| Variables | What they color |
+|---|---|
+| `--primary`, `--on-primary` | links, checkboxes, toggles, badges and the text on them |
+| `--primary-soft`, `--ring` | light background in the brand color, focus ring; made from `--primary` unless you set them |
+| `--button`, `--button-hover`, `--on-button` | main action button and its text |
+| `--ink`, `--on-ink` | tooltip, selected page and date, bar of selected rows |
+| `--page` | background of the page and the top bar |
+| `--surface`, `--surface-raised` | tables, forms, inputs; menus and dropdowns |
+| `--surface-hover`, `--surface-active` | hovered button; hovered or picked menu item |
+| `--scrim` | shade behind dialogs |
+| `--text`, `--text-strong`, `--text-secondary` | main text, hovered text, table cells |
+| `--text-muted`, `--text-faint`, `--icon` | hints, placeholders, close icons |
+| `--border`, `--border-control`, `--border-control-hover` | borders of cards and tables; borders of inputs |
+| `--sidebar`, `--sidebar-text`, `--sidebar-text-strong` | sidebar, its text, hovered and active items |
+| `--sidebar-icon`, `--sidebar-heading`, `--sidebar-hover`, `--sidebar-active`, `--sidebar-border` | the rest of the sidebar; made from `--sidebar-text` unless you set them |
+| `--danger`, `--danger-soft`, `--danger-border` | errors: text, background, border. The same three exist for `success` and `warning` |
+| `--danger-fill`, `--danger-fill-hover` | red button of the delete dialog |
+| `--font-family`, `--font-family-mono`, `--radius`, `--control-shadow`, `--popover-shadow` | fonts, corner radius, shadows of controls and of menus |
+
+To use your own font, declare it with `@font-face` in `custom/theme.css`, or add a `<link>` of a font service with [customHeadItems](#custom-items-in-html-head), then set `--font-family`. An `@import url(...)` of an external file does not work in `custom/theme.css`.
+
+The default values are in [theme.css](https://github.com/devforth/adminforth/blob/main/adminforth/spa/src/theme.css) of AdminForth.
+
+Every color is also a Tailwind class for your own components: `bg-primary`, `text-text-muted`, `border-border`. Such a class follows the theme by itself, without a `dark:` pair.
+
 ### Action buttons in the brand color
 
-The main action button of a screen (Save, Create, every AFCL `Button` of the `primary` variant) is ink: near-black in the light theme, near-white in the dark one. The `primary` color goes to the accents around it: links, focus rings, checkboxes, toggles, progress bars. If you want these buttons in your brand color too, point the button tokens at `primary`:
+The main action button of a screen (Save, Create, every AFCL `Button` of the `primary` variant) is ink: near-black in the light theme, near-white in the dark one. The `--primary` color goes to the accents around it: links, focus rings, checkboxes, toggles, progress bars. If you want these buttons in your brand color too:
 
-```ts title='./index.ts'
-const admin = new AdminForth({
+```css title='./custom/theme.css'
+:root {
+  --primary: #1a56db;
+//diff-add
+  --button: var(--primary);
+//diff-add
+  --button-hover: color-mix(in srgb, var(--primary) 80%, black);
+//diff-add
+  --on-button: white;
   ...
-  customization: {
-    styles: {
-      colors: {
-        light: {
-          primary: '#b400b8',
-          buttons: {
-            background: 'alias:lightPrimary',
-            border: 'alias:lightPrimary',
-            hover: 'alias:lightPrimary darken',
-            borderHover: 'alias:lightPrimary darken',
-            // black or white, whichever reads better on the primary color
-            text: 'alias:lightPrimary inverse',
-          },
-        },
-        dark: {
-          buttons: {
-            background: 'alias:darkPrimary',
-            border: 'alias:darkPrimary',
-            hover: 'alias:darkPrimary lighten',
-            borderHover: 'alias:darkPrimary lighten',
-            text: 'alias:darkPrimary inverse',
-          },
-        },
-      }
-    }
-  },
+}
+
+.dark {
+  --primary: #82acff;
+//diff-add
+  --button-hover: color-mix(in srgb, var(--primary) 80%, white);
+//diff-add
+  --on-button: black;
   ...
-});
+}
 ```
 
-A value `alias:<token>` copies another token. The token name is the flattened key from [styles.ts](https://github.com/devforth/adminforth/blob/main/adminforth/modules/styles.ts): `light.buttons.background` is `lightButtonsBackground`. An alias takes modifiers: `opacity:0.3`, `darken`, `lighten` and `inverse`, which gives black or white depending on how bright the aliased color is.
+`--button` is set once: it follows `--primary` of the current theme. Pick `white` or `black` for `--on-button`, whichever reads better on your color.
 
 ## Single theme
 
@@ -156,10 +164,6 @@ const admin = new AdminForth({
   customization: {
   //diff-add
     singleTheme: "light",
-    styles: {
-      ...
-      }
-    } 
   },
   ...
 });
@@ -191,18 +195,29 @@ const admin = new AdminForth({
 
 ## Square vs rounded buttons?
 
-Not an issue, just change:
+Not an issue. Every AFCL component has a class of its own, so plain CSS changes it everywhere:
 
-```ts title='./index.ts'
-styles: {
+```css title='./custom/theme.css'
 //diff-add
-  borderRadius: {
+.afcl-button {
 //diff-add
-    "default": "0px"
+  border-radius: 0;
 //diff-add
-  }
 }
 ```
+
+The same for inputs:
+
+```css title='./custom/theme.css'
+//diff-add
+.afcl-input {
+//diff-add
+  border-radius: 0;
+//diff-add
+}
+```
+
+To change the corners of all controls at once, set `--radius: 0;` in `:root`.
 
 ## Login background
 
@@ -211,54 +226,48 @@ To make login interface less boring background image matters.
 For example you might want to get [free sweet background](https://unsplash.com/s/photos/secure?license=free) from Unsplash like
 [Nate Watson's apartments view](https://images.unsplash.com/photo-1516501312919-d0cb0b7b60b8?q=80&w=3404&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D).
 
-Download it to `custom` directory, and just set it in the configuration:
+Download it to `custom` directory as `login.jpeg` and set it in the block of the login page:
 
-
-```ts title='./index.ts'
-const admin = new AdminForth({
-  ...
-  auth: {
-    ...
+```css title='./custom/theme.css'
+/* background of the left half of the login page, hidden on phones */
+@media (width >= 48rem) {
+  .af-login-page::before {
+    content: '';
+    width: 50%;
+    height: 100vh;
+//diff-remove
+    background: url('https://images.unsplash.com/...') center / cover;
 //diff-add
-    loginBackgroundImage: '@@/photo-1516501312919-d0cb0b7b60b8.jpeg',
-  },
-  ...
-});
+    background: url('./login.jpeg') center / cover;
+  }
+}
 ```
+
 Here is how it looks:
 ![AdminForth Login Background](demo_adminforth_login.png)
 
-You can also set background position and size:
+`width` is the part of the page under the image: `33.33%`, `75%` and so on.
 
-```ts title='./index.ts'
+### Image over the whole page
 
-auth: {
-  ...
-  loginBackgroundImage: '@@/photo-1516501312919-d0cb0b7b60b8.jpeg',
-//diff-add
-  loginBackgroundPosition: 'over',
+Replace the whole `@media` block with one rule:
+
+```css title='./custom/theme.css'
+.af-login-page {
+  background: url('./login.jpeg') center / cover;
 }
 ```
 
-`loginBackgroundPosition` accepts values:
+To darken a bright image, blend it with a half-transparent black:
 
-- `over` - image will be over the whole login page with cover mode
-- `1/2`(default), `3/4`, `2/5`, `3/5` etc. - image will be in the left side of the login page with cover mode
-
-### Disabling background blend mode
-
-When using `loginBackgroundPosition: 'over'`, AdminForth applies a background blend mode by default to ensure text readability over the background image. If you want to disable this blend mode and display the background image without any overlay effects, you can add:
-
-```ts title='./index.ts'
-auth: {
-  ...
-  loginBackgroundImage: '@@/photo-1516501312919-d0cb0b7b60b8.jpeg',
-  loginBackgroundPosition: 'over',
-//diff-add
-  removeBackgroundBlendMode: true,
+```css title='./custom/theme.css'
+.af-login-page {
+  background: rgb(0 0 0 / 0.4) url('./login.jpeg') center / cover;
+  background-blend-mode: darken;
 }
-
 ```
+
+The sign up, reset password and set password pages of plugins have the same `af-login-page` class. The pages of the two-factor authentication plugin have `af-2fa-page`, add it to the selector if you want the image there too.
 
 ## Custom items in html head
 

@@ -22,7 +22,7 @@
       v-if="header"
       class="afcl-dialog-header flex items-start justify-between gap-3 px-5 pt-[18px] pb-1.5"
     >
-      <h3 :id="titleId" class="text-base font-semibold tracking-[-0.01em] text-lightDialogHeaderText dark:text-darkDialogHeaderText">
+      <h3 :id="titleId" class="text-base font-semibold tracking-[-0.01em] text-text">
         {{ header }}
       </h3>
       <Button
@@ -31,7 +31,7 @@
         variant="ghost"
         size="sm"
         iconOnly
-        class="-mt-0.5 -me-1.5 text-lightDialogCloseButton hover:text-lightDialogCloseButtonHover hover:bg-lightDialogCloseButtonHoverBackground dark:text-darkDialogCloseButton dark:hover:text-darkDialogCloseButtonHover dark:hover:bg-darkDialogCloseButtonHoverBackground"
+        class="-mt-0.5 -me-1.5 text-icon hover:text-text-strong hover:bg-surface-active"
         :aria-label="t('Close Modal')"
         @click="tryToCancelModal"
       >
@@ -40,7 +40,7 @@
     </div>
     <!-- Modal body -->
     <div
-      class="afcl-dialog-body px-5 pb-[18px] text-sm text-lightDialogBodyText dark:text-darkDialogBodyText"
+      class="afcl-dialog-body px-5 pb-[18px] text-sm text-text-body"
       :class="header ? 'pt-1.5' : 'pt-5'"
     >
       <slot></slot>

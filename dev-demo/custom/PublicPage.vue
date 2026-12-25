@@ -57,7 +57,6 @@ const loggedIn = computed(() => !!coreStore.adminUser);
 const rows = computed(() => [
   // public part of config, is here for anyone
   { label: 'config.brandName (public)', value: coreStore.config?.brandName ?? '—' },
-  { label: 'config.loginBackgroundPosition (public)', value: coreStore.config?.loginBackgroundPosition ?? '—' },
   // logged in part of config, is here only for logged in user
   { label: 'config.datesFormat (logged in only)', value: coreStore.config?.datesFormat ?? '—' },
   { label: 'config.usernameField (logged in only)', value: coreStore.config?.usernameField ?? '—' },

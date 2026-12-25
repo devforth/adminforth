@@ -81,8 +81,7 @@ const rootClasses = computed(() => mergeClasses('afcl-dropdown-menu relative inl
 
 const contentClasses = computed(() => mergeClasses(
   'afcl-dropdown-menu-content z-50 w-max min-w-44 max-w-xs p-1 rounded-lg text-sm text-left',
-  'bg-lightDropdownOptionsBackground text-lightDropdownOptionsText shadow-popover',
-  'dark:bg-darkDropdownOptionsBackground dark:text-darkDropdownOptionsText dark:shadow-darkPopover',
+  'bg-surface-raised text-text-secondary shadow-popover',
   props.teleportToBody ? 'fixed overflow-y-auto' : ['absolute', PLACEMENT_CLASSES[currentPlacement.value]],
   measuring.value && 'invisible',
   props.contentClass,

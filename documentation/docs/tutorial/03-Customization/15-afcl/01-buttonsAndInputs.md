@@ -377,7 +377,7 @@ const selected = ref(null)
   ]"
   v-model="selected"
 //diff-add
-  classesForInput="py-[4px] text-sm bg-white rounded"
+  classesForInput="py-[4px] text-sm rounded"
 ></Select>
 ```
 
@@ -411,7 +411,7 @@ import { IconSearch } from '@iconify-prerendered/vue-lucide'
 ```html
 <Input type="text" class="w-full">
   <template #rightIcon>
-    <IconSearch class="w-4 h-4 text-lightInputIconColor dark:text-darkInputIconColor" />
+    <IconSearch class="w-4 h-4 text-text-muted" />
   </template>
 </Input>
 ```

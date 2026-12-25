@@ -7,9 +7,8 @@ import pLimit from 'p-limit';
 import { promisify } from 'util';
 import yaml from 'yaml';
 import AdminForth, { AdminForthConfigMenuItem } from '../index.js';
-import { ADMIN_FORTH_ABSOLUTE_PATH, getComponentNameFromPath, transformObject, deepMerge, md5hash, slugifyString } from './utils.js';
+import { ADMIN_FORTH_ABSOLUTE_PATH, getComponentNameFromPath, md5hash, slugifyString } from './utils.js';
 import { ICodeInjector } from '../types/Back.js';
-import { StylesGenerator } from './styleGenerator.js';
 import { afLogger } from '../modules/logger.js';
 import { pathToFileURL } from 'url';
 
@@ -659,6 +658,12 @@ class CodeInjector implements ICodeInjector {
     return spaDir;
   }
 
+  getCustomThemePath(): string | undefined {
+    const { customComponentsDir } = this.adminforth.config.customization;
+    const themePath = customComponentsDir && path.join(customComponentsDir, 'theme.css');
+    return themePath && fs.existsSync(themePath) ? themePath : undefined;
+  }
+
   registerPluginPublicFoldersToSync() {
     this.publicFoldersToSync = {};
 
@@ -1000,16 +1005,14 @@ class CodeInjector implements ICodeInjector {
     }
     await fs.promises.writeFile(appVuePath, appVueContent);
 
-    // generate tailwind extend styles
-    const stylesGenerator = new StylesGenerator(this.adminforth.config.customization?.styles); 
-    const  stylesText = JSON.stringify(stylesGenerator.mergeStyles(), null, 2).slice(1, -1);
-    const safelistText = JSON.stringify(this.collectTailwindSafelist(), null, 2).slice(1, -1);
-    let tailwindConfigPath = path.join(this.spaTmpPath(), 'tailwind.config.js');
-    let tailwindConfigContent = await fs.promises.readFile(tailwindConfigPath, 'utf-8');
-    tailwindConfigContent = tailwindConfigContent.replace('/* IMPORTANT:ADMINFORTH TAILWIND STYLES */', stylesText);
-    tailwindConfigContent = tailwindConfigContent.replace('/* IMPORTANT:ADMINFORTH TAILWIND SAFELIST */', safelistText);
-    await fs.promises.writeFile(tailwindConfigPath, tailwindConfigContent);
-    
+    // inject the theme of the app and the classes of listCssClass into the styles
+    const indexCssPath = path.join(this.spaTmpPath(), 'src', 'index.css');
+    let indexCssContent = await fs.promises.readFile(indexCssPath, 'utf-8');
+    indexCssContent = indexCssContent.replace('/* IMPORTANT:ADMINFORTH CUSTOM THEME */', this.getCustomThemePath() ? '@import "./custom/theme.css";' : '');
+    // Tailwind does not unescape quotes there, so a class like content-["→"] goes into the other ones
+    const safelist = this.collectTailwindSafelist().map((cls) => cls.includes('"') ? `@source inline('${cls}');` : `@source inline("${cls}");`).join('\n');
+    indexCssContent = indexCssContent.replace('/* IMPORTANT:ADMINFORTH TAILWIND SAFELIST */', () => safelist);
+    await fs.promises.writeFile(indexCssPath, indexCssContent);
 
     const routerVuePath = path.join(this.spaTmpPath(), 'src', 'router', 'index.ts');
 

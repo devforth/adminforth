@@ -10,10 +10,13 @@
         v-model="search"
         @click="inputClick"
         @input="inputInput"
-        class="block w-full pl-2.5 pr-9 py-1.5 border border-lightDropownButtonsBorder rounded-default leading-5 bg-lightDropdownButtonsBackground shadow-customLight hover:border-lightInputBorderHover dark:hover:border-darkInputBorderHover
-        placeholder-lightDropdownButtonsPlaceholderText text-lightDropdownButtonsText text-base sm:text-sm transition duration-150 ease-in-out dark:bg-darkDropdownButtonsBackground dark:border-darkDropdownButtonsBorder dark:placeholder-darkDropdownButtonsPlaceholderText
-        dark:text-darkDropdownButtonsText focus:outline-hidden focus:ring-[3px] focus:ring-lightInputFocusRing focus:border-lightInputFocusBorder dark:focus:ring-darkInputFocusRing dark:focus:border-darkInputFocusBorder"
-        :class="[{'cursor-pointer': searchDisabled}, classesForInput]"
+        :class="mergeClasses(
+          'block w-full pl-2.5 pr-9 py-1.5 border border-border-control rounded-default bg-surface shadow-control hover:border-border-control-hover',
+          'placeholder-text-faint text-text text-base leading-5 sm:text-sm transition duration-150 ease-in-out',
+          'focus:outline-hidden focus:ring-[3px] focus:ring-ring focus:border-primary',
+          searchDisabled && 'cursor-pointer',
+          classesForInput,
+        )"
         :id="inputId"
         :name="inputId"
         form="afcl-select-detached"
@@ -27,66 +30,66 @@
         "
       />
 
-      <div v-if="!multiple && selectedItems.length" class="text-sm text-lightDropdownButtonsText dark:text-darkDropdownButtonsText absolute pointer-events-none inset-y-0 left-1.5 flex items-center pr-2 px-1">
+      <div v-if="!multiple && selectedItems.length" class="text-sm text-text absolute pointer-events-none inset-y-0 left-1.5 flex items-center pr-2 px-1">
         <slot 
           name="selected-item" 
           :option="selectedItems[0]"
         ></slot>
-        <span v-if="!$slots['selected-item']" class="text-lightDropdownButtonsText dark:text-darkDropdownButtonsText">
+        <span v-if="!$slots['selected-item']" class="text-text">
           {{ selectedItems[0]?.label }}
         </span>
       </div>
 
       <div class="absolute inset-y-0 right-2 flex items-center pointer-events-none">
         <!-- triangle icon -->
-        <IconChevronDown class="h-4 w-4 text-lightInputIconColor dark:text-darkInputIconColor transition duration-150 ease-in"
+        <IconChevronDown class="h-4 w-4 text-text-muted transition duration-150 ease-in"
           :class="{ 'transform rotate-180': showDropdown }"
         />
       </div>
     </div>
     <teleport :to="teleportTarget" v-if="(teleportToBody  || teleportToTop) && showDropdown">
       <div ref="dropdownEl" :style="getDropdownPosition" :class="{'shadow-none': isTop, 'z-30': teleportToBody, 'z-1000': teleportToTop}"
-        class="fixed w-full bg-lightDropdownOptionsBackground shadow-popover dark:shadow-darkPopover dark:bg-darkDropdownOptionsBackground
+        class="fixed w-full bg-surface-raised shadow-popover
           rounded-lg p-1 text-base overflow-auto focus:outline-hidden sm:text-sm max-h-60"
         @scroll="handleDropdownScroll">
         <div
           v-for="item in filteredItems"
           :key="item.value"
-          class="px-2.5 py-1.5 rounded-md cursor-pointer hover:bg-lightDropdownOptionsHoverBackground dark:hover:bg-darkDropdownOptionsHoverBackground text-lightDropdownOptionsText dark:text-darkDropdownOptionsText"
-          :class="{ 'bg-lightDropdownPicked dark:bg-darkDropdownPicked font-medium': selectedItems.includes(item) }"
+          class="px-2.5 py-1.5 rounded-md cursor-pointer hover:bg-surface-active text-text-secondary"
+          :class="{ 'bg-surface-active font-medium': selectedItems.includes(item) }"
           @click="toogleItem(item)"
         >
           <slot name="item" :option="item"></slot>
           <label v-if="!$slots.item" :for="item.value">{{ item.label }}</label>
         </div>
-        <div v-if="!filteredItems.length" class="px-2.5 py-1.5 text-lightDropdownButtonsPlaceholderText dark:text-darkDropdownButtonsPlaceholderText">
+        <div v-if="!filteredItems.length" class="px-2.5 py-1.5 text-text-faint">
           {{ $t('No results found') }}
         </div>
 
-        <div v-if="$slots['extra-item']" class="px-2.5 py-1.5 text-lightDropdownOptionsText dark:text-darkDropdownOptionsText">
+        <div v-if="$slots['extra-item']" class="px-2.5 py-1.5 text-text-secondary">
           <slot name="extra-item"></slot>
         </div>
       </div>
     </teleport>
 
     <div v-if="!teleportToBody && !teleportToTop && showDropdown" ref="dropdownEl" :style="dropdownStyle" :class="{'shadow-none': isTop}"
-      class="afcl-select-content absolute z-10 mt-1 w-full bg-lightDropdownOptionsBackground shadow-popover text-lightDropdownButtonsText dark:shadow-darkPopover dark:bg-darkDropdownOptionsBackground
+      class="afcl-select-content absolute z-10 mt-1 w-full bg-surface-raised shadow-popover text-text
         rounded-lg p-1 text-base overflow-auto focus:outline-hidden sm:text-sm max-h-60"
         @scroll="handleDropdownScroll">
       <div
         v-for="item in filteredItems"
         :key="item.value"
-        class="px-2.5 py-1.5 rounded-md cursor-pointer text-lightDropdownOptionsText hover:bg-lightDropdownOptionsHoverBackground dark:hover:bg-darkDropdownOptionsHoverBackground dark:text-darkDropdownOptionsText"
-        :class="{ 'bg-lightDropdownPicked dark:bg-darkDropdownPicked font-medium': selectedItems.includes(item) }"
+        class="px-2.5 py-1.5 rounded-md cursor-pointer text-text-secondary hover:bg-surface-active"
+        :class="{ 'bg-surface-active font-medium': selectedItems.includes(item) }"
         @click="toogleItem(item)"
       >
         <slot name="item" :option="item"></slot>
         <label v-if="!$slots.item" :for="item.value">{{ item.label }}</label>
       </div>
-      <div v-if="!filteredItems.length" class="px-2.5 py-1.5 text-lightDropdownButtonsPlaceholderText dark:text-darkDropdownButtonsPlaceholderText">
+      <div v-if="!filteredItems.length" class="px-2.5 py-1.5 text-text-faint">
         {{ options?.length ? $t('No results found') : $t('No items here') }}
       </div>
-      <div v-if="$slots['extra-item']"  class="px-4 py-2 dark:text-darkDropdownOptionsText">
+      <div v-if="$slots['extra-item']"  class="px-4 py-2 dark:text-text-secondary">
         <slot name="extra-item"></slot>
       </div>
 
@@ -98,12 +101,12 @@
       <template v-for="item in selectedItems" :key="`afcl-select-${item.value}`">
         <slot name="selected-item" :item="item"></slot>
         <div v-if="!$slots['selected-item']"
-          class="inline-flex items-center bg-lightDropdownMultipleSelectBackground text-lightDropdownMultipleSelectText text-xs font-medium me-1.5 ps-2 pe-1.5 h-5.5 rounded-sm dark:bg-darkDropdownMultipleSelectBackground dark:text-darkDropdownMultipleSelectText">
+          class="inline-flex items-center bg-surface-fill text-text text-xs font-medium me-1.5 ps-2 pe-1.5 h-5.5 rounded-sm">
           <span>{{ item.label }}</span>
           <button
             type="button"
             @click="toogleItem(item)"
-            class="z-index-100 shrink-0 ml-1 h-4 w-4 -mr-1 rounded-full inline-flex items-center justify-center text-lightDropdownMultipleSelectIcon hover:text-lightDropdownMultipleSelectIconHover dark:text-darkDropdownMultipleSelectIcon dark:hover:text-darkDropdownMultipleSelectIconHover focus:outline-hidden focus:text-lightDropdownMultipleSelectIconFocus focus:bg-lightDropdownMultipleSelectIconFocusBackground dark:focus:text-darkDropdownMultipleSelectIconFocus dark:focus:bg-darkDropdownMultipleSelectIconFocusBackground"
+            class="z-index-100 shrink-0 ml-1 h-4 w-4 -mr-1 rounded-full inline-flex items-center justify-center text-icon hover:text-text-secondary focus:outline-hidden focus:text-text-secondary focus:bg-border-control"
           >
             <span class="sr-only">{{ $t('Remove item') }}</span>
             <IconX class="h-3 w-3" />
@@ -119,6 +122,7 @@ import { ref, computed, onMounted, onUnmounted, watch, nextTick, useId,type Prop
 import { IconChevronDown, IconX } from '@iconify-prerendered/vue-lucide';
 import { useElementSize } from '@vueuse/core'
 import { useTeleportTarget } from './shadowRoot';
+import { mergeClasses } from './classMerge';
 
 type ISingleSelectModelValue = string | number | boolean | null;
 

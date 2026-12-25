@@ -9,15 +9,15 @@
       v-else
       ref="VerticalTabsRef"
       v-model:active-tab="activeTab"
-      class="flex flex-col @4xl:flex-row @4xl:min-h-160 overflow-hidden rounded-xl border border-lightCardBorder bg-lightCardBackground dark:border-darkCardBorder dark:bg-darkCardBackground"
-      tabsClass="m-0 md:m-0 md:self-stretch @4xl:w-64 shrink-0 px-3 py-4 @4xl:py-5 rounded-none border-0 border-b @4xl:border-b-0 @4xl:border-e border-lightCardBorder dark:border-darkCardBorder bg-lightVerticalTabsBackground dark:bg-darkVerticalTabsBackground"
+      class="flex flex-col @4xl:flex-row @4xl:min-h-160 overflow-hidden rounded-xl border border-border bg-surface"
+      tabsClass="m-0 md:m-0 md:self-stretch @4xl:w-64 shrink-0 px-3 py-4 @4xl:py-5 rounded-none border-0 border-b @4xl:border-b-0 @4xl:border-e border-border bg-page"
       contentClass="min-w-0 overflow-x-auto p-6"
       @update:active-tab="setURL({slug: $event, pageLabel: ''})"
     >
       <template #tabs-header>
         <div class="px-2.5 pb-4">
-          <h1 class="text-[15px] font-semibold leading-snug text-lightCardTitle dark:text-darkCardTitle">{{ $t('Settings') }}</h1>
-          <p class="mt-0.5 truncate text-xs text-lightCardDescription dark:text-darkCardDescription">{{ $t('Signed in as {username}', { username: coreStore.username }) }}</p>
+          <h1 class="text-[15px] font-semibold leading-snug text-text">{{ $t('Settings') }}</h1>
+          <p class="mt-0.5 truncate text-xs text-text-muted">{{ $t('Signed in as {username}', { username: coreStore.username }) }}</p>
         </div>
       </template>
 

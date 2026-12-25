@@ -1,8 +1,12 @@
 <template>
   <textarea
     ref="input"
-    class="afcl-textarea bg-lightInputBackground border border-lightInputBorder text-lightInputText placeholder-lightInputPlaceholderText text-sm leading-5 rounded-default block w-full px-2.5 py-2 shadow-customLight hover:border-lightInputBorderHover dark:hover:border-darkInputBorderHover dark:bg-darkInputBackground dark:border-darkInputBorder dark:placeholder-darkInputPlaceholderText dark:text-darkInputText dark:border-darkInputBorder focus:outline-hidden focus:ring-[3px] focus:ring-lightInputFocusRing focus:border-lightInputFocusBorder dark:focus:ring-darkInputFocusRing dark:focus:border-darkInputFocusBorder transition-colors"
-    :class="`${readonly ? 'opacity-50' : ''} ${isIos ? 'text-md' : 'text-sm'}`"
+    :class="mergeClasses(
+      'afcl-textarea bg-surface border border-border-control text-text placeholder-text-faint text-sm leading-5 rounded-default block w-full px-2.5 py-2 shadow-control',
+      'hover:border-border-control-hover focus:outline-hidden focus:ring-[3px] focus:ring-ring focus:border-primary transition-colors',
+      readonly && 'opacity-50',
+      $attrs.class as ClassNameValue,
+    )"
     :placeholder="placeholder"
     :value="modelValue"
     @input="$emit('update:modelValue', ($event.target as HTMLTextAreaElement).value)"
@@ -12,10 +16,8 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { useCoreStore } from '@/stores/core';
-
-const coreStore = useCoreStore();
-const isIos = coreStore.isIos;
+import { type ClassNameValue } from 'tailwind-merge';
+import { mergeClasses } from './classMerge';
 
 const props = defineProps<{
   modelValue: string

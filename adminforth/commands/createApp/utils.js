@@ -584,6 +584,11 @@ export async function writeTemplateFiles(dirname, cwd, useNpm, includePrismaMigr
       data: {},
     },
     {
+      src: 'custom/theme.css.hbs',
+      dest: 'custom/theme.css',
+      data: {},
+    },
+    {
       src: '.dockerignore.hbs',
       dest: '.dockerignore',
       data: {

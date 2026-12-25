@@ -1,14 +1,14 @@
 <template>
-  <div class="rounded-lg shadow-resourseFormShadow dark:shadow-darkResourseFormShadow border border-lightFormBorder bg-lightForm dark:bg-darkForm dark:border-darkFormBorder">
-    <div v-if="group.groupName && !group.noTitle" class="px-5 pt-4 pb-1 text-sm font-semibold text-lightFormFieldTextColor dark:text-darkFormFieldTextColor">
+  <div class="rounded-lg border border-border bg-surface">
+    <div v-if="group.groupName && !group.noTitle" class="px-5 pt-4 pb-1 text-sm font-semibold text-text">
       {{ group.groupName }}
     </div>
-    <table class="w-full text-sm text-left rtl:text-right text-lightFormFieldTextColor dark:text-darkFormFieldTextColor">
+    <table class="w-full text-sm text-left rtl:text-right text-text">
       <colgroup>
         <col class="md:w-56">
         <col>
       </colgroup>
-      <tbody v-if="currentValues !== null" class="divide-y divide-lightShowTableBodyBorder dark:divide-darkShowTableBodyBorder">
+      <tbody v-if="currentValues !== null" class="divide-y divide-border-subtle">
         <tr
           v-for="column in group.columns"
           :key="column.name"
@@ -21,7 +21,7 @@
               <Tooltip v-if="column.required[mode]">
 
                 <IconAsterisk v-if="column.required[mode]" class="w-3 h-3"
-                  :class="(columnsWithErrors[column.name] && validatingMode && !isValidating) ? 'text-lightInputErrorColor dark:text-darkInputErrorColor' : 'text-lightRequiredIconColor dark:text-darkRequiredIconColor'"
+                  :class="(columnsWithErrors[column.name] && validatingMode && !isValidating) ? 'text-error' : 'text-danger'"
                 />
 
                 <template #tooltip>

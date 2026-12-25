@@ -1,34 +1,20 @@
-import { StylesGenerator } from '../modules/styleGenerator.js';
+import fs from 'fs';
+import path from 'path';
 import type { IAdminForth } from '../types/Back.js';
 
 // Pages which the SPA route answers with while the SPA itself can't be served yet. They are plain HTML
-// without Tailwind and AFCL, so they take the app's style tokens as CSS variables.
+// without Tailwind and AFCL, so they use the CSS variables of the theme directly.
 
 const POLL_INTERVAL_MS = 500;
 const STUCK_HINT_DELAY_MS = 10_000;
 
-const PAGE_TOKENS: Record<string, [light: string, dark: string]> = {
-  'bg': ['lightHtml', 'darkHtml'],
-  'surface': ['lightForm', 'darkForm'],
-  'border': ['lightFormBorder', 'darkFormBorder'],
-  'text': ['lightFormFieldTextColor', 'darkFormFieldTextColor'],
-  'muted': ['lightInputIconColor', 'darkInputIconColor'],
-  'success': ['lightSuccess', 'darkSuccess'],
-  'primary': ['lightPrimary', 'darkPrimary'],
-  'track': ['lightProgressBarUnfilledColor', 'darkProgressBarUnfilledColor'],
-  'ink': ['lightButtonsBackground', 'darkButtonsBackground'],
-  'on-ink': ['lightButtonsText', 'darkButtonsText'],
-  'button': ['lightSecondary', 'darkSecondary'],
-  'button-hover': ['lightSecondaryDarken', 'darkSecondaryLighten'],
-  'button-text': ['lightSecondaryContrast', 'darkSecondaryContrast'],
-  'ring': ['lightFocusRing', 'darkFocusRing'],
-};
-
-const tokenVars = (colors: Record<string, string>, theme: 0 | 1) =>
-  Object.entries(PAGE_TOKENS).map(([name, tokens]) => `--${name}: ${colors[tokens[theme]]};`).join(' ');
+const themeCss = ({ codeInjector }: IAdminForth) =>
+  [path.join(codeInjector.getSpaDir(), 'src', 'theme.css'), codeInjector.getCustomThemePath()]
+    .filter(Boolean)
+    .map((file) => fs.readFileSync(file, 'utf-8'))
+    .join('\n');
 
 function renderPage(adminforth: IAdminForth, title: string, body: string) {
-  const { colors, fontFamily } = new StylesGenerator(adminforth.config.customization.styles).mergeStyles();
   // same key as lsKey('theme') in the SPA
   const themeLsKey = `af_${adminforth.config.customization.brandNameSlug}_theme`;
   return `<!DOCTYPE html>
@@ -41,10 +27,11 @@ function renderPage(adminforth: IAdminForth, title: string, body: string) {
     document.documentElement.classList.toggle('dark', (${JSON.stringify(adminforth.config.customization.singleTheme ?? null)} ?? localStorage.getItem(${JSON.stringify(themeLsKey)})) === 'dark');
   </script>
   <style>
-    :root { ${tokenVars(colors, 0)} color-scheme: light; }
-    :root.dark { ${tokenVars(colors, 1)} color-scheme: dark; }
+    ${themeCss(adminforth)}
+    :root { color-scheme: light; }
+    :root.dark { color-scheme: dark; }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 14px/20px ${[fontFamily.sans].flat(2).filter((f) => typeof f === 'string').join(', ')}; -webkit-font-smoothing: antialiased; }
+    body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; background: var(--page); color: var(--text); font: 14px/20px var(--font-family); -webkit-font-smoothing: antialiased; }
     main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 32px 16px; }
     h1 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.015em; }
     p { margin: 0; }
@@ -52,22 +39,22 @@ function renderPage(adminforth: IAdminForth, title: string, body: string) {
     .column { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 16px; text-align: center; }
     .column.centered { max-width: 360px; align-items: center; }
     .heading { display: flex; flex-direction: column; gap: 6px; }
-    .muted { color: var(--muted); }
-    .spinner { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--track); border-top-color: var(--primary); animation: spin .7s linear infinite; }
+    .muted { color: var(--text-muted); }
+    .spinner { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--surface-fill); border-top-color: var(--primary); animation: spin .7s linear infinite; }
     .spinner.large { width: 24px; height: 24px; border-width: 2.5px; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .banner { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 16px; background: var(--ink); color: var(--on-ink); font-size: 13px; line-height: 18px; font-weight: 500; text-align: center; }
+    .banner { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 16px; background: var(--button); color: var(--on-button); font-size: 13px; line-height: 18px; font-weight: 500; text-align: center; }
     .steps { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; text-align: left; }
     .steps li { display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-weight: 500; }
     .steps li + li { border-top: 1px solid var(--border); }
     .steps .done { color: var(--success); }
-    .steps .waiting { color: var(--muted); }
+    .steps .waiting { color: var(--text-muted); }
     .stuck { display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 13px; line-height: 18px; }
     .stuck[hidden] { display: none; }
-    button { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--button-text) 17%, transparent); background: var(--button); color: var(--button-text); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
-    button:hover { background: var(--button-hover); }
+    button { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--text-contrast) 17%, transparent); background: var(--surface); color: var(--text-contrast); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+    button:hover { background: var(--surface-hover); }
     button:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring); }
-    button svg { color: var(--muted); }
+    button svg { color: var(--text-muted); }
   </style>
 </head>
 <body>

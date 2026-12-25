@@ -9,7 +9,7 @@
       role="tooltip"
       :data-placement="placement"
       :style="{ positionAnchor: anchorName }"
-      class="afcl-tooltip-popover inline-block px-2.5 py-1.5 text-xs font-medium text-lightTooltipText dark:text-darkTooltipText transition-opacity duration-150 bg-lightTooltipBackground rounded-md shadow-popover dark:bg-darkTooltipBackground dark:shadow-darkPopover"
+      class="afcl-tooltip-popover inline-block px-2.5 py-1.5 text-xs font-medium text-on-ink transition-opacity duration-150 bg-ink rounded-md shadow-popover"
     >
       <slot name="tooltip"></slot>
       <div class="afcl-tooltip-arrow" :style="{ left: `${arrowLeft}px` }"></div>

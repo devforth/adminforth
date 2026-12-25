@@ -7,15 +7,14 @@
             :checked="props.modelValue"
             @change="$emit('update:modelValue', ($event.target as HTMLInputElement).checked)"
             > 
-            <div class="afcl-toggle border border-lightToggleBorderUnactive relative min-w-9 min-h-5 bg-lightToggleBgUnactive peer-focus:outline-hidden peer-focus-visible:ring-[3px] 
-                peer-focus-visible:ring-lightToggleRing dark:peer-focus-visible:ring-darkToggleRing rounded-full peer dark:bg-darkToggleBgUnactive 
+            <div class="afcl-toggle border border-border-control relative min-w-9 min-h-5 bg-border-control peer-focus:outline-hidden peer-focus-visible:ring-[3px]
+                peer-focus-visible:ring-ring rounded-full peer
                 peer-checked:after:translate-x-full peer-checked:rtl:after:-translate-x-full peer-checked:after:top-[2px] peer-checked:border-none 
-                peer-checked:after:border-lightToggleBorderActive  after:content-[''] after:absolute after:top-px 
-                after:inset-s-[2px] after:bg-lightToggleCircleUnactive peer-checked:after:bg-lightToggleCircleActive dark:after:bg-darkToggleCircleUnactive after:border-lightToggleBgUnactive dark:after:border-darkToggleBgUnactive after:border after:rounded-full 
-                after:h-4 after:w-4 after:shadow-xs after:transition-all dark:border-darkToggleBorderUnactive peer-checked:bg-lightToggleBgActive 
-                dark:peer-checked:bg-darkToggleBgActive dark:peer-checked:after:border-darkToggleBorderActive dark:peer-checked:after:bg-darkToggleCircleActive">
+                peer-checked:after:border-primary  after:content-[''] after:absolute after:top-px
+                after:inset-s-[2px] after:bg-white peer-checked:after:bg-white after:border-border-control after:border after:rounded-full
+                after:h-4 after:w-4 after:shadow-xs after:transition-all peer-checked:bg-primary">
             </div>
-        <label :for="id" class="cursor-pointer ms-2.5 text-sm text-lightToggleText dark:text-darkToggleText">
+        <label :for="id" class="cursor-pointer ms-2.5 text-sm text-text">
             <slot></slot>
         </label>
     </label>

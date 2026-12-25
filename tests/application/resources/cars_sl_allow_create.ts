@@ -13,7 +13,7 @@ export default {
     ...cars_sl.columns
       .filter(c => c.name !== "mileage" && c.name !== "photos" && c.name !== "generated_promo_picture")
       .map((column) => column.name === 'model'
-        ? { ...column, listCssClass: 'text-lightPrimary dark:text-darkPrimary' }
+        ? { ...column, listCssClass: 'text-primary' }
         : column),
     {
       name: "mileage",

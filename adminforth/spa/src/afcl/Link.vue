@@ -36,5 +36,5 @@ const isExternal = computed(() => {
   return typeof props.to === 'string' && URL_SCHEME_RE.test(props.to);
 });
 
-const linkClasses = "afcl-link font-medium text-lightPrimary underline decoration-lightPrimary/30 underline-offset-[3px] hover:decoration-lightPrimary dark:text-darkPrimary dark:decoration-darkPrimary/40 dark:hover:decoration-darkPrimary cursor-pointer transition-colors";
+const linkClasses = "afcl-link font-medium text-primary underline decoration-primary/30 underline-offset-[3px] hover:decoration-primary dark:decoration-primary/40 cursor-pointer transition-colors";
 </script>

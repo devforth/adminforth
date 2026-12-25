@@ -3,7 +3,7 @@
   <div class="afcl-input-wrapper flex z-0 relative" :class="{'opacity-50' : readonly}">
     <span
         v-if="$slots.prefix || prefix"
-        class="inline-flex items-center px-2.5 text-sm text-lightInputIconColor bg-lightSecondaryDarken border border-e-0 border-lightInputBorder rounded-s-default dark:bg-darkSecondaryLighten dark:text-darkInputIconColor dark:border-darkInputBorder">
+        class="inline-flex items-center px-2.5 text-sm text-text-muted bg-surface-hover border border-e-0 border-border-control rounded-s-default">
       <slot name="prefix">{{ prefix }}</slot>
     </span>
 
@@ -16,14 +16,20 @@
       :value="modelValue"
       aria-describedby="helper-text-explanation"
       :aria-invalid="invalid || undefined"
-      class="afcl-input  inline-flex bg-lightInputBackground text-lightInputText dark:text-darkInputText border rounded-0 shadow-customLight focus:outline-hidden focus:ring-[3px]
-      block w-20 px-2.5 py-1.5 leading-5 dark:bg-darkInputBackground placeholder-lightInputPlaceholderText dark:placeholder-darkInputPlaceholderText dark:text-darkInputText translate-y-0 transition-colors disabled:cursor-not-allowed"
-      :class="[
+      :class="mergeClasses(
+        isIos ? 'text-base' : 'text-sm',
+        'afcl-input inline-flex bg-surface text-text border shadow-control focus:outline-hidden focus:ring-[3px]',
+        'w-20 px-2.5 py-1.5 leading-5 placeholder-text-faint translate-y-0 transition-colors disabled:cursor-not-allowed',
         invalid
-          ? 'border-lightDanger focus:border-lightDanger focus:ring-lightDanger/20 dark:border-darkDanger dark:focus:border-darkDanger dark:focus:ring-darkDanger/30'
-          : 'border-lightInputBorder hover:border-lightInputBorderHover focus:ring-lightInputFocusRing focus:border-lightInputFocusBorder dark:border-darkInputBorder dark:hover:border-darkInputBorderHover dark:focus:ring-darkInputFocusRing dark:focus:border-darkInputFocusBorder',
-        {'rounded-l-default': !$slots.prefix && !prefix, 'rounded-r-default': !$slots.suffix && !suffix, 'w-full': fullWidth, 'text-base': isIos, 'text-sm': !isIos, 'pr-10': $slots.rightIcon || passwordToggle },
-      ]"
+          ? 'border-danger focus:border-danger focus:ring-danger/20 dark:focus:ring-danger/30'
+          : 'border-border-control hover:border-border-control-hover focus:ring-ring focus:border-primary',
+        !$slots.prefix && !prefix && 'rounded-l-default',
+        !$slots.suffix && !suffix && 'rounded-r-default',
+        ($slots.rightIcon || passwordToggle) && 'pr-10',
+        $attrs.class as ClassNameValue,
+        // the class is on the wrapper as well: its width sizes the field together with prefix and suffix
+        fullWidth && 'w-full',
+      )"
       :disabled="readonly"
     >
 
@@ -46,7 +52,7 @@
     </div>
     <span
         v-if="$slots.suffix || suffix"
-        class="inline-flex items-center px-2.5 text-sm text-lightInputIconColor bg-lightSecondaryDarken border border-s-0 border-lightInputBorder rounded-e-default dark:bg-darkSecondaryLighten dark:text-darkInputIconColor dark:border-darkInputBorder ">
+        class="inline-flex items-center px-2.5 text-sm text-text-muted bg-surface-hover border border-s-0 border-border-control rounded-e-default">
       <slot name="suffix">{{ suffix }}</slot>
     </span>
     
@@ -58,6 +64,8 @@
 import { ref } from 'vue';
 import { IconEye, IconEyeOff } from '@iconify-prerendered/vue-lucide';
 import { useCoreStore } from '@/stores/core';
+import { type ClassNameValue } from 'tailwind-merge';
+import { mergeClasses } from './classMerge';
 import { numberInputValue } from './inputValue';
 import Button from './Button.vue';
 

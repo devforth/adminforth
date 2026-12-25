@@ -30,6 +30,7 @@ export interface ICodeInjector {
 
   getServeDir(): string;
   getSpaDir(): string;
+  getCustomThemePath(): string | undefined;
   registerCustomComponent(filePath: string): void;
   spaTmpPath(): string;
 }
@@ -1568,11 +1569,6 @@ interface AdminForthInputConfigCustomization {
    * 
    */
   vueUsesFile?: string,
-    /** 
-   * Object to redefine default styles for AdminForth components.  Use this file as reference for all possible adjustments https://github.com/devforth/adminforth/blob/main/adminforth/modules/styles.ts
-   */
-  styles?: Object,
-
   /**
    * Description of custom pages which will let register custom pages for custom routes in AdminForth.
    */
@@ -1799,34 +1795,6 @@ export interface AdminForthInputConfig {
        * Can be e.g. 'passwordHash'
        */
       passwordHashField: string,
-
-      /**
-       * File path to custom background image for login page
-       * Example:
-       * Place file `login-background.jpg` to `./custom` folder and set this option:
-       * 
-       * ```ts
-       * loginBackgroundImage: '@@/login-background.jpg',
-       * ```
-       */
-      loginBackgroundImage?: string,
-
-
-      /**
-       * Position of background image on login page
-       * 'over' - image will be displayed over full login page under login form
-       * '1/2' - image will be displayed on left 1/2 of login page
-       * 
-       * Default: '1/2'
-       */
-      loginBackgroundPosition?: 'over' | '1/2' | '1/3' | '2/3' | '3/4' | '2/5' | '3/5',
-
-      /**
-       * If true, background blend mode will be removed from login background image when position is 'over'
-       * 
-       * Default: false
-       */
-      removeBackgroundBlendMode?: boolean,
 
       /**
        * Function or functions which will be called before AdminForth checks credentials in the database.

@@ -8,12 +8,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <!--
   AdminForth design system ("Hairline" theme): foundations, reference screens and AFCL components.
-  Static reference of states and variants: colors are the default tokens from adminforth/modules/styles.ts,
-  the accent follows styles.colors.primary of an app. Edit this file directly together with the component,
+  Static reference of states and variants: colors are the defaults of adminforth/spa/src/theme.css,
+  the accent follows --primary of an app. Edit this file directly together with the component,
   see design/system-concepts.md.
 -->
 <style>
-/* Theme tokens and primitives (each custom property corresponds to a light and dark tailwind token) */
+/* Theme tokens and primitives (the token map below links them to the variables of spa/src/theme.css) */
 .af {
   --bg: #FAFAFA;
   --surface: #FFFFFF;
@@ -604,7 +604,7 @@ body.ds-dark .ds-frame { border-color: #29292E; background: #0D0D0F; }
     <div style="display: flex; gap: 8px">
       <span class="badge">Geist · Geist Mono</span>
       <span class="badge">Lucide 1.75 stroke</span>
-      <span class="badge badge-accent"><span class="dot"></span>accent = styles.colors.primary</span>
+      <span class="badge badge-accent"><span class="dot"></span>accent = --primary</span>
     </div>
   </div>
 
@@ -716,25 +716,25 @@ body.ds-dark .ds-frame { border-color: #29292E; background: #0D0D0F; }
   </section>
 
   <section class="sec">
-    <div class="sec-head"><h2 class="t-h2">Token map</h2><span class="t-sm t-muted">Which existing light* tokens in modules/styles.ts each Hairline token feeds; dark* mirrors it</span></div>
+    <div class="sec-head"><h2 class="t-h2">Token map</h2><span class="t-sm t-muted">Which variables of spa/src/theme.css each token of this page stands for</span></div>
     <div class="card">
-      <div class="map" style="background: var(--bg); color: var(--muted); font-weight: 500; font-size: 12px; border-bottom-color: var(--border)"><div>Hairline token</div><div>Existing tokens</div></div>
-      <div class="map"><div><code>bg</code></div><div><code>lightHtml · lightList · lightSidebar · lightNavbar · lightFormHeading</code></div></div>
-      <div class="map"><div><code>surface</code></div><div><code>lightListTable · lightListTableHeading · lightForm · lightInputBackground · lightDropdownOptionsBackground · lightDialogBackgorund · lightTableBackground</code></div></div>
-      <div class="map"><div><code>surface-2</code></div><div><code>lightSidebarItemHover · lightListTableRowHover · lightDropdownOptionsHoverBackground · lightSecondaryDarken · lightInputBackgroundHover</code></div></div>
-      <div class="map"><div><code>surface-3</code></div><div><code>lightSidebarItemActive · lightVerticalTabsBackgroundActive · lightButtonGroupActiveBackground · lightSkeletonBackgroundColor · lightProgressBarUnfilledColor</code></div></div>
-      <div class="map"><div><code>border</code></div><div><code>lightSidebarBorder · lightNavbarBorder · lightListBorder · lightFormBorder · lightTableBorder · lightDialogBreakLine · lightSidebarDevider</code></div></div>
-      <div class="map"><div><code>divider</code></div><div><code>lightShowTableBodyBorder (rows of the show, create and edit tables)</code></div></div>
-      <div class="map"><div><code>border-strong</code></div><div><code>lightInputBorder · lightDropownButtonsBorder · lightCheckboxBorderColor · lightButtonGroupBorder · lightDropzoneBorder</code></div></div>
-      <div class="map"><div><code>text</code></div><div><code>lightSidebarTextActive · lightFormFieldTextColor · lightInputText · lightDialogHeaderText · lightTextLabel · lightShowTableHeadingText · lightShowTableBodyText</code></div></div>
-      <div class="map"><div><code>text-2</code></div><div><code>lightSidebarText · lightListTableHeadingText · lightListTableText · lightTableText</code></div></div>
-      <div class="map"><div><code>muted</code></div><div><code>lightSidebarIcons · lightNavbarIcons · lightSidebarHeading · lightInputIconColor · lightBreadcrumbsHomepageText · lightListTablePaginationHelpText</code></div></div>
-      <div class="map"><div><code>faint</code></div><div><code>lightInputPlaceholderText · lightDropdownButtonsPlaceholderText · lightDatePickerPlaceHolder</code></div></div>
-      <div class="map"><div><code>ink / on-ink</code></div><div><code>lightButtonsBackground · lightButtonsBorder · lightButtonsText · lightTooltipBackground · lightTooltipText</code></div></div>
-      <div class="map"><div><code>accent</code></div><div><code>lightPrimary · lightCheckboxBgChecked · lightToggleBgActive · lightInputFocusBorder · lightProgressBarFilledColor · lightDatePickerCalendarDateActiveButtonBackground</code></div></div>
-      <div class="map"><div><code>ring</code></div><div><code>lightFocusRing · lightInputFocusRing · lightButtonFocusRing · lightToggleRing (accent at 26%)</code></div></div>
-      <div class="map"><div><code>danger</code></div><div><code>lightAcceptModalConfirmButtonBackground · lightInputErrorColor · lightRequiredIconColor</code></div></div>
-      <div class="map"><div><code>scrim</code></div><div><code>lightScrim</code></div></div>
+      <div class="map" style="background: var(--bg); color: var(--muted); font-weight: 500; font-size: 12px; border-bottom-color: var(--border)"><div>Token of this page</div><div>Variables</div></div>
+      <div class="map"><div><code>bg</code></div><div><code>page · sidebar · surface-subtle</code></div></div>
+      <div class="map"><div><code>surface</code></div><div><code>surface · surface-raised</code></div></div>
+      <div class="map"><div><code>surface-2</code></div><div><code>surface-hover · surface-active · sidebar-hover</code></div></div>
+      <div class="map"><div><code>surface-3</code></div><div><code>surface-fill · sidebar-active</code></div></div>
+      <div class="map"><div><code>border</code></div><div><code>border · sidebar-border</code></div></div>
+      <div class="map"><div><code>divider</code></div><div><code>border-subtle (rows of the show, create and edit tables)</code></div></div>
+      <div class="map"><div><code>border-strong</code></div><div><code>border-control</code></div></div>
+      <div class="map"><div><code>text</code></div><div><code>text · text-strong · sidebar-text-strong</code></div></div>
+      <div class="map"><div><code>text-2</code></div><div><code>text-secondary · sidebar-text</code></div></div>
+      <div class="map"><div><code>muted</code></div><div><code>text-muted · sidebar-icon · sidebar-heading</code></div></div>
+      <div class="map"><div><code>faint</code></div><div><code>text-faint · icon</code></div></div>
+      <div class="map"><div><code>ink / on-ink</code></div><div><code>button · on-button · ink · on-ink</code></div></div>
+      <div class="map"><div><code>accent</code></div><div><code>primary</code></div></div>
+      <div class="map"><div><code>ring</code></div><div><code>ring (accent at 26%)</code></div></div>
+      <div class="map"><div><code>danger</code></div><div><code>danger-fill · error</code></div></div>
+      <div class="map"><div><code>scrim</code></div><div><code>scrim</code></div></div>
     </div>
   </section>
 </div>

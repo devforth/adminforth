@@ -1,0 +1,27 @@
+:root {
+  /* links, focus rings and other accents */
+  --primary: #16537e;
+  --sidebar: #232323;
+  --sidebar-text: #ffffff;
+}
+
+/* graphite: near-black neutral ground, muted sidebar and a white accent instead of a brand color */
+.dark {
+  --primary: #e5e5e5;
+  --button: #e5e5e5;
+  --button-hover: #b7b7b7;
+  --on-button: #000000;
+  --page: #0a0a0a;
+  --sidebar: #0a0a0a;
+  --sidebar-text: #a3a3a3;
+}
+
+/* background of the left half of the login page, hidden on phones */
+@media (width >= 48rem) {
+  .af-login-page::before {
+    content: '';
+    width: 50%;
+    height: 100vh;
+    background: url('https://images.unsplash.com/photo-1534239697798-120952b76f2b?q=80&w=3389&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D') center / cover;
+  }
+}

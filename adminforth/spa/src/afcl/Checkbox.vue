@@ -7,15 +7,15 @@
         :checked="props.modelValue"
         :disabled="props.disabled"
         @change="$emit('update:modelValue', ($event.target as HTMLInputElement).checked)"
-        class="peer appearance-none min-w-4 min-h-4 bg-lightCheckboxBgUnchecked border border-lightCheckboxBorderColor rounded shadow-customLight checked:bg-lightCheckboxBgChecked checked:border-lightCheckboxBgChecked
-                        focus:outline-hidden focus-visible:ring-lightFocusRing dark:focus-visible:ring-darkFocusRing
-                        focus-visible:ring-[3px] focus-visible:ring-offset-0 dark:bg-darkCheckboxBgUnchecked dark:border-darkCheckboxBorderColor dark:checked:bg-darkCheckboxBgChecked dark:checked:border-darkCheckboxBgChecked cursor-pointer transition-colors"
+        class="peer appearance-none min-w-4 min-h-4 bg-surface border border-border-control rounded shadow-control checked:bg-primary checked:border-primary
+                        focus:outline-hidden focus-visible:ring-ring
+                        focus-visible:ring-[3px] focus-visible:ring-offset-0 cursor-pointer transition-colors"
         >     
-        <div class="pointer-events-none absolute text-lightCheckboxIconColor dark:text-darkCheckboxIconColor leading-none peer-checked:block hidden">
+        <div class="pointer-events-none absolute text-white leading-none peer-checked:block hidden">
           <IconCheck class="w-3 h-3 [&_g]:stroke-3" />
         </div> 
     </div>
-    <label :for="id" class="ms-2 text-sm text-lightTextLabel dark:text-darkTextLabel">
+    <label :for="id" class="ms-2 text-sm text-text">
       <slot></slot>
     </label>
 

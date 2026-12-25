@@ -10,14 +10,14 @@ export const JSON_PREVIEW_DEPTH = 2;
 export const JSON_PREVIEW_LENGTH = 200;
 
 export const JSON_TOKEN_CLASSES: Record<JsonTokenKind, string> = {
-  key: 'text-lightShowTableBodyText dark:text-darkShowTableBodyText',
-  string: 'text-lightPrimary dark:text-darkPrimary',
-  number: 'text-lightWarning dark:text-darkWarning',
-  literal: 'italic text-lightInputIconColor dark:text-darkInputIconColor',
-  punct: 'text-lightInputPlaceholderText dark:text-darkInputPlaceholderText',
+  key: 'text-text',
+  string: 'text-primary',
+  number: 'text-warning',
+  literal: 'italic text-text-muted',
+  punct: 'text-text-faint',
 };
 
-export const JSON_SIZE_CLASSES = 'inline-flex items-center shrink-0 h-[18px] px-1.5 rounded-full font-sans text-[11px] font-medium whitespace-nowrap align-[1px] bg-lightSecondaryDarken text-lightInputIconColor dark:bg-darkSecondaryLighten dark:text-darkInputIconColor';
+export const JSON_SIZE_CLASSES = 'inline-flex items-center shrink-0 h-[18px] px-1.5 rounded-full font-sans text-[11px] font-medium whitespace-nowrap align-[1px] bg-surface-hover text-text-muted';
 
 export function isJsonContainer(value: unknown): value is object {
   return typeof value === 'object' && value !== null;

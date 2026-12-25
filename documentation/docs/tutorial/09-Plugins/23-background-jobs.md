@@ -478,8 +478,6 @@ export const admin = new AdminForth({
     usernameField: 'email',
     passwordHashField: 'password_hash',
     rememberMeDuration: '30d', 
-    loginBackgroundImage: 'https://images.unsplash.com/photo-1534239697798-120952b76f2b?q=80&w=3389&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-    loginBackgroundPosition: '1/2',
     loginPromptHTML: async () => { 
       const adminforthUserExists = await admin.resource("adminuser").count(Filters.EQ('email', 'adminforth')) > 0;
       if (adminforthUserExists) {

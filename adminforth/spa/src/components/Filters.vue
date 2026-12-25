@@ -2,16 +2,16 @@
   <!-- drawer component -->
   <div id="drawer-navigation" 
   
-      class="af-filters-sidebar fixed right-0 z-50 p-5 overflow-y-auto transition-transform translate-x-full bg-lightFiltersBackgroung w-88 max-w-full border-l border-lightUserMenuBorder dark:border-darkUserMenuBorder dark:bg-darkFiltersBackgroung shadow-popover dark:shadow-darkPopover"
+      class="af-filters-sidebar fixed right-0 z-50 p-5 overflow-y-auto transition-transform bg-surface w-88 max-w-full border-l border-border shadow-popover"
 
-      :class="show ? 'top-0 transform-none' : ''"
+      :class="show ? 'top-0 translate-x-0' : 'translate-x-full'"
       tabindex="-1" aria-labelledby="drawer-navigation-label"
       :style="{ height: `calc(100dvh ` }"
   >
-    <h5 id="drawer-navigation-label" class="text-base font-semibold leading-8 text-lightFiltersHeaderText dark:text-darkFiltersHeaderText">
+    <h5 id="drawer-navigation-label" class="text-base font-semibold leading-8 text-text">
       {{ $t('Filters') }}
 
-      <button type="button" @click="$emit('hide')" class="text-lightFiltersCloseIcon bg-transparent hover:bg-lightFiltersCloseIconHoverBackground hover:text-lightFiltersCloseIconHover rounded-default text-sm p-1.5 absolute inset-e-4 top-5 inline-flex items-center dark:text-darkFiltersCloseIcon dark:hover:bg-darkFiltersCloseIconHoverBackground dark:hover:text-darkFiltersCloseIconHover" >
+      <button type="button" @click="$emit('hide')" class="text-text-muted bg-transparent hover:bg-surface-active hover:text-text-strong rounded-default text-sm p-1.5 absolute inset-e-4 top-5 inline-flex items-center" >
         <IconX aria-hidden="true" class="w-4 h-4" />
         <span class="sr-only">{{ $t('Close menu') }}</span>
       </button>
@@ -22,10 +22,10 @@
          <li v-for="c in columnsWithFilter" :key="c.name">
             <div class="flex flex-col">
               <div class="flex justify-between items-center">
-                <p class="my-1 text-[13px] font-medium text-lightFiltersHeaderText dark:text-darkFiltersHeaderText">{{ c.label }}</p>
+                <p class="my-1 text-[13px] font-medium text-text">{{ c.label }}</p>
                 <Tooltip v-if="filtersStore.filters.find(f => f.field === c.name)">
                 <button 
-                  class=" flex items-center justify-center w-6 h-6 my-0.5 rounded-default text-lightFiltersCloseIcon hover:text-lightFiltersCloseIconHover hover:bg-lightFiltersCloseIconHoverBackground dark:text-darkFiltersCloseIcon dark:hover:text-darkFiltersCloseIconHover dark:hover:bg-darkFiltersCloseIconHoverBackground"
+                  class=" flex items-center justify-center w-6 h-6 my-0.5 rounded-default text-text-muted hover:text-text-strong hover:bg-surface-active"
                   :disabled="!filtersStore.filters.find(f => f.field === c.name)"
                   @click="filtersStore.clearFilter(c.name);"
                 > 
@@ -69,7 +69,7 @@
                 :modelValue="filtersStore.filters.find(f => f.field === c.name && f.operator === (c.filterOptions?.multiselect ? AFFO.IN : AFFO.EQ))?.value || (c.filterOptions?.multiselect ? [] : '')"
               >
                 <template #extra-item v-if="columnLoadingState[c.name]?.loading">
-                  <div class="text-center text-lightDropdownButtonsPlaceholderText dark:text-darkDropdownButtonsPlaceholderText py-2 flex items-center justify-center gap-2">
+                  <div class="text-center text-text-faint py-2 flex items-center justify-center gap-2">
                     <Spinner class="w-4 h-4" />
                     {{ $t('Loading...') }}
                   </div>
@@ -153,13 +153,13 @@
       <button 
         :disabled="!filtersStore.visibleFiltersCount"
         type="button" 
-        class="flex gap-1.5 items-center h-8.5 px-3 text-sm font-medium text-lightFiltersClearAllButtonText shadow-customLight focus:outline-hidden bg-lightFiltersClearAllButtonBackground rounded-default border border-lightFiltersClearAllButtonBorder hover:bg-lightFiltersClearAllButtonBackgroundHover hover:text-lightFiltersClearAllButtonTextHover focus-visible:z-10 focus-visible:ring-[3px] focus-visible:ring-lightFiltersClearAllButtonFocus dark:focus-visible:ring-darkFiltersClearAllButtonFocus dark:bg-darkFiltersClearAllButtonBackground dark:text-darkFiltersClearAllButtonText dark:border-darkFiltersClearAllButtonBorder dark:hover:text-darkFiltersClearAllButtonTextHover dark:hover:bg-darkFiltersClearAllButtonBackgroundHover disabled:opacity-50 disabled:cursor-not-allowed"
+        class="flex gap-1.5 items-center h-8.5 px-3 text-sm font-medium text-text shadow-control focus:outline-hidden bg-surface rounded-default border border-border-control hover:bg-surface-hover hover:text-text-strong focus-visible:z-10 focus-visible:ring-[3px] focus-visible:ring-border disabled:opacity-50 disabled:cursor-not-allowed"
         @click="clear"><IconX class="w-4 h-4"/> {{ $t('Clear all') }}</button>
 
    </div>
   </div>
 
-  <div v-if="show"  class="bg-lightScrim dark:bg-darkScrim fixed inset-0  z-40"
+  <div v-if="show"  class="bg-scrim fixed inset-0  z-40"
     @click="$emit('hide')">
   </div>
 </template>

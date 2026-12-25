@@ -9,9 +9,6 @@ import { RateLimiterMemory, RateLimiterAbstract } from "rate-limiter-flexible";
 import { encodeRecordId, isCompositePrimaryKey } from './recordId.js';
 import { PERIOD_UNITS, type PeriodString, type PeriodUnit, type HttpExtra } from '../types/Back.js';
 
-// theme helpers live next to StylesGenerator, so it can be imported without the server
-export { deepMerge, transformObject, createRGBA, parseColorForAliases, darkenRGBA, lightenRGBA, inverseRGBA } from './styleGenerator.js';
-
 export async function getLoginPromptHTML(
   loginPrompt: string | (() => string | void | undefined | Promise<string | void | undefined>) | undefined,
 ): Promise<string | null> {
@@ -105,6 +102,13 @@ export function suggestIfTypo(names: string[], name: string): string {
  */
 export function removedInV4(what: string, replacement: string): string {
   return `${what} is no longer supported in AdminForth 4+, use ${replacement} instead`;
+}
+
+/**
+ * Message for a theme option which AdminForth 5 replaced with CSS
+ */
+export function movedToThemeCssInV5(what: string): string {
+  return `${what} is no longer supported in AdminForth 5+, set it in theme.css of the custom folder: https://adminforth.dev/docs/tutorial/Advanced/upgrading-to-v5/`;
 }
 
 export function md5hash(str:string) {

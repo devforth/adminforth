@@ -30,21 +30,23 @@ not wait for a follow-up prompt about styling or dark mode.
 3. **Form controls come from AFCL.** `Input`, `Textarea`, `Select`, `Checkbox`, `Toggle`, `DatePicker`,
    `Dropzone`. Preferably not a bare `<input>`, `<select>`, or `<textarea>` styled by hand — that is the main way
    custom pages end up looking foreign.
-4. **Accents use `lightPrimary` / `darkPrimary`.** Anything that carries brand or "this is the important
-   one" meaning — accent fills, highlighted values, active states, links, focus emphasis, the main chart
-   series — should use `bg-lightPrimary dark:bg-darkPrimary`, `text-lightPrimary dark:text-darkPrimary`,
-   `text-lightPrimaryContrast dark:text-darkPrimaryContrast`.
-5. **Everything else may use Tailwind's stock palette.** `bg-white`, `bg-gray-50`, `text-gray-700`,
-   `text-red-600`, `border-gray-200`, `bg-pink-500`, and friends are all fine for neutrals, surfaces,
-   borders, and semantic colors. The theme tokens in the table below are still the better choice when a
-   block sits directly next to built-in AdminForth chrome and should match it exactly — but they are a
-   recommendation, not a restriction.
-6. **Dark theme is part of writing the class, not a later pass.** Every color utility must be written as a
-   light/dark pair: `bg-white dark:bg-gray-900`, `text-gray-700 dark:text-gray-300`.
-   This matters most with stock Tailwind colors, which have no built-in
-   dark behavior — a `bg-gray-50` with no `dark:` counterpart is a defect, fix it before finishing.
-   `light*`/`dark*` token pairs satisfy this by construction. Dark mode is class-based
-   (`darkMode: 'class'`), so `dark:` variants work everywhere in `custom/`.
+4. **Colors are theme variables.** A class of a theme color switches with the theme on its own, so it is
+   written once, without a `dark:` pair:
+   - accents (brand, links, active states, the main chart series): `bg-primary` with `text-on-primary` on it,
+     `text-primary`, `bg-primary-soft` for a tinted background;
+   - backgrounds: `bg-page`, `bg-surface` (cards, forms), `bg-surface-raised` (menus, popovers),
+     `bg-surface-hover`, `bg-surface-active`;
+   - text: `text-text`, `text-text-secondary`, `text-text-muted` (hints, icons), `text-text-faint` (placeholders);
+   - borders: `border-border`, `border-border-control` (inputs);
+   - statuses: `text-success`, `bg-success-soft`, `border-success-border`, the same for `warning` and `danger`.
+5. **To change a theme color, set its variable in `custom/theme.css`**, `--primary` for `bg-primary`: in `:root`
+   for the light theme and in `.dark` for the dark one. A variable set only in `:root` changes both themes.
+   The same file is the place for changes of the built-in UI: every AFCL component has a class such as
+   `.afcl-button` or `.afcl-input`, plain CSS on it wins over the built-in styles without `!important`.
+6. **Tailwind's stock palette needs a `dark:` pair.** `bg-white`, `text-gray-700`, `bg-pink-500` and friends
+   ignore the theme and the brand color, use them only when no theme color fits, and write both themes at once:
+   `bg-pink-50 dark:bg-pink-950`. A stock color with no `dark:` counterpart is a defect, fix it before
+   finishing. Dark mode is class-based, so `dark:` variants work everywhere in `custom/`.
 7. **Icons come from the prerendered Iconify packages** already present in the SPA:
    `@iconify-prerendered/vue-flowbite` (default), plus `-heroicons`, `-humbleicons`, and `-flag`.
    Do not add an icon dependency to `custom/package.json` for these.
@@ -66,11 +68,10 @@ Run this over every file you touched before reporting the work as done:
 
 - Search the file for `bg-`, `text-`, `border-`, `ring-`, `fill-`, `stroke-`, `divide-`, `placeholder-`,
   and `shadow-` color utilities.
-- Each one either has a `dark:` counterpart, comes from a `light*`/`dark*` token pair (which already is
-  one), or belongs to an AFCL component that handles theming itself. This is the check that actually
-  matters — a stock Tailwind color with no `dark:` twin is the single most common way custom UI breaks in
-  dark mode.
-- Accents are `lightPrimary`/`darkPrimary`, not a hardcoded blue or indigo.
+- Each one either is a theme color (which switches with the theme itself), has a `dark:` counterpart, or
+  belongs to an AFCL component that handles theming itself. This is the check that actually matters — a
+  stock Tailwind color with no `dark:` twin is the single most common way custom UI breaks in dark mode.
+- Accents are `primary` colors, not a hardcoded blue or indigo.
 - No raw `#hex` or `rgb()` in templates or `<style>` blocks.
 
 ```
@@ -78,10 +79,9 @@ Run this over every file you touched before reporting the work as done:
 ✅  <Button @click="save">Save</Button>
 
 ❌  <div class="bg-white border border-gray-200 text-gray-800">
-✅  <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700
-               text-gray-800 dark:text-gray-200">
+✅  <div class="bg-surface border border-border text-text">
 ❌  <p class="text-red-600">\{{ error }}</p>
-✅  <p class="text-red-600 dark:text-red-400">\{{ error }}</p>
+✅  <p class="text-danger">\{{ error }}</p>
 ```
 
 ## `custom/` Directory and `@@/`
@@ -419,7 +419,7 @@ options: {
 ```vue
 <template>
   <span class="flex items-center gap-2">
-    <IconSparkles class="w-4 h-4 shrink-0 text-lightInputIconColor dark:text-darkInputIconColor" />
+    <IconSparkles class="w-4 h-4 shrink-0 text-text-muted" />
     <span>\{{ $t('Run action') }}</span>
   </span>
 </template>
@@ -454,7 +454,7 @@ defineExpose({ click });
 - Reuse one component with multiple full declarations instead of cloning similar files.
 - Keep page injections small unless the layout intentionally becomes page-scrolling.
 - Keep custom edit and create components explicit about validity and emptiness if the default input heuristics are not enough.
-- Reach for an AFCL component before writing markup; use `lightPrimary`/`darkPrimary` for accents; write
-  the `dark:` variant in the same edit as the light one. These are defaults for every UI task, not polish
+- Reach for an AFCL component before writing markup; use theme colors; when a stock
+  Tailwind color is the only fit, write its `dark:` variant in the same edit. These are defaults for every UI task, not polish
   to be added when someone asks for it.
 - When you are done, re-read your diff against the Dark Theme Self-Check above before reporting completion.

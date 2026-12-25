@@ -337,13 +337,13 @@ changes the browser tab title.
 #### Wrapping the built-in login page
 
 If you only need to add something around the login form, wrap the built-in page instead of re-implementing it.
-The form, the injections and the `auth` options (`loginPromptHTML`, `loginBackgroundImage`, `demoCredentials` and others) keep working:
+The form, the injections and the `auth` options (`loginPromptHTML`, `demoCredentials` and others) keep working:
 
 ```html title="./custom/CustomLoginPage.vue"
 <template>
   <div class="relative">
     <LoginView />
-    <a href="https://example.com" class="absolute top-4 left-4 z-50 text-sm text-lightPrimary dark:text-darkPrimary">
+    <a href="https://example.com" class="absolute top-4 left-4 z-50 text-sm text-primary">
       ← {{ $t('Back to website') }}
     </a>
   </div>
@@ -373,17 +373,16 @@ A login page written from scratch has to implement the following contract:
    `update:oauthRedirecting` events. Plugins such as [OAuth](/docs/tutorial/Plugins/oauth/),
    [Two-Factor Authentication](/docs/tutorial/Plugins/two-factors-auth/) passkeys and
    [Login Captcha](/docs/tutorial/Plugins/login-captcha/) add their buttons and widgets through these injections.
-5. `loginPromptHTML`, `loginBackgroundImage`, `loginBackgroundPosition`, `removeBackgroundBlendMode` and `demoCredentials`
-   are rendered by the built-in page only. Read them from `coreStore.config` if your page should support them
+5. `loginPromptHTML` and `demoCredentials` are rendered by the built-in page only. Read them from `coreStore.config` if your page should support them
    (`loginPromptHTML` is loaded by `coreStore.getLoginFormConfig()`).
 
 A minimal page which implements the contract:
 
 ```html title="./custom/CustomLoginPage.vue"
 <template>
-  <div class="flex items-center justify-center min-h-screen bg-lightHtml dark:bg-darkHtml">
+  <div class="flex items-center justify-center min-h-screen bg-page">
     <Spinner v-if="oauthRedirecting" class="w-10 h-10" />
-    <div v-show="!oauthRedirecting" class="w-full max-w-[400px] p-6 bg-lightLoginViewBackground dark:bg-darkLoginViewBackground rounded-default shadow-sm">
+    <div v-show="!oauthRedirecting" class="w-full max-w-[400px] p-6 bg-surface rounded-default shadow-sm">
       <component
         v-for="(c, index) in coreStore.config?.loginPageInjections.panelHeader"
         :key="`panel-header-${index}`"

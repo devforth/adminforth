@@ -3,8 +3,8 @@
     ref="sidebarAside"
     @mouseover="!isTogglingSidebar && (isSidebarHovering = true)" 
     @mouseleave="!isTogglingSidebar && (isSidebarHovering = false)"
-    id="logo-lightSidebar" 
-    class="sidebar-container fixed border-none top-0 left-0 z-40 h-screen transition-all duration-300 ease-in-out bg-lightSidebar dark:bg-darkSidebar border-r border-lightSidebarBorder sm:translate-x-0 dark:border-darkSidebarBorder"
+    id="logo-sidebar"
+    class="sidebar-container fixed border-none top-0 left-0 z-40 h-screen transition-all duration-300 ease-in-out bg-sidebar border-r border-sidebar-border sm:translate-x-0"
     :class="{ 
       '-translate-x-full': !sideBarOpen, 
       'transform-none': sideBarOpen,
@@ -14,7 +14,7 @@
      }"
     aria-label="Sidebar"
   >
-    <div class="h-full px-3 pb-20 md:pb-4 bg-lightSidebar dark:bg-darkSidebar border-r border-lightSidebarBorder dark:border-darkSidebarBorder pt-4" :class="{'sidebar-scroll':!isSidebarIconOnly || (isSidebarIconOnly && isSidebarHovering)}">
+    <div class="h-full px-3 pb-20 md:pb-4 bg-sidebar border-r border-sidebar-border pt-4" :class="{'sidebar-scroll':!isSidebarIconOnly || (isSidebarIconOnly && isSidebarHovering)}">
       <div 
         class="af-logo-title-wrapper flex relative transition-all duration-300 ease-in-out h-8 items-center" 
         :class="{
@@ -32,7 +32,7 @@
         <img v-if="coreStore.config?.iconOnlySidebar?.logo" :src="loadFile(coreStore.config?.iconOnlySidebar?.logo || '')" :alt="`${ coreStore.config?.brandName } Logo`" class="af-sidebar-icon-only-logo h-8" :class="{ 'hidden': !(coreStore.config?.showBrandLogoInSidebar !== false && coreStore.config?.iconOnlySidebar?.logo && iconOnlySidebarEnabled && isSidebarIconOnly && !isSidebarHovering) }" />
         <span 
           v-if="coreStore.config?.showBrandNameInSidebar && (!iconOnlySidebarEnabled || !isSidebarIconOnly || (isSidebarIconOnly && isSidebarHovering))"
-          class="af-title self-center text-lightNavbarText-size font-semibold sm:text-lightNavbarText-size whitespace-nowrap dark:text-darkSidebarText text-lightSidebarText truncate"
+          class="af-title self-center font-semibold whitespace-nowrap text-sidebar-text truncate"
         >
           {{ coreStore.config?.brandName }}
         </span>
@@ -45,16 +45,16 @@
           />
         </div>
         <div class="absolute top-1.5 -right-4 z-10 hidden sm:block" v-if="!forceIconOnly && iconOnlySidebarEnabled && (!isSidebarIconOnly || (isSidebarIconOnly && isSidebarHovering))">
-          <button class="text-sm text-lightSidebarIcons group-hover:text-lightSidebarIconsHover dark:group-hover:text-darkSidebarIconsHover dark:text-darkSidebarIcons" @click="toggleSidebar">
-            <IconPanelLeftClose v-if="!isSidebarIconOnly" class="w-4 h-4 active:scale-95 transition-all duration-200 hover:text-lightSidebarIconsHover dark:hover:text-darkSidebarIconsHover" />
-            <IconPanelLeftOpen v-else class="w-4 h-4 active:scale-95 transition-all duration-200 hover:text-lightSidebarIconsHover dark:hover:text-darkSidebarIconsHover" />
+          <button class="text-sm text-sidebar-icon group-hover:text-sidebar-text" @click="toggleSidebar">
+            <IconPanelLeftClose v-if="!isSidebarIconOnly" class="w-4 h-4 active:scale-95 transition-all duration-200 hover:text-sidebar-text" />
+            <IconPanelLeftOpen v-else class="w-4 h-4 active:scale-95 transition-all duration-200 hover:text-sidebar-text" />
           </button>
         </div>
       </div>
 
      <div
       v-if="coreStore?.config?.defaultUserExists && !isLocalhost"
-      class="mb-4 rounded-lg border border-lightInputErrorColor/30 bg-lightInputErrorColor/10 text-lightInputErrorColor dark:border-darkInputErrorColor/30 dark:bg-darkInputErrorColor/10 dark:text-darkInputErrorColor text-sm"
+      class="mb-4 rounded-lg border border-error/30 bg-error/10 text-error text-sm"
       :class="iconOnlySidebarEnabled && isSidebarIconOnly && !isSidebarHovering ? 'flex w-10 h-10 ml-1 items-center justify-center' : 'p-3'"
     >
       <IconCircleAlert class="inline-block align-text-bottom w-4 h-4 shrink-0" />
@@ -65,19 +65,19 @@
 
       <ul class="af-sidebar-container space-y-0.5 text-sm" >
       <template v-if="!iconOnlySidebarEnabled || !isSidebarIconOnly" v-for="(item, i) in coreStore.menu" :key="`menu-${i}`">
-          <div v-if="item.type === 'divider'" class="flex items-center h-4 mx-2"><div class="w-full border-t border-lightSidebarDevider dark:border-darkSidebarDevider"></div></div>
+          <div v-if="item.type === 'divider'" class="flex items-center h-4 mx-2"><div class="w-full border-t border-sidebar-border"></div></div>
           <div v-else-if="item.type === 'gap'" class="flex items-center justify-center h-4"></div>
-          <div v-else-if="item.type === 'heading'" class="flex items-center justify-left px-3 pt-3 pb-1 text-xs font-medium tracking-wide text-lightSidebarHeading dark:text-darkSidebarHeading
+          <div v-else-if="item.type === 'heading'" class="flex items-center justify-left px-3 pt-3 pb-1 text-xs font-medium tracking-wide text-sidebar-heading
           ">{{ item.label }}</div>
           <li v-else-if="item.children" class="af-sidebar-expand-container">
-            <button @click="clickOnMenuItem(item)" type="button" class="af-sidebar-expand-button flex items-center w-full px-3 py-1.5 text-sm text-lightSidebarText rounded-default transition duration-75  group hover:bg-lightSidebarItemHover hover:text-lightSidebarTextHover dark:text-darkSidebarText dark:hover:bg-darkSidebarItemHover dark:hover:text-darkSidebarTextHover"
+            <button @click="clickOnMenuItem(item)" type="button" class="af-sidebar-expand-button flex items-center w-full px-3 py-1.5 text-sm text-sidebar-text rounded-default transition duration-75  group hover:bg-sidebar-hover hover:text-sidebar-text-strong"
                 :class="isGroupOpened(item) ? 'af-sidebar-dropdown-expanded' : 'af-sidebar-dropdown-collapsed'"
                 :aria-controls="`dropdown-example${i}`"
             >
-              <component v-if="item.icon" :is="getIcon(item.icon)" class="w-4 h-4 text-lightSidebarIcons group-hover:text-lightSidebarIconsHover transition duration-75 dark:group-hover:text-darkSidebarIconsHover dark:text-darkSidebarIcons" ></component>
+              <component v-if="item.icon" :is="getIcon(item.icon)" class="w-4 h-4 text-sidebar-icon group-hover:text-sidebar-text transition duration-75" ></component>
               <span class="overflow-hidden flex-1 ms-3 text-left rtl:text-right whitespace-nowrap">{{ item.label }}
-                <span v-if="item.badge || item.badge === 0" class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 ms-2 text-[11px] font-medium rounded-full bg-lightAnnouncementBG dark:bg-darkAnnouncementBG
-                  fill-lightAnnouncementText dark:fill-darkAnnouncementText text-lightAnnouncementText dark:text-darkAnnouncementText">
+                <span v-if="item.badge || item.badge === 0" class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 ms-2 text-[11px] font-medium rounded-full bg-primary
+                  fill-on-primary text-on-primary">
                   <Tooltip v-if="item.badgeTooltip">
                     {{ item.badge }}
                     <template #tooltip>
@@ -90,7 +90,7 @@
                 </span>
               </span>
 
-              <IconChevronDown :class="{'rotate-180':  isGroupOpened(item) }" class="w-3 h-3 text-lightSidebarIcons dark:text-darkSidebarIcons transition-transform duration-200" aria-hidden="true" />
+              <IconChevronDown :class="{'rotate-180':  isGroupOpened(item) }" class="w-3 h-3 text-sidebar-icon transition-transform duration-200" aria-hidden="true" />
             </button>
 
             <div class="grid transition-[grid-template-rows,opacity] duration-200 ease-in-out"
@@ -98,7 +98,7 @@
               :inert="!isGroupOpened(item)"
             >
               <div class="min-h-0 overflow-hidden">
-                <ul :id="`dropdown-example${i}`" role="none" class="af-sidebar-dropdown mt-0.5 ml-5 pl-2 border-l border-lightSidebarDevider dark:border-darkSidebarDevider space-y-0.5">
+                <ul :id="`dropdown-example${i}`" role="none" class="af-sidebar-dropdown mt-0.5 ml-5 pl-2 border-l border-sidebar-border space-y-0.5">
                   <template v-for="(child, j) in item.children" :key="`menu-${i}-${j}`">
                     <li class="af-sidebar-menu-link">
                         <MenuLink :item="child" isChild="true" @click="$emit('hideSidebar')"/>
@@ -114,26 +114,26 @@
       </template>
       <template v-if="iconOnlySidebarEnabled && isSidebarIconOnly" v-for="(item, i) in coreStore.menu" :key="`menu-${i}`">
             <div v-if="item.type === 'divider'" class="flex items-center h-4 mx-2">
-              <div class="w-full border-t border-lightSidebarDevider dark:border-darkSidebarDevider" :class="{ invisible: !isSidebarHovering && isNextTo(i, 'heading') }"></div>
+              <div class="w-full border-t border-sidebar-border" :class="{ invisible: !isSidebarHovering && isNextTo(i, 'heading') }"></div>
             </div>
             <div v-else-if="item.type === 'gap'" class="flex items-center justify-center h-4"></div>
-            <div v-else-if="item.type === 'heading' && isSidebarHovering" class="flex items-center justify-left pl-4 pr-3 text-xs font-medium tracking-wide text-lightSidebarHeading dark:text-darkSidebarHeading
+            <div v-else-if="item.type === 'heading' && isSidebarHovering" class="flex items-center justify-left pl-4 pr-3 text-xs font-medium tracking-wide text-sidebar-heading
             " :class="isNextTo(i, 'divider') ? 'h-6' : 'h-8'">{{ item.label }}</div>
             <div v-else-if="item.type === 'heading' && !isSidebarHovering" class="flex items-center mx-2" :class="isNextTo(i, 'divider') ? 'h-6' : 'h-8'" :aria-label="item.label as string">
-              <div class="w-full border-t border-lightSidebarDevider dark:border-darkSidebarDevider" :class="{
+              <div class="w-full border-t border-sidebar-border" :class="{
                 'translate-y-[9px]': coreStore.menu[i + 1]?.type === 'divider',
                 'translate-y-[-9px]': coreStore.menu[i - 1]?.type === 'divider',
               }"></div>
             </div>
             <li v-else-if="item.children" class="af-sidebar-expand-container">
-                <button @click="clickOnMenuItem(item)" type="button" class="af-sidebar-expand-button relative flex items-center h-9 py-2 text-sm text-lightSidebarText rounded-default group hover:bg-lightSidebarItemHover hover:text-lightSidebarTextHover dark:text-darkSidebarText dark:hover:bg-darkSidebarItemHover dark:hover:text-darkSidebarTextHover"
+                <button @click="clickOnMenuItem(item)" type="button" class="af-sidebar-expand-button relative flex items-center h-9 py-2 text-sm text-sidebar-text rounded-default group hover:bg-sidebar-hover hover:text-sidebar-text-strong"
                     :class="[
                       isGroupOpened(item) ? 'af-sidebar-dropdown-expanded' : 'af-sidebar-dropdown-collapsed',
                       isSidebarIconOnly && !isSidebarHovering ? 'w-10 ml-1 px-3' : 'w-full pl-4 pr-3'
                     ]"
                     :aria-controls="`dropdown-example${i}`"
                 >
-                    <component v-if="item.icon" :is="getIcon(item.icon)" class="min-w-4 w-4 h-4 text-lightSidebarIcons group-hover:text-lightSidebarIconsHover transition duration-75    dark:group-hover:text-darkSidebarIconsHover dark:text-darkSidebarIcons" ></component>
+                    <component v-if="item.icon" :is="getIcon(item.icon)" class="min-w-4 w-4 h-4 text-sidebar-icon group-hover:text-sidebar-text transition duration-75" ></component>
 
                     <span 
                       class="overflow-hidden block ms-3 text-left rtl:text-right transition-all duration-200 ease-in-out"
@@ -148,8 +148,8 @@
                       } : {}"
                     >{{ item.label }}
 
-                        <span v-if="item.badge || item.badge === 0" class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 ms-2 text-[11px] font-medium rounded-full bg-lightAnnouncementBG dark:bg-darkAnnouncementBG 
-                        fill-lightAnnouncementText dark:fill-darkAnnouncementText text-lightAnnouncementText dark:text-darkAnnouncementText">
+                        <span v-if="item.badge || item.badge === 0" class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 ms-2 text-[11px] font-medium rounded-full bg-primary
+                        fill-on-primary text-on-primary">
                         <Tooltip v-if="item.badgeTooltip">
                             {{ item.badge }}
                             <template #tooltip>
@@ -162,7 +162,7 @@
                         </span>
                     </span>
 
-                    <IconChevronDown :class="{'rotate-180':  isGroupOpened(item) }" class="w-3 h-3 ml-2 absolute right-3 text-lightSidebarIcons dark:text-darkSidebarIcons transition-transform duration-200" aria-hidden="true" />
+                    <IconChevronDown :class="{'rotate-180':  isGroupOpened(item) }" class="w-3 h-3 ml-2 absolute right-3 text-sidebar-icon transition-transform duration-200" aria-hidden="true" />
                 </button>
 
                 <ul :id="`dropdown-example${i}`" role="none" class="af-sidebar-dropdown pt-0.5 space-y-0.5" :class="{ 'hidden': !isGroupOpened(item) }">
@@ -180,19 +180,19 @@
      </ul>
 
 
-      <div id="dropdown-cta" class="p-4 mt-6 w-57.5 rounded-lg bg-lightAnnouncementBG dark:bg-darkAnnouncementBG 
-        fill-lightAnnouncementText dark:fill-darkAnnouncementText text-lightAnnouncementText dark:text-darkAnnouncementText text-sm" role="alert"
+      <div id="dropdown-cta" class="p-4 mt-6 w-57.5 rounded-lg bg-primary
+        fill-on-primary text-on-primary text-sm" role="alert"
         v-if="(ctaBadge && !isSidebarIconOnly) || (ctaBadge && isSidebarIconOnly && isSidebarHovering)"
       >
         <div class="flex items-center mb-3" :class="!ctaBadge.title ? 'float-right' : ''">
-          <!-- <span class="bg-lightPrimaryOpacity dark:bg-darkPrimaryOpacity  text-sm font-semibold me-2 px-2.5 py-0.5 rounded-sm "
+          <!-- <span class="bg-primary-soft text-sm font-semibold me-2 px-2.5 py-0.5 rounded-sm"
             v-if="ctaBadge.title"
           > -->
           <span>
             {{ctaBadge.title}}
           </span>
           <button type="button" 
-            class="ms-auto -mx-1.5 -my-1.5 bg-lightPrimaryOpacity dark:bg-darkPrimaryOpacity inline-flex justify-center items-center w-6 h-6  rounded-lg  p-1 hover:brightness-110" 
+            class="ms-auto -mx-1.5 -my-1.5 bg-primary-soft inline-flex justify-center items-center w-6 h-6  rounded-lg  p-1 hover:brightness-110"
             aria-label="Close"
             v-if="ctaBadge?.closable" @click="closeCTA"
           >
@@ -201,10 +201,10 @@
           </button>
         </div>
         <p class="mb-3 text-sm" v-if="ctaBadge.html" v-html="ctaBadge.html"></p>
-        <p class="mb-3 text-sm fill-lightNavbarText dark:fill-darkPrimary text-lightNavbarText dark:text-darkNavbarPrimary" v-else>
+        <p class="mb-3 text-sm text-on-primary/80" v-else>
           {{ ctaBadge.text }}  
         </p>
-        <!-- <a class="text-sm text-lightPrimary underline font-medium hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300" href="#">Turn new navigation off</a> -->
+        <!-- <a class="text-sm text-primary underline font-medium hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300" href="#">Turn new navigation off</a> -->
       </div>
 
       <component 

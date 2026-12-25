@@ -38,9 +38,6 @@ export type CoreConfig = {
         resourceId: string,
         usernameField: string,
         passwordHashField: string,
-        loginBackgroundImage: string,
-        loginBackgroundPosition: string,
-        removeBackgroundBlendMode: boolean,
         userFullnameField: string,
     },
     emptyFieldPlaceholder?: {

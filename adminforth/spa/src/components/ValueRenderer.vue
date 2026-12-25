@@ -8,7 +8,7 @@
       <span
         v-if="record[column.name] && column.isArray?.enabled"
         v-for="foreignResource in record[column.name]"
-        class="inline-flex items-center rounded-full m-0.5 bg-lightButtonGroupActiveBackground dark:bg-darkButtonGroupActiveBackground text-lightButtonGroupActiveText dark:text-darkButtonGroupActiveText h-5 px-2 text-xs font-medium"
+        class="inline-flex items-center rounded-full m-0.5 bg-surface-fill text-text-strong h-5 px-2 text-xs font-medium"
       >
         <RouterLink
           v-if="foreignResource && foreignResource?.pk"
@@ -31,7 +31,7 @@
           {{ foreignResource.label }}
         </RouterLink>
       </span>
-      <RouterLink v-else-if="record[column.name] && canShowForeignRecord" class="font-medium text-lightPrimary dark:text-darkPrimary hover:brightness-110 whitespace-nowrap"
+      <RouterLink v-else-if="record[column.name] && canShowForeignRecord" class="font-medium text-primary hover:brightness-110 whitespace-nowrap"
           :to="{
             name: 'resource-show',
             params: {
@@ -49,18 +49,18 @@
         >
         {{ record[column.name].label }}
       </RouterLink>
-      <p v-else-if="record[column.name]" class="font-medium text-lightListTableText dark:text-darkListTableText whitespace-nowrap">
+      <p v-else-if="record[column.name]" class="font-medium text-text-secondary whitespace-nowrap">
         {{ record[column.name].label }}
       </p>
       <div v-else>
-        <span class="text-lightInputPlaceholderText dark:text-darkInputPlaceholderText">-</span>
+        <span class="text-text-faint">-</span>
       </div>
     </span>
         
     <span v-else-if="column.type === 'boolean'">
       <Badge v-if="record[column.name] === true" variant="success" class="af-true-value-icon me-2"><IconCheck class="w-3 h-3" aria-hidden="true" />{{ $t('Yes') }}</Badge>
       <Badge v-else-if="record[column.name] === false" variant="muted" class="af-false-value-icon me-2">{{ $t('No') }}</Badge>
-      <Badge v-else class="me-2 border-dashed bg-transparent text-lightInputIconColor border-lightInputBorder dark:bg-transparent dark:text-darkInputIconColor dark:border-darkInputBorder">{{ $t('Unset') }}</Badge>
+      <Badge v-else class="me-2 border-dashed bg-transparent text-text-muted border-border-control dark:bg-transparent">{{ $t('Unset') }}</Badge>
     </span>
     <span
       v-else-if="column.type === 'json' && column.isArray?.enabled"
@@ -84,7 +84,7 @@
         <span
           v-else
           :key="`${column.name}-${arrayItemIndex}`"
-          class="inline-flex items-center rounded-full m-0.5 bg-lightButtonGroupActiveBackground dark:bg-darkButtonGroupActiveBackground text-lightButtonGroupActiveText dark:text-darkButtonGroupActiveText h-5 px-2 text-xs font-medium"
+          class="inline-flex items-center rounded-full m-0.5 bg-surface-fill text-text-strong h-5 px-2 text-xs font-medium"
         >
           {{ checkEmptyValues(getArrayItemDisplayValue(arrayItem, column), route.meta.type as "show" | "list") }}
         </span>

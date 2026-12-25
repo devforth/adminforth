@@ -4,7 +4,6 @@ import tailwindcss from '@tailwindcss/vite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { StylesGenerator } from '../../adminforth/modules/styleGenerator.js';
 
 // Builds static/afcl-preview: mount.js renders the AFCL examples of the docs right in the docs page, each in a shadow root.
 // Docs embed an example with <AfclPreview id="...">, see src/components/AfclPreview.
@@ -17,11 +16,9 @@ const spaSrc = path.join(spaDir, 'src');
 const afclDir = path.join(spaSrc, 'afcl');
 const stubs = path.join(previewDir, 'stubs.ts');
 
-// @config of preview.css needs a file: the default theme of an app, as codeInjector writes it for an app
-fs.writeFileSync(path.join(previewDir, 'tailwind.config.mjs'), `export default ${JSON.stringify({
-  content: [`${spaSrc}/{afcl,components}/**/*.{vue,ts}`, `${previewDir}/{mount.ts,examples/*.vue}`],
-  theme: { extend: new StylesGenerator({}).mergeStyles() },
-})};\n`);
+// the default theme of an app; in a shadow root its variables and the dark class belong to the host
+fs.writeFileSync(path.join(previewDir, 'theme.css'), fs.readFileSync(path.join(spaSrc, 'theme.css'), 'utf-8')
+  .replace(/^:root/m, ':host').replace(/^\.dark/m, ':host(.dark)'));
 
 const PREVIEW_RE = /<AfclPreview id="([^"]+)"[^>]*>([\s\S]*?)<\/AfclPreview>/g;
 const CODE_BLOCK_RE = /```(\w+)[^\n]*\n([\s\S]*?)```/g;

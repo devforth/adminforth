@@ -8,7 +8,7 @@ on:
       - 'documentation/**'
       # AFCL previews of the docs are built from these
       - 'adminforth/spa/src/afcl/**'
-      - 'adminforth/modules/styles.ts'
+      - 'adminforth/spa/src/theme.css'
       - '.github/workflows/deploy_documentation.yaml'
 
 jobs:

@@ -1,5 +1,9 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+@import "./theme.css";
 @import "@/base.css";
-@config "./tailwind.config.mjs";
+@source "../../adminforth/spa/src/afcl";
+@source "../../adminforth/spa/src/components";
+@source "./mount.ts";
+@source "./examples";
 /* the dark class is on the custom element of an example, its styles live in its shadow root */
 @custom-variant dark (:host(.dark) &);

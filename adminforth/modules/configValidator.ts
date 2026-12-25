@@ -18,7 +18,7 @@ import { isCompositePrimaryKey } from './recordId.js';
 
 import fs from 'fs';
 import path from 'path';
-import { guessLabelFromName, md5hash, RateLimiter, suggestIfTypo, slugifyString, removedInV4 } from './utils.js';
+import { guessLabelFromName, md5hash, RateLimiter, suggestIfTypo, slugifyString, removedInV4, movedToThemeCssInV5 } from './utils.js';
 import { 
   AdminForthSortDirections,
   AdminForthFilterOperators,
@@ -36,6 +36,12 @@ import { afLogger } from "./logger.js";
 
 const DEBOUNCE_TIME_MS = 300;
 const DEFAULT_AUTH_RATE_LIMIT: RateLimitString[] = ['500/5m', '5000/1h', '10000/1d'];
+
+// looks are set in theme.css of the custom folder since v5
+const OPTIONS_MOVED_TO_THEME_CSS = {
+  customization: ['styles'],
+  auth: ['loginBackgroundImage', 'loginBackgroundPosition', 'removeBackgroundBlendMode'],
+};
 
 export default class ConfigValidator implements IConfigValidator {
 
@@ -1064,6 +1070,14 @@ export default class ConfigValidator implements IConfigValidator {
     const errors = [];
     const warnings = [];
 
+    for (const [section, options] of Object.entries(OPTIONS_MOVED_TO_THEME_CSS)) {
+      for (const option of options) {
+        if (option in (this.inputConfig[section] ?? {})) {
+          errors.push(movedToThemeCssInV5(`${section}.${option}`));
+        }
+      }
+    }
+
     // checked before resources: the users resource normalization relies on them
     const { auth } = this.inputConfig;
     if (auth) {
@@ -1174,9 +1188,6 @@ export default class ConfigValidator implements IConfigValidator {
     // AUTH checks
 
     if (newConfig.auth) {
-      if (newConfig.auth.loginBackgroundImage) {
-        errors.push(...this.checkCustomFileExists(newConfig.auth.loginBackgroundImage));
-      }
       const userResource = newConfig.resources.find((res) => res.resourceId === newConfig.auth.usersResourceId);
       if (!userResource) {
         const similar = suggestIfTypo(newConfig.resources.map((res) => res.resourceId ), newConfig.auth.usersResourceId);

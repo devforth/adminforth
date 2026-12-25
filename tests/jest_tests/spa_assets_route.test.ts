@@ -15,7 +15,7 @@ writeFileSync(path.join(serveDir, 'assets', 'app.js'), 'ok');
 const server = new ExpressServer({
   config: { baseUrl: '', customization: { brandName: 'Test' } },
   runningHotReload: false,
-  codeInjector: { getServeDir: () => serveDir },
+  codeInjector: { getServeDir: () => serveDir, getSpaDir: () => '../../adminforth/spa', getCustomThemePath: () => undefined },
 } as any) as any;
 server.expressApp = express();
 server.setupSpaServer();

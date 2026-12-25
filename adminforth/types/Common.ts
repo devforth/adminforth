@@ -1400,9 +1400,6 @@ export type AnnouncementBadgeResponse = { text?: string, html?: string, closable
 export interface AdminForthConfigForFrontend {
   brandName: string,
   usernameFieldName: string,
-  loginBackgroundImage: string,
-  loginBackgroundPosition: string,
-  removeBackgroundBlendMode: boolean,
   defaultUserExists?: boolean;
   title?: string,
   demoCredentials?: string,
@@ -1455,8 +1452,7 @@ export interface AdminForthConfigForFrontend {
 
 export type AdminForthPublicConfigForFrontend = Pick<
   AdminForthConfigForFrontend,
-  'brandName' | 'usernameFieldName' | 'loginBackgroundImage' | 'loginBackgroundPosition' |
-  'removeBackgroundBlendMode' | 'title' | 'demoCredentials' | 'loginPageInjections' |
+  'brandName' | 'usernameFieldName' | 'title' | 'demoCredentials' | 'loginPageInjections' |
   'rememberMeDuration' | 'singleTheme' | 'customHeadItems'
 > & {
   globalInjections: Pick<AdminForthConfigForFrontend['globalInjections'], 'everyPageBottom'>,

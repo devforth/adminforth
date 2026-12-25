@@ -1,0 +1,222 @@
+/*
+  Theme of the admin panel. To change it in an app, set the same variables in custom/theme.css, not here.
+  A variable set in :root there applies to both themes until .dark there sets it too.
+*/
+
+:root {
+  --font-family: "Geist Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-family-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --radius: 0.375rem;
+  --control-shadow: 0 1px 1px rgb(24 24 27 / 0.05);
+  --popover-shadow: 0 0 0 1px rgb(24 24 27 / 0.07), 0 12px 32px -10px rgb(24 24 27 / 0.22), 0 2px 6px -2px rgb(24 24 27 / 0.08);
+
+  /* brand color */
+  --primary: #1a56db;
+  --on-primary: #ffffff;
+  --primary-soft: color-mix(in srgb, var(--primary) 5%, transparent);
+  --ring: color-mix(in srgb, var(--primary) 26%, transparent);
+
+  /* main button */
+  --button: #18181b;
+  --button-hover: #303036;
+  --on-button: #ffffff;
+
+  /* selected page or date, tooltip */
+  --ink: #18181b;
+  --on-ink: #ffffff;
+
+  /* backgrounds */
+  --page: #fafafa;
+  --surface: #ffffff;
+  --surface-hover: #f4f4f5;
+  --surface-active: #f4f4f5;
+  --surface-raised: #ffffff;
+  --scrim: rgb(24 24 27 / 0.32);
+
+  /* texts and icons */
+  --text: #18181b;
+  --text-strong: #18181b;
+  --text-secondary: #3f3f46;
+  --text-muted: #696973;
+  --text-faint: #a1a1aa;
+  --icon: #a1a1aa;
+
+  /* borders */
+  --border: #e4e4e7;
+  --border-control: #d4d4d8;
+  --border-control-hover: #a1a1aa;
+
+  /* sidebar */
+  --sidebar: #fafafa;
+  --sidebar-text: #3f3f46;
+  --sidebar-text-strong: color-mix(in srgb, var(--sidebar-text) 80%, black);
+  --sidebar-icon: color-mix(in srgb, var(--sidebar-text) 75%, transparent);
+  --sidebar-heading: color-mix(in srgb, var(--sidebar-text) 60%, transparent);
+  --sidebar-hover: color-mix(in srgb, var(--sidebar-text) 5%, transparent);
+  --sidebar-active: color-mix(in srgb, var(--sidebar-text) 9%, transparent);
+  --sidebar-border: color-mix(in srgb, var(--sidebar-text) 12%, transparent);
+
+  /* statuses */
+  --danger: #b42318;
+  --danger-soft: #fef3f2;
+  --danger-border: #fecdca;
+  --danger-fill: #d92d20;
+  --danger-fill-hover: #b42318;
+  --success: #067647;
+  --success-soft: #ecfdf3;
+  --success-border: #abefc6;
+  --warning: #b54708;
+  --warning-soft: #fffaeb;
+  --warning-border: #fedf89;
+
+  /* internal: keep the colors of v4, may be merged, do not use in apps */
+  --error: #d92d20;
+  --danger-on-ink: #ff9592;
+  --surface-subtle: #fafafa;
+  --surface-fill: #ececee;
+  --text-body: #52525b;
+  --text-contrast: #000000;
+  --border-subtle: #f0f0f2;
+}
+
+.dark {
+  --popover-shadow: 0 0 0 1px rgb(255 255 255 / 0.07), 0 16px 40px -10px rgb(0 0 0 / 0.7);
+
+  /* brand color */
+  --primary: #82acff;
+  --on-primary: #000000;
+  --primary-soft: color-mix(in srgb, var(--primary) 20%, transparent);
+  --ring: color-mix(in srgb, var(--primary) 45%, transparent);
+
+  /* main button */
+  --button: #f4f4f5;
+  --button-hover: #ffffff;
+  --on-button: #18181b;
+
+  /* selected page or date, tooltip */
+  --ink: #f4f4f5;
+  --on-ink: #18181b;
+
+  /* backgrounds */
+  --page: #0d0d0f;
+  --surface: #151517;
+  --surface-hover: #1d1d20;
+  --surface-active: #27272b;
+  --surface-raised: #1d1d20;
+  --scrim: rgb(0 0 0 / 0.6);
+
+  /* texts and icons */
+  --text: #f4f4f5;
+  --text-strong: #ffffff;
+  --text-secondary: #d4d4d8;
+  --text-muted: #a1a1aa;
+  --text-faint: #6b6b74;
+  --icon: #a1a1aa;
+
+  /* borders */
+  --border: #29292e;
+  --border-control: #3a3a41;
+  --border-control-hover: #52525b;
+
+  /* sidebar */
+  --sidebar: #0d0d0f;
+  --sidebar-text: #d4d4d8;
+  --sidebar-text-strong: #fefeff;
+  --sidebar-icon: color-mix(in srgb, var(--sidebar-text) 70%, transparent);
+  --sidebar-heading: color-mix(in srgb, var(--sidebar-text) 55%, transparent);
+  --sidebar-hover: color-mix(in srgb, var(--sidebar-text) 6%, transparent);
+  --sidebar-active: color-mix(in srgb, var(--sidebar-text) 11%, transparent);
+  --sidebar-border: color-mix(in srgb, var(--sidebar-text) 12%, transparent);
+
+  /* statuses */
+  --danger: #ff9592;
+  --danger-soft: #2b1416;
+  --danger-border: #5e2125;
+  --danger-fill: #e5484d;
+  --danger-fill-hover: #d13a40;
+  --success: #6ee7a8;
+  --success-soft: #0f2419;
+  --success-border: #1d4a31;
+  --warning: #fbc86a;
+  --warning-soft: #2a1f0b;
+  --warning-border: #5a4211;
+
+  /* internal: keep the colors of v4, may be merged, do not use in apps */
+  --error: #f97066;
+  --danger-on-ink: #b42318;
+  --surface-subtle: #1a1a1d;
+  --surface-fill: #27272b;
+  --text-body: #a1a1aa;
+  --text-contrast: #ffffff;
+  --border-subtle: #202024;
+}
+
+/* gives every variable its Tailwind classes: bg-primary, text-on-primary/50, border-border-control */
+@theme inline {
+  --font-sans: var(--font-family);
+  --font-mono: var(--font-family-mono);
+  --radius-default: var(--radius);
+  --shadow-control: var(--control-shadow);
+  --shadow-popover: var(--popover-shadow);
+
+  /* rem, as in Tailwind 3: a ratio would shrink the lines of smaller text inside */
+  --text-xs--line-height: 1rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl--line-height: 2.25rem;
+  --text-4xl--line-height: 2.5rem;
+
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-ring: var(--ring);
+  --color-button: var(--button);
+  --color-button-hover: var(--button-hover);
+  --color-on-button: var(--on-button);
+  --color-ink: var(--ink);
+  --color-on-ink: var(--on-ink);
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-active: var(--surface-active);
+  --color-surface-raised: var(--surface-raised);
+  --color-scrim: var(--scrim);
+  --color-text: var(--text);
+  --color-text-strong: var(--text-strong);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+  --color-icon: var(--icon);
+  --color-border: var(--border);
+  --color-border-control: var(--border-control);
+  --color-border-control-hover: var(--border-control-hover);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-text: var(--sidebar-text);
+  --color-sidebar-text-strong: var(--sidebar-text-strong);
+  --color-sidebar-icon: var(--sidebar-icon);
+  --color-sidebar-heading: var(--sidebar-heading);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-border: var(--danger-border);
+  --color-danger-fill: var(--danger-fill);
+  --color-danger-fill-hover: var(--danger-fill-hover);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-border: var(--success-border);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-border: var(--warning-border);
+  --color-error: var(--error);
+  --color-danger-on-ink: var(--danger-on-ink);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-fill: var(--surface-fill);
+  --color-text-body: var(--text-body);
+  --color-text-contrast: var(--text-contrast);
+  --color-border-subtle: var(--border-subtle);
+}

@@ -1,4 +1,7 @@
 @import "tailwindcss";
+@import "./theme.css";
 @import "./base.css";
-@config "../tailwind.config.js";
+/* IMPORTANT:ADMINFORTH CUSTOM THEME */
 @plugin "@tailwindcss/typography";
+@custom-variant dark (&:where(.dark, .dark *));
+/* IMPORTANT:ADMINFORTH TAILWIND SAFELIST */

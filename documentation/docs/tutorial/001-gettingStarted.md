@@ -92,6 +92,7 @@ myadmin/
 ├── custom
 │   ├── assets/           # Static assets like images, fonts, etc.
 │   ├── package.json      # For any custom npm packages you will use in Vue files
+│   ├── theme.css         # Colors of the light and dark theme, login background
 │   └── tsconfig.json     # Tsconfig for Vue project (adds completion for AdminForth core components)
 ├── resources
 │   └── adminuser.ts      # Example resource file for users management

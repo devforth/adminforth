@@ -1,27 +1,7 @@
 <template>
-  <div class="relative flex items-center justify-center min-h-screen bg-lightHtml dark:bg-darkHtml w-full h-screen"
-    :style="coreStore.config?.loginBackgroundImage && backgroundPosition === 'over' ? {
-      'background-image': 'url(' + loadFile(coreStore.config?.loginBackgroundImage) + ')',
-      'background-size': 'cover',
-      'background-position': 'center',
-      'background-blend-mode': coreStore.config?.removeBackgroundBlendMode ? 'normal' : 'darken',
-      'background-color': 'rgba(0, 0, 0, 0)',
-    }: {}"
+  <div class="relative flex items-center justify-center min-h-screen bg-page w-full h-screen"
+    :class="{ 'af-login-page': !oauthRedirecting }"
   >
-    
-    <img v-if="!oauthRedirecting && coreStore.config?.loginBackgroundImage && backgroundPosition !== 'over'"
-      :src="loadFile(coreStore.config?.loginBackgroundImage)"
-      class="position-absolute top-0 left-0 h-screen object-cover w-0"
-      :class="{
-        '1/2': 'md:w-1/2',
-        '1/3': 'md:w-1/3',
-        '2/3': 'md:w-2/3',
-        '3/4': 'md:w-3/4',  
-        '2/5': 'md:w-2/5',
-        '3/5': 'md:w-3/5',
-      }[backgroundPosition]"
-    />
-
     <div v-if="oauthRedirecting">
       <Spinner class="w-10 h-10" />
     </div>
@@ -35,7 +15,7 @@
             <!-- dropdowns of the injections (the language select) open past the card edge;
                  the card has no footer whose corners the panel would have to clip -->
             <DialogPanel
-              class="af-login-popup af-login-modal-content max-w-none overflow-visible bg-lightLoginViewBackground dark:bg-darkLoginViewBackground"
+              class="af-login-popup af-login-modal-content max-w-none overflow-visible bg-surface"
               :error="error"
               :classes="{
                 header: 'af-login-modal-header',
@@ -52,13 +32,13 @@
                         @update:setLoginParam="setLoginParam"
                       />
                     </template>
-                    <p v-else class="text-lg leading-6 font-semibold text-lightLoginViewTextColor dark:text-darkLoginViewTextColor">
+                    <p v-else class="text-lg leading-6 font-semibold text-text">
                       {{ $t('Sign in to') }} {{ coreStore.config?.brandName }}
                     </p>
                 </template>
                 <form class="space-y-4" @submit.prevent>
                         <div>
-                            <label for="username" class="block mb-2 text-sm font-medium text-lightLoginViewTextColor dark:text-darkLoginViewTextColor">{{ $t('Your') }} {{ coreStore.config?.usernameFieldName?.toLowerCase() }}</label>
+                            <label for="username" class="block mb-2 text-sm font-medium text-text">{{ $t('Your') }} {{ coreStore.config?.usernameFieldName?.toLowerCase() }}</label>
                             <Input 
                               v-model="username"
                               autocomplete="username"  
@@ -71,7 +51,7 @@
                               placeholder="name@company.com" required />
                         </div>
                         <div class="">
-                            <label for="password" class="block mb-2 text-sm font-medium text-lightLoginViewTextColor dark:text-darkLoginViewTextColor">{{ $t('Your password') }}</label>
+                            <label for="password" class="block mb-2 text-sm font-medium text-text">{{ $t('Your password') }}</label>
                             <Input 
                               v-model="password"
                               ref="passwordInput"
@@ -81,7 +61,7 @@
                         </div>
 
                         <div v-if="coreStore?.config?.rememberMeDuration" 
-                            class="flex items-start mb-5"
+                            class="flex items-start"
                             :title="$t(`Stay logged in for {days}`, {days: coreStore.config.rememberMeDuration})"
                         >
                           <Checkbox v-model="rememberMeValue" class="mr-2">
@@ -101,7 +81,7 @@
                         />
                         
                         <div v-if="coreStore.config?.loginPromptHTML"
-                          class="flex items-center p-4 mb-4 text-sm text-lightLoginViewPromptText rounded-lg bg-lightLoginViewPromptBackground dark:bg-darkLoginViewPromptBackground dark:text-darkLoginViewPromptText" role="alert"
+                          class="flex items-center p-4 text-sm text-text-secondary rounded-lg bg-surface-subtle" role="alert"
                         >
                           <IconInfo class="shrink-0 w-4 h-4 me-3" />
                           <span class="sr-only">{{ $t('Info') }}</span>
@@ -132,11 +112,11 @@
 <script setup lang="ts">
 
 import { getCustomComponent, formatComponent } from '@/utils';
-import { onMounted, ref, computed } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useCoreStore } from '@/stores/core';
 import { useUserStore } from '@/stores/user';
 import { IconInfo } from '@iconify-prerendered/vue-lucide';
-import { callAdminForthApi, loadFile } from '@/utils';
+import { callAdminForthApi } from '@/utils';
 import { useRouter, useRoute } from 'vue-router';
 import { Button, Checkbox, DialogPanel, Input, Spinner } from '@/afcl';
 
@@ -160,10 +140,6 @@ const error = ref(null);
 const disableLoginButton = ref(false);
 // login page injections (e.g. captcha widget) use it to know that attempt was rejected and they have to refresh themselves
 const failedLoginAttempts = ref(0);
-
-const backgroundPosition = computed(() => {
-  return coreStore.config?.loginBackgroundPosition || '1/2';
-});
 
 
 onMounted(async () => {

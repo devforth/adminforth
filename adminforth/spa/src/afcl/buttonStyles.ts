@@ -14,60 +14,49 @@ export const buttonBaseStyles = `
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary: `
-    text-lightButtonsText bg-lightButtonsBackground border-lightButtonsBorder
-    focus-visible:ring-lightButtonFocusRing
-
-    dark:text-darkButtonsText dark:bg-darkButtonsBackground dark:border-darkButtonsBorder
-    dark:focus-visible:ring-darkButtonFocusRing
+    text-on-button bg-button border-button
+    focus-visible:ring-ring
   `,
 
   secondary: `
-    text-lightSecondaryContrast/90 bg-lightSecondary border-lightSecondaryContrast/[0.17]
-    focus-visible:ring-lightFocusRing
-
-    dark:text-darkSecondaryContrast/80 dark:bg-darkSecondary dark:border-darkSecondaryContrast/[0.17]
-    dark:focus-visible:ring-darkFocusRing
+    text-text bg-surface border-text-contrast/[0.17]
+    focus-visible:ring-ring
   `,
 
   danger: `
-    text-lightAcceptModalConfirmButtonText dark:text-darkAcceptModalConfirmButtonText
-    bg-lightAcceptModalConfirmButtonBackground dark:bg-darkAcceptModalConfirmButtonBackground
-    focus-visible:ring-lightAcceptModalConfirmButtonFocus dark:focus-visible:ring-darkAcceptModalConfirmButtonFocus
+    text-white
+    bg-danger-fill
+    focus-visible:ring-danger-border
     border-transparent
   `,
 
   // a quieter destructive action which sits next to secondary buttons, e.g. Remove on a card
   'danger-soft': `
-    text-lightDanger bg-lightSecondary border-lightDangerBorder focus-visible:ring-lightDanger/20
-    dark:text-darkDanger dark:bg-darkSecondary dark:border-darkDangerBorder dark:focus-visible:ring-darkDanger/30
+    text-danger bg-surface border-danger-border focus-visible:ring-danger/20
+    dark:focus-visible:ring-danger/30
   `,
 
   ghost: `
-    bg-transparent border-transparent text-lightInputIconColor focus-visible:ring-lightFocusRing
-    dark:text-darkInputIconColor dark:focus-visible:ring-darkFocusRing
+    bg-transparent border-transparent text-text-muted focus-visible:ring-ring
   `,
 };
 
 // kept apart so a disabled button gets no hover feedback
 const variantHoverStyles: Record<ButtonVariant, string> = {
   primary: `
-    hover:bg-lightButtonsHover hover:border-lightButtonsBorderHover
-    dark:hover:bg-darkButtonsHover dark:hover:border-darkButtonsBorderHover
+    hover:bg-button-hover hover:border-button-hover
   `,
   secondary: `
-    hover:bg-lightSecondaryDarken hover:text-lightSecondaryContrast
-    dark:hover:bg-darkSecondaryLighten dark:hover:text-darkSecondaryContrast
+    hover:bg-surface-hover hover:text-text-contrast
   `,
   danger: `
-    hover:bg-lightAcceptModalConfirmButtonBackgroundHover hover:border-transparent
-    dark:hover:bg-darkAcceptModalConfirmButtonBackgroundHover
+    hover:bg-danger-fill-hover hover:border-transparent
   `,
   'danger-soft': `
-    hover:bg-lightDangerSoft dark:hover:bg-darkDangerSoft
+    hover:bg-danger-soft
   `,
   ghost: `
-    hover:bg-lightSecondaryDarken hover:text-lightInputText
-    dark:hover:bg-darkSecondaryLighten dark:hover:text-darkInputText
+    hover:bg-surface-hover hover:text-text
   `,
 };
 
