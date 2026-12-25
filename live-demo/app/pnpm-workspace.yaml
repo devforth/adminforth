@@ -1,6 +1,6 @@
 allowBuilds:
   '@prisma/engines': true
-  adminforth: true
+  adminforth: false
   better-sqlite3: false
   classic-level: true
   esbuild: true

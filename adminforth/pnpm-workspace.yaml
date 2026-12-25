@@ -6,7 +6,7 @@ overrides:
 
 allowBuilds:
   '@parcel/watcher': true
-  adminforth: true
+  adminforth: false
   better-sqlite3: true
   esbuild: true
   vue-demi: true
