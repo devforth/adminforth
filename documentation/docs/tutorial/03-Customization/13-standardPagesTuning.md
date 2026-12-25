@@ -119,6 +119,8 @@ export default {
 }
 ```
 
+Users can change the sorting with a click on a column header. To sort by several columns, hold Ctrl (Cmd on macOS) and click the next header.
+
 ### Default filters
 
 Filters applied when the list opens without filters in the URL:

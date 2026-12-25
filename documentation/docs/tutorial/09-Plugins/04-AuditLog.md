@@ -48,7 +48,7 @@ And `prisma migrate`:
 pnpm makemigration --name add-audit-logs ; pnpm migrate:local
 ```
 
-Also to make this code start 
+The log is sorted by `created_at`, so this column must keep milliseconds. Otherwise records written in the same second are listed in random order. The type `DateTime` of Prisma keeps them in SQLite, PostgreSQL and MySQL. If you create the table without Prisma, use `DATETIME(3)` in MySQL and `DATETIME` in SQLite. MySQL columns of type `DATETIME` and SQLite columns of type `TIMESTAMP` or `INT` keep whole seconds only.
 
 ## Setting up the resource and dataSource for plugin
 Logger sets up for all the resources by default. But you can exclude unwanted resources with option "excludeResourceIds". In this example, we'll exclude resource "adminuser" from logging.
@@ -62,6 +62,8 @@ Add this code in `auditLogs.ts`:
 import AuditLogPlugin from "@adminforth/audit-log/index.js";
 import { AdminForthDataTypes } from "adminforth";
 import { randomUUID } from "crypto";
+
+const onlySuperAdmin = async ({ adminUser }: any) => adminUser.dbUser.role === 'superadmin';
 
 const actionBadge = {
   file: '@/renderers/EnumBadge.vue',
@@ -105,6 +107,9 @@ export default {
   ],
   options: {
     allowedActions: {
+      list: onlySuperAdmin,
+      show: onlySuperAdmin,
+      filter: onlySuperAdmin,
       edit: false,
       delete: false,
       create: false
@@ -161,6 +166,8 @@ menu: [
       icon: 'lucide:search',
 //diff-add
       resourceId: 'audit_logs',
+//diff-add
+      visible: (adminUser) => adminUser.dbUser.role === 'superadmin',
 //diff-add
   }
 ]

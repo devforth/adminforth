@@ -106,6 +106,7 @@ new UniversalSearchPlugin({
 Notes:
 - The virtual field name (`_universal_search`) and ephemeral behavior are fixed and not configurable.
 - The input does not create visible filters; clearing it removes internal search state.
+- On MySQL and MariaDB `caseSensitive` and `exact` follow the collation of the column. The default collation ignores the letter case, so a search for `US` also finds `us`. Use a `_bin` or `_cs` collation for the column when the case matters.
 
 ## Debounce Behavior
 

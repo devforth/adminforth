@@ -165,6 +165,8 @@ Then in `adminuser.ts`:
 
 
 ```ts title='./adminuser.ts'
+import { ActionCheckSource, type AdminUser } from 'adminforth';
+
 {
     resourceId: 'adminuser',
     ...
@@ -185,10 +187,13 @@ Then in `adminuser.ts`:
           // only superadmin can create users
           return adminUser.dbUser.role === 'superadmin';
         },
-        edit: async ({ adminUser, meta }: { adminUser: AdminUser }) => {
-          // user can modify only his own record
-          const { oldRecord } = meta;
-          return adminUser.dbUser.id === oldRecord.id;
+        edit: async ({ adminUser, source, meta }: { adminUser: AdminUser, source: ActionCheckSource, meta: any }) => {
+          if (source === ActionCheckSource.DisplayButtons) {
+            // a page asks which buttons to show, there is no record yet
+            return true;
+          }
+          // user can modify only his own record, except the role
+          return adminUser.dbUser.id === meta.oldRecord?.id && !('role' in (meta.newRecord ?? {}));
         },
       }
     },
