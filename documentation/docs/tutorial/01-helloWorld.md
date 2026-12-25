@@ -388,7 +388,6 @@ Create new directory `./custom/tsconfig.json` with following content:
 ```ts title="./custom/tsconfig.json"
 {
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@/*": ["../node_modules/adminforth/dist/spa/src/*"],
       "@@/*": ["./*"]
@@ -465,7 +464,6 @@ Also, for better development experience we recommend to create file `custom/tsco
 ```json
 {
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@/*": [
         "../node_modules/adminforth/dist/spa/src/*"
