@@ -29,4 +29,20 @@ describe('auth.beforeLoginConfirmation', () => {
     expect(res.headers['set-cookie']).toBeUndefined();
     expect(res.body).toMatchObject({ allowedLogin: false, redirectTo: '/confirm2fa' });
   });
+
+  it('keeps the page of the first hook while the login stays allowed', async () => {
+    hooks.length = 0;
+    hooks.push(
+      async () => ({ body: { allowedLogin: true, redirectTo: '/new-password' } }),
+      async () => ({ body: { allowedLogin: true, redirectTo: '/terms' } }),
+    );
+    const login = () => request(app).post('/adminapi/v1/login').send({ username: 'adminforth', password: 'adminforth' });
+
+    expect((await login()).body).toEqual({ allowedLogin: true, redirectTo: '/new-password' });
+
+    hooks.push(async () => ({ body: { redirectTo: '/confirm2fa' } }));
+    const res = await login();
+    expect(res.headers['set-cookie']).toBeUndefined();
+    expect(res.body).toEqual({ redirectTo: '/confirm2fa' });
+  });
 });

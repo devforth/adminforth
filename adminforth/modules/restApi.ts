@@ -657,6 +657,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
   async processLoginCallbacks(adminUser: AdminUser, toReturn: { redirectTo?: string, allowedLogin:boolean, error?: string }, response: any, extra: HttpExtra, sessionDuration?: string) {
     const beforeLoginConfirmation = this.adminforth.config.auth.beforeLoginConfirmation as (BeforeLoginConfirmationFunction[] | undefined);
 
+    let hookRedirect: string | undefined;
     for (const hook of listify(beforeLoginConfirmation)) {
       const resp = await hook({
         adminUser,
@@ -667,7 +668,8 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
       
       if (resp?.body?.redirectTo || resp?.error || resp?.body?.allowedLogin === false) {
         // delete all items from toReturn and add these:
-        toReturn.redirectTo = resp?.body?.redirectTo;
+        hookRedirect = (!resp.error && resp.body?.allowedLogin && hookRedirect) || resp?.body?.redirectTo;
+        toReturn.redirectTo = hookRedirect;
         toReturn.allowedLogin = resp?.body?.allowedLogin;
         toReturn.error = resp?.error ?? (resp?.body?.redirectTo ? undefined : 'Login is not allowed');
         if (toReturn.error || !toReturn.allowedLogin) break;
@@ -2418,7 +2420,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
             const deleteAccess = await authorizeResourceOperation(
               adminUser,
               resource,
-              { requestBody: body, record },
+              { requestBody: body, record, pk: body.primaryKey },
               ActionCheckSource.DeleteRequest,
               AllowedActionsEnum.delete,
               this.adminforth,
@@ -2567,7 +2569,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
           resourceId,
           ...actionResponse,
           recordId: String((actionResponse as any)?.recordId ?? recordId),
-          ...(actionResponse?.ok === false && actionResponse.error == null && { error: actionResponse.message || 'Action failed' }),
+          ...(actionResponse?.ok === false && !actionResponse.error && { error: actionResponse.message || 'Action failed' }),
         }
       }
     });
@@ -2633,7 +2635,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
           resourceId,
           ...result,
           recordIds: ((result as any)?.recordIds ?? recordIds).map(String),
-          ...(result?.ok === false && result.error == null && { error: (result as any).message || 'Action failed' }),
+          ...(result?.ok === false && !result.error && { error: (result as any).message || 'Action failed' }),
         };
       }
     });

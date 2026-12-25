@@ -1875,6 +1875,7 @@ export interface AdminForthInputConfig {
       /**
        * Function or functions  which will be called before user try to login.
        * Each function will resive User object as an argument
+       * If several functions return `redirectTo` with `allowedLogin: true`, the page of the first one is used.
        */
       beforeLoginConfirmation?: BeforeLoginConfirmationFunction | Array<BeforeLoginConfirmationFunction>,
 
