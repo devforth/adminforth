@@ -1,5 +1,5 @@
 ---
-description: "How to upgrade an AdminForth app to v5: the theme in a CSS file, Tailwind CSS 4, the browsers it needs, what to change in custom components, and the removed CRUD methods and DatePicker props."
+description: "How to upgrade an AdminForth app to v5: the theme in a CSS file, Tailwind CSS 4, the browsers it needs, what to change in custom components, and the removed CRUD methods, DatePicker props and protectAgainstXSS import."
 ---
 
 # Upgrading to v5
@@ -228,3 +228,18 @@ The `column` and `valueStart` props of the AFCL [`DatePicker`](/docs/tutorial/Cu
 ```
 
 Check every `<DatePicker` in your `custom` folder: Vue does not report unknown props, so with the old ones the picker shows only a date, stays empty and does not return the picked value.
+
+## `protectAgainstXSS` import
+
+`@/utils` no longer exports `protectAgainstXSS`, deprecated there in v4. The function itself stays, import it from its own module:
+
+```ts
+//diff-remove
+import { callApi, protectAgainstXSS } from '@/utils';
+//diff-add
+import { callApi } from '@/utils';
+//diff-add
+import { protectAgainstXSS } from '@/utils/protectAgainstXSS';
+```
+
+With the old import the build of the SPA fails.
