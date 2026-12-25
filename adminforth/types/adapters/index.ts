@@ -1,6 +1,7 @@
 export type { EmailAdapter } from './EmailAdapter.js';
 export type {
 	ChatSurfaceAdapter,
+	ChatSurfaceConnectAction,
 	ChatSurfaceEvent,
 	ChatSurfaceEventSink,
 	ChatSurfaceIncomingMessage,
@@ -30,5 +31,8 @@ export type {
 	TextToSpeechAdapter,
 	TextToSpeechInput,
 	TextToSpeechResult,
+	TextToSpeechStreamInput,
+	TextToSpeechStreamResult,
 	TtsAudioFormat,
+	TtsStreamFormat,
 } from './AudioAdapter.js';

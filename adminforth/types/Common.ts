@@ -480,7 +480,7 @@ export interface AdminForthResourceInputCommon {
        * 
        * defaultSort: {
        *   columnName: 'created_at',
-       *   direction: AdminForthSortDirections.ASC, 
+       *   direction: AdminForthSortDirections.asc, 
        * }
        * ```
        * 
@@ -937,7 +937,7 @@ export interface AdminForthResourceColumnInputCommon {
    * Example: if you want to show field only in create and edit pages, set it to
    * 
    * ```ts
-   * showIn: { create: true, edit: true }
+   * showIn: { all: false, create: true, edit: true }
    * ```
    * 
    * If you wish show only in list view, set it to:
