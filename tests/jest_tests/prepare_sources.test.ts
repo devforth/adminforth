@@ -13,7 +13,10 @@ const createInjector = (customization = {}, resources = []) => new CodeInjector(
   },
   activatedPlugins: [],
   menuContributionProviderIcons: [],
-  getMenuWithContributions: async () => [{ path: '/home', homepage: true, icon: 'lucide-lab:avocado' }],
+  getMenuWithContributions: async () => [
+    { path: '/home', homepage: true, icon: 'lucide-lab:avocado' },
+    { path: '/users', icon: 'flowbite:user-solid' },
+  ],
 } as any);
 
 const injector = createInjector();
@@ -26,6 +29,11 @@ afterAll(() => {
 it('installs icon packs which only share a name prefix with the SPA ones', async () => {
   const { packages } = await injector.prepareSources();
   expect(packages).toContain('@iconify-prerendered/vue-lucide-lab');
+});
+
+it('installs the flowbite icon pack for config icons, the SPA does not depend on it', async () => {
+  const { packages } = await injector.prepareSources();
+  expect(packages).toContain('@iconify-prerendered/vue-flowbite');
 });
 
 it('applies singleTheme in index.html before the SPA bundle loads', async () => {

@@ -95,7 +95,7 @@
 
       <Input type="text" class="w-full" v-model="textInput">
         <template #rightIcon>
-          <IconSearchOutline class="w-5 h-5 text-primary "/>
+          <IconSearch class="w-5 h-5 text-primary "/>
         </template>
       </Input>
 
@@ -111,11 +111,11 @@
 
       <VerticalTabs>
         <template #tab:Profile>
-          <IconUserCircleSolid class="w-5 h-5 me-2"/>
+          <IconCircleUser class="w-5 h-5 me-2"/>
           Profile
         </template>
         <template #tab:Dashboard>
-          <IconGridSolid class="w-5 h-5 me-2"/>
+          <IconLayoutGrid class="w-5 h-5 me-2"/>
           Board
         </template>
         <template #Profile>
@@ -395,7 +395,7 @@ import { Select } from '@/afcl'
 import { Input } from '@/afcl'
 import { Tooltip } from '@/afcl'
 import { VerticalTabs } from '@/afcl'
-import { IconGridSolid, IconUserCircleSolid } from '@iconify-prerendered/vue-flowbite';
+import { IconLayoutGrid, IconCircleUser, IconSearch } from '@iconify-prerendered/vue-lucide';
 import { Dialog } from '@/afcl';
 import { Ref } from 'vue'
 import { Dropzone } from '@/afcl'
@@ -405,7 +405,6 @@ import { Skeleton } from '@/afcl';
 import { Spinner } from '@/afcl';
 import { Toggle } from '@/afcl';
 import { Modal } from '@/afcl';
-import { IconSearchOutline } from '@iconify-prerendered/vue-flowbite'
 import { DatePicker } from '@/afcl';
 import { TreeMapChart } from '@/afcl';
 import CustomRangePicker from "@/components/CustomRangePicker.vue";

@@ -1,5 +1,5 @@
 ---
-description: "How to upgrade an AdminForth app to v5: the theme in a CSS file, Tailwind CSS 4, the browsers it needs, what to change in custom components, and the removed CRUD methods, DatePicker props and protectAgainstXSS import."
+description: "How to upgrade an AdminForth app to v5: the theme in a CSS file, Tailwind CSS 4, the browsers it needs, what to change in custom components, and the removed CRUD methods, DatePicker props, protectAgainstXSS import and icon packs."
 ---
 
 # Upgrading to v5
@@ -243,3 +243,22 @@ import { protectAgainstXSS } from '@/utils/protectAgainstXSS';
 ```
 
 With the old import the build of the SPA fails.
+
+## Icon packs
+
+AdminForth itself uses only [Lucide](https://icon-sets.iconify.design/lucide/) icons, so `@iconify-prerendered/vue-flowbite`, `@iconify-prerendered/vue-heroicons` and `@iconify-prerendered/vue-humbleicons` are no longer installed with it.
+
+Icons in the config, such as `icon: 'flowbite:user-solid'` of a menu item, work as before: AdminForth installs the pack by itself.
+
+Components which import icons from these packs need a change. Find them:
+
+```bash
+grep -rnE --exclude-dir=node_modules -e "vue-(flowbite|heroicons|humbleicons)" custom
+```
+
+Either switch them to `@iconify-prerendered/vue-lucide`, which is always available, or install the pack in your `custom` folder:
+
+```bash
+cd custom
+pnpm i @iconify-prerendered/vue-flowbite
+```

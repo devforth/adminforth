@@ -132,15 +132,6 @@ importers:
       '@fontsource-variable/geist-mono':
         specifier: ^5.3.0
         version: 5.3.0
-      '@iconify-prerendered/vue-flowbite':
-        specifier: ^0.28.1754899090
-        version: 0.28.1754899090(vue@3.5.46(typescript@6.0.3))
-      '@iconify-prerendered/vue-heroicons':
-        specifier: ^0.28.1721921294
-        version: 0.28.1721921294(vue@3.5.46(typescript@6.0.3))
-      '@iconify-prerendered/vue-humbleicons':
-        specifier: ^0.28.1754108846
-        version: 0.28.1754108846(vue@3.5.46(typescript@6.0.3))
       '@iconify-prerendered/vue-lucide':
         specifier: ^0.28.1754804139
         version: 0.28.1754804139(vue@3.5.46(typescript@6.0.3))
@@ -397,21 +388,6 @@ packages:
   '@humanwhocodes/retry@0.4.3':
     resolution: {integrity: sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ==}
     engines: {node: '>=18.18'}
-
-  '@iconify-prerendered/vue-flowbite@0.28.1754899090':
-    resolution: {integrity: sha512-WPXCiCRFLR0QC0kW0RbL8Gf2Fj1sjzXgFKD8blU3YaranXgfSe47AMuIFT/nFxxiVWhEDwtn/luOjyj+wuR31A==}
-    peerDependencies:
-      vue: ^3.0.0
-
-  '@iconify-prerendered/vue-heroicons@0.28.1721921294':
-    resolution: {integrity: sha512-L/Xe9HeunSvUA2+KtlaRehFpKjdZPpzPWsynX1To4QmCPAF3YD0lwusV9fZrtkdi0Y5NYS8WZF1SDypkL65+dQ==}
-    peerDependencies:
-      vue: ^3.0.0
-
-  '@iconify-prerendered/vue-humbleicons@0.28.1754108846':
-    resolution: {integrity: sha512-O7X7bHh4QhR9ui098FK8Sh/fPA7JRg2rVrLxUpv8Xh0LpahI9u01YKy5flhkzcwwQ+A6zN2uuKI16rytrVVcaA==}
-    peerDependencies:
-      vue: ^3.0.0
 
   '@iconify-prerendered/vue-lucide@0.28.1754804139':
     resolution: {integrity: sha512-8z3LDz+Psh7rJkyXisrTlM/rPgiNeowyeSnpqRo0vSBSVRKv3jr4GuOOEOhDNr57Sf+plZ4XNe+Cah+IsYa7lw==}
@@ -4414,18 +4390,6 @@ snapshots:
   '@humanwhocodes/module-importer@1.0.1': {}
 
   '@humanwhocodes/retry@0.4.3': {}
-
-  '@iconify-prerendered/vue-flowbite@0.28.1754899090(vue@3.5.46(typescript@6.0.3))':
-    dependencies:
-      vue: 3.5.46(typescript@6.0.3)
-
-  '@iconify-prerendered/vue-heroicons@0.28.1721921294(vue@3.5.46(typescript@6.0.3))':
-    dependencies:
-      vue: 3.5.46(typescript@6.0.3)
-
-  '@iconify-prerendered/vue-humbleicons@0.28.1754108846(vue@3.5.46(typescript@6.0.3))':
-    dependencies:
-      vue: 3.5.46(typescript@6.0.3)
 
   '@iconify-prerendered/vue-lucide@0.28.1754804139(vue@3.5.46(typescript@6.0.3))':
     dependencies:

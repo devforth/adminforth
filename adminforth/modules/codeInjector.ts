@@ -1138,8 +1138,8 @@ class CodeInjector implements ICodeInjector {
         return acc;
       }, []),
     ];
-    // icon packs which the SPA already depends on
-    const EXCLUDE_PACKS = ['@iconify-prerendered/vue-flowbite', '@iconify-prerendered/vue-lucide'];
+    // the icon pack which the SPA already depends on
+    const EXCLUDE_PACKS = ['@iconify-prerendered/vue-lucide'];
 
     const allPacksFiltered = allPacks.filter((pack) => {
       return !EXCLUDE_PACKS.some((exclude) => pack === exclude || pack.startsWith(`${exclude}@`));

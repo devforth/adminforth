@@ -47,9 +47,9 @@ not wait for a follow-up prompt about styling or dark mode.
    ignore the theme and the brand color, use them only when no theme color fits, and write both themes at once:
    `bg-pink-50 dark:bg-pink-950`. A stock color with no `dark:` counterpart is a defect, fix it before
    finishing. Dark mode is class-based, so `dark:` variants work everywhere in `custom/`.
-7. **Icons come from the prerendered Iconify packages** already present in the SPA:
-   `@iconify-prerendered/vue-flowbite` (default), plus `-heroicons`, `-humbleicons`, and `-flag`.
-   Do not add an icon dependency to `custom/package.json` for these.
+7. **Icons come from Lucide**: `@iconify-prerendered/vue-lucide` is already present in the SPA, do not add it
+   to `custom/package.json`. Any other Iconify set, for example `@iconify-prerendered/vue-mdi`, has to be
+   installed inside `custom/` before a component imports it.
 8. **Never build Tailwind class names dynamically.** `custom/` is copied into the SPA sources and scanned
    statically by Tailwind, so `` `text-${color}-600` `` produces no CSS. Write full class strings and pick
    between them.
@@ -96,7 +96,7 @@ Run this over every file you touched before reporting the work as done:
 - First check whether you need a package at all. These are already available to `custom/` components with
   no install step: `@/afcl` (AFCL components), `@/types/Common` (AdminForth types), `@/adminforth`
   (`useAdminforth`), `@/stores/core` (`useCoreStore`), `@/websocket`, Vue, Tailwind, and the
-  `@iconify-prerendered/vue-*` icon sets. AFCL charts already wrap ApexCharts.
+  `@iconify-prerendered/vue-lucide` icons. AFCL charts already wrap ApexCharts.
 - Install frontend-only dependencies inside `custom/`, not in the app root.
 
 ```bash

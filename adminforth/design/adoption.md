@@ -62,4 +62,4 @@ The cards of the landing gallery (`documentation/src/pages/index.tsx`) show a st
 
 - If simple - get of flowbite, prefer pure AFCL + Tailwind, move features we luck to AFCL
 - Existing icon fonts apart lucide - try to get rid of them if not complex
-- Core uses only Lucide icons and `flag-icons` flags (`afcl/CountryFlag.vue`). `vue-flowbite` and `vue-heroicons` stay in `spa/package.json` while plugins import them (flowbite: dashboard only for `flowbite:chart-pie-solid`, the old default menu icon which stored dashboard configs may name; no plugin imports heroicons any more). After plugins rework it they should disappear.
+- Core uses only Lucide icons and `flag-icons` flags (`afcl/CountryFlag.vue`). Since v5 `vue-lucide` is the only icon pack in `spa/package.json`: a pack named in config (`flowbite:user-solid`) is installed by `codeInjector`, a pack imported in a component has to be in the `package.json` of its `custom` folder.
