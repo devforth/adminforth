@@ -203,6 +203,8 @@
     refresh();
   });
 
+  watch(() => props.pageSize, refreshTable);
+
   watch(() => currentPage.value, () => {
     rowHeights.value = !rowRefs.value ? [] : rowRefs.value.map((el: HTMLElement) => el.offsetHeight);
     columnWidths.value = !headerRefs.value ? [] : headerRefs.value.map((el: HTMLElement) => el.offsetWidth);
@@ -303,6 +305,7 @@
       const sorted = sortArrayData(props.data, currentSortField.value, currentSortDirection.value);
       dataResult.value = { data: sorted.slice(start, end), total };
     }
+    if (dataResult.value?.total > 0) currentPage.value = Math.min(currentPage.value, totalPages.value); // an empty result keeps the page: the data can be on its way
   }
 
   function refreshTable() {

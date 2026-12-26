@@ -1,5 +1,5 @@
 <template>
-  <div class="flex" :class="{ 'opacity-50' : column.editReadonly && source === 'edit' }">
+  <div class="flex" :class="{ 'opacity-50' : column.editReadonly && source === 'edit', '[&_:is(textarea,[type=number])]:[-webkit-text-security:disc]': column.masked && !unmasked[column.name] && !column.components?.[source]?.file }">
     <component
       v-if="column?.components?.[props.source]?.file"
       :is="getCustomComponent(column.components[props.source])"

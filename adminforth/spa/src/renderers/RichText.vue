@@ -35,7 +35,7 @@ const htmlContent = computed(() => protectAgainstXSS(props.record[props.column.n
 }
 
 .rich-text :deep(table th) {
-  background-color: #f5f5f5;
+  background-color: rgb(128 128 128 / 8%);
   font-weight: 600;
 }
 </style>

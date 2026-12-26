@@ -178,7 +178,7 @@ class FrontendAPI implements FrontendAPIInterface {
           filters[existingFilterIndex] = filter;
         }
         this.filtersStore.setFilters(filters);
-      } else {
+      } else if (filter.value !== undefined || !('value' in filter) || ['isEmpty', 'isNotEmpty'].includes(filter.operator)) {
         this.filtersStore.setFilter(filter);
       }
     }

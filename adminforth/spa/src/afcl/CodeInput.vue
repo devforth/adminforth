@@ -93,7 +93,7 @@ const restAttrs = computed(() => {
 });
 
 const rootClasses = computed(() => mergeClasses(
-  'afcl-code-input relative inline-flex items-center gap-2',
+  'afcl-code-input relative inline-flex max-w-full items-center gap-2',
   props.disabled && 'opacity-50',
   attrs.class as ClassNameValue,
 ));
@@ -103,7 +103,7 @@ const activeIndex = computed(() => isFocused.value ? Math.min(code.value.length,
 function cellClasses(index: number) {
   const isActive = index === activeIndex.value;
   return [
-    'afcl-code-input-cell flex items-center justify-center w-11 h-12 shrink-0 rounded-default border',
+    'afcl-code-input-cell flex items-center justify-center w-11 h-12 min-w-0 rounded-default border',
     'bg-lightInputBackground text-xl font-medium tabular-nums text-lightInputText shadow-customLight transition-[border-color,box-shadow]',
     'dark:bg-darkInputBackground dark:text-darkInputText',
     props.invalid

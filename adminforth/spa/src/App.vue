@@ -163,7 +163,7 @@
     animation: blink 2s ease-in-out infinite;
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 639.98px) {
     .af-content-wrapper {
       margin-left: 0 !important;
       max-width: 100% !important;

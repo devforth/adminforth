@@ -219,6 +219,8 @@ async function saveRecord() {
           primaryKey: response.redirectToRecordId || response.newRecordId
         } 
       });
+    }
+    if (response?.ok || !route.query.returnTo) {
       alert({
         message: t('Record created successfully!'),
         variant: 'success'

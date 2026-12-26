@@ -312,6 +312,7 @@ async function refreshExistingList(pk?: any) {
   } else {
     pks = currentData.map(r => r._primaryKeyValue);
   }
+  if (!pks.length) return {};
     
   const data = await callAdminForthApi({
     path: '/get_resource_data',
@@ -347,7 +348,8 @@ async function refreshExistingList(pk?: any) {
       ? (row._primaryKeyValue ?? encodeRecordId(coreStore.resource!, row))
       : row[coreStore.resource!.columns.find(c => c.primaryKey)!.name];
 
-    const existingRow = currentData.find(r => r._primaryKeyValue === rowPk);
+    // a primary key which is also a foreign key comes as { label, pk }, see getList
+    const existingRow = currentData.find(r => r._primaryKeyValue === (rowPk?.pk ?? rowPk));
     if (existingRow) {
       Object.assign(existingRow, row);
     }
@@ -421,6 +423,7 @@ class SortQuerySerializer {
 function filtersToQuery(filters: FilterParams[]) {
   const query: Record<string, string | undefined> = {};
   filters.forEach(f => {
+    if (['isEmpty', 'isNotEmpty'].includes(f.operator)) query[`filter__${f.field}__${f.operator}`] = 'true';
     if (f.value !== undefined && f.value !== null && f.value !== '') {
       query[`filter__${f.field}__${f.operator}`] = JSON.stringify(f.value);
     }

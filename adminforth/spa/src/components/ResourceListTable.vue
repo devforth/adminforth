@@ -231,7 +231,7 @@
                         type="button"
                         variant="ghost"
                         size="sm"
-                        iconOnly
+                        :iconOnly="!!action.icon"
                         :disabled="!!actionLoadingStates[`${action.id}_${row._primaryKeyValue}`]"
                         :aria-label="action.name"
                       >
@@ -244,6 +244,7 @@
                           class="w-4 h-4 text-lightSkeletonBackgroundColor dark:text-darkSkeletonBackgroundColor fill-lightListTableText dark:fill-darkListTableText"
                         />
                         <span v-if="actionLoadingStates[`${action.id}_${row._primaryKeyValue}`]" class="sr-only">Loading...</span>
+                        <template v-if="!action.icon">{{ action.name }}</template>
                       </Button>
                     </component>
 
@@ -279,10 +280,10 @@
   totalRows in v-if is used to not hide page input during loading when user puts cursor into it and edit directly (rows gets null there during edit)
   hidden pagination keeps its room, e.g. the bar of checked rows covers it
   -->
-  <div class="af-pagination-container flex flex-row items-center mt-4 xs:flex-row xs:justify-between xs:items-center gap-3" :class="{ invisible: hidePagination }">
+  <div class="af-pagination-container flex flex-row items-center mt-4 xs:flex-row xs:justify-between xs:items-center gap-3" :class="{ invisible: hidePagination, 'flex-wrap': pageSizeOptions?.length }">
     
     <!-- one hairline frame around 26px buttons split by lighter dividers, the current page is an inset field -->
-    <div class="af-pagination-buttons-container af-button-shadow inline-flex overflow-hidden rounded-default border border-lightListTablePaginationBorder bg-lightListTablePaginationBackgoround divide-x rtl:divide-x-reverse divide-lightListTablePaginationBorder/60 dark:border-darkListTablePaginationBorder dark:bg-darkListTablePaginationBackgoround dark:divide-darkListTablePaginationBorder/60"
+    <div class="af-pagination-buttons-container af-button-shadow inline-flex shrink-0 overflow-hidden rounded-default border border-lightListTablePaginationBorder bg-lightListTablePaginationBackgoround divide-x rtl:divide-x-reverse divide-lightListTablePaginationBorder/60 dark:border-darkListTablePaginationBorder dark:bg-darkListTablePaginationBackgoround dark:divide-darkListTablePaginationBorder/60"
       v-if="(rows || totalRows) && totalRows >= pageSize && totalRows > 0"
     >
       <!-- Buttons -->
@@ -624,6 +625,7 @@ function onSortButtonClick(event: any, field: string) {
 const clickTarget = ref(null);
 
 async function onClick(e: any, row: any) {
+  if (e.target.closest('a[href]:not([href^="#"], [href^="javascript:"])')) return;
   if(clickTarget.value === e.target) return;
   clickTarget.value = e.target;
   await new Promise((resolve) => setTimeout(resolve, 100));

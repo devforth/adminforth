@@ -121,6 +121,7 @@ export async function redirectToLogin() {
   const { next, autologin } = buildLoginRedirectQuery();
 
   if (autologin && await tryAutologin(autologin)) {
+    if (currentPath === '/login') await router.replace(router.currentRoute.value.query.next?.toString() || '/');
     return;
   }
 
@@ -131,6 +132,8 @@ export async function redirectToLogin() {
   }
   
   const currentQuery = router.currentRoute.value.query;
+
+  if (currentPath === '/login' && currentQuery.next) query.next = currentQuery.next as string;
 
   if (START_OAUTH_QUERY_PARAM in currentQuery) {
     query[START_OAUTH_QUERY_PARAM] = (currentQuery[START_OAUTH_QUERY_PARAM] as string) ?? '';
@@ -934,6 +937,7 @@ export async function executeCustomBulkAction({
         if (onSuccess) {
           await onSuccess([result]);
         }
+        if (result.error) onError?.(result.error);
         return { ok: true, results: [result] };
       }
 

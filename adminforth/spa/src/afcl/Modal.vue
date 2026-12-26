@@ -209,7 +209,7 @@ onUnmounted(() => {
 
 
 function backdropClick(e: MouseEvent) {
-  if (props.closeByClickOutside && e.target === e.currentTarget) {
+  if (props.closeByClickOutside && e.target === e.currentTarget && e.detail < 2) { // not the second click of a double click that opened it
     tryToHideModal(true);
   }
 }

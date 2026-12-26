@@ -11,7 +11,7 @@
         class="inline-flex items-center rounded-full m-0.5 bg-lightButtonGroupActiveBackground dark:bg-darkButtonGroupActiveBackground text-lightButtonGroupActiveText dark:text-darkButtonGroupActiveText h-5 px-2 text-xs font-medium"
       >
         <RouterLink
-          v-if="foreignResource && foreignResource?.pk"
+          v-if="(foreignResource?.pk || foreignResource?.pk === 0) && canShowForeignRecord !== false"
           class="font-medium hover:underline whitespace-nowrap"
           :to="{
             name: 'resource-show',
@@ -30,6 +30,7 @@
         >
           {{ foreignResource.label }}
         </RouterLink>
+        <span v-else class="whitespace-nowrap">{{ foreignResource?.label }}</span>
       </span>
       <RouterLink v-else-if="record[column.name] && canShowForeignRecord" class="font-medium text-lightPrimary dark:text-darkPrimary hover:brightness-110 whitespace-nowrap"
           :to="{
@@ -97,7 +98,7 @@
       {{ checkEmptyValues(formatDateTime(record[column.name]), route.meta.type as "show" | "list") }}
     </span>
     <span v-else-if="column.type === 'date'" class="whitespace-nowrap">
-      {{ checkEmptyValues(formatDate(record[column.name]), route.meta.type as "show" | "list") }}
+      {{ checkEmptyValues(formatDay(record[column.name]), route.meta.type as "show" | "list") }}
     </span>
     <span v-else-if="column.type === 'time'" class="whitespace-nowrap">
       {{ checkEmptyValues(formatTime(record[column.name]), route.meta.type as "show" | "list") }}
@@ -120,7 +121,7 @@
 
 <script setup lang="ts">
 
-import {checkEmptyValues, formatDate, formatDateTime, formatTime} from '@/utils';
+import {checkEmptyValues, formatDateTime, formatDay, formatTime} from '@/utils';
 import { useRoute, useRouter } from 'vue-router';
 import { computed } from 'vue';
 import { IconCheck } from '@iconify-prerendered/vue-lucide';
@@ -151,7 +152,7 @@ function getArrayItemDisplayValue(value: any, column: AdminForthResourceColumnCo
   if (column.isArray?.itemType === 'datetime') {
     return formatDateTime(value);
   } else if (column.isArray?.itemType === 'date') {
-    return formatDate(value);
+    return formatDay(value);
   } else if (column.isArray?.itemType === 'time') {
     return formatTime(value);
   } else if (column.enum) {
