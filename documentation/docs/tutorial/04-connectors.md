@@ -36,11 +36,19 @@ Each pooled connection keeps at most 100 prepared statements (`maxPreparedStatem
 mysql://user:password@host:3306/database?maxPreparedStatements=500
 ```
 
-MySQL 8+ authenticates with `caching_sha2_password`, which over a connection without TLS needs the server's RSA public key. mysql2 does not fetch it by default and fails with `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`. In production connect over TLS; for a local database without TLS, allow fetching the key in the URL:
+MySQL 8+ authenticates with `caching_sha2_password`, which over a connection without TLS needs the server's RSA public key. mysql2 fetches it only with `allowPublicKeyRetrieval=true` in the URL and otherwise fails with `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`. The connector sets this option itself for `localhost`, `127.0.0.1` and `[::1]`. Connect to a database on another machine over TLS (`%7B%7D` is an encoded `{}`):
 
 ```
-mysql://user:password@localhost:3306/database?allowPublicKeyRetrieval=true
+mysql://user:password@db.example.com:3306/database?ssl=%7B%7D
 ```
+
+Node.js must trust the certificate of the server. For the one that MySQL creates for itself, copy `ca.pem` from the data directory of MySQL and start the app with `NODE_EXTRA_CA_CERTS=/path/to/ca.pem`. For a database on a private network without TLS, such as a service of the same Docker Compose project, allow fetching the key in the URL:
+
+```
+mysql://user:password@db:3306/database?allowPublicKeyRetrieval=true
+```
+
+Without one of the two the connector logs a warning at start if `caching_sha2_password` is the default of the server: MySQL remembers a login only until a restart or `FLUSH PRIVILEGES`, so the app can work at first and lose the database later. Users with `mysql_native_password` are not affected and can turn the warning off with `allowPublicKeyRetrieval=false`.
 
 ### Clickhouse
 ```bash
@@ -111,6 +119,9 @@ Notes:
 
 * `pkValues` is a map of primary key column name to value already casted with `setFieldValue`, and it works for
   single primary key resources too, so the same code path serves both cases.
+* `recordId` often is text, also for a numeric key. If your data source compares values by type, take the value from
+  `this.getPrimaryKeyValues(resource, recordId)`: a number for a numeric key, exact text for a decimal and for an
+  integer past 2^53.
 * Optional `deleteMany({ resource, recordIds })` should build `OR` of per-record `AND` conditions for composite
   keys, e.g. `WHERE (a = $1 AND b = $2) OR (a = $3 AND b = $4)`. Use `this.getPrimaryKeyValues(resource, recordId)`
   to split each record id.

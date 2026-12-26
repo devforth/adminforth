@@ -104,6 +104,8 @@ After running **AutoRemovePlugin**, old or excess records are deleted automatica
   With `minItemsKeep` the table never drops below that many records.  
   Example: `minItemsKeep = '100'`, 150 records, 120 of them older than 7 days → deletes 50 oldest.
 
+- **Records with the same date** are deleted in the order of their primary key. Use a `DATETIME` column when the order within a day matters.
+
 - **Manual cleanup:** `POST /plugin/{pluginInstanceId}/cleanup`, returns `{ "ok": true }`.
 
 Logs show how many records were removed per run.
