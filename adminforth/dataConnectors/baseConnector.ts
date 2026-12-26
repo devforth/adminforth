@@ -154,7 +154,8 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
           `Part '${value}' of record id is not a valid ${column.type} value for primary key column '${column.name}'`
         );
       }
-      return num;
+      // a JS number rounds long integers and decimals, validateAndSetFieldValue takes their exact text
+      return column.type === AdminForthDataTypes.DECIMAL || INTEGER_STRING_RE.test(value.trim()) ? value : num;
     }
     return value;
   }
@@ -539,13 +540,14 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
         return this.setFieldValue(field, null);
       }
 
-      if (typeof value !== "number" || !Number.isFinite(value)) {
+      const number = typeof value === "string" && value.trim() ? Number(value) : value;
+      if (typeof number !== "number" || !Number.isFinite(number)) {
         throw new Error(
           `Value is not a float. Field ${field.name} with type is ${field.type}, but got value: ${String(value)} with type ${typeof value}`
         );
       }
 
-      return this.setFieldValue(field, value);
+      return this.setFieldValue(field, number);
     }
 
     // Decimal

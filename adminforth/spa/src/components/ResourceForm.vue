@@ -73,6 +73,7 @@ import { computed, onMounted, reactive, ref, watch, provide, type Ref } from 'vu
 import { useRouter, useRoute } from 'vue-router';
 import { useCoreStore } from "@/stores/core";
 import GroupsTable from '@/components/GroupsTable.vue';
+import { relatedIdValue } from '@/afcl/inputValue';
 import { useI18n } from 'vue-i18n';
 import { type AdminForthResourceColumnCommon, type AdminForthResourceFrontend } from '@/types/Common';
 import { Mutex } from 'async-mutex';
@@ -222,7 +223,7 @@ const setCurrentValue = (key: any, value: any, index = null) => {
     } else {
       if (['integer', 'float'].includes(col.isArray.itemType)) {
         if (value || value === 0) {
-          currentValues.value[key][index] = +value;
+          currentValues.value[key][index] = col.foreignResource && col.isArray.itemType === 'integer' ? relatedIdValue(value) : +value;
         } else {
           currentValues.value[key][index] = null;
         }
@@ -236,7 +237,7 @@ const setCurrentValue = (key: any, value: any, index = null) => {
   } else {
     if (col?.type && ['integer', 'float'].includes(col.type)) {
       if (value || value === 0) {
-        currentValues.value[key] = +value;
+        currentValues.value[key] = col.foreignResource && col.type === 'integer' ? relatedIdValue(value) : +value;
       } else {
         currentValues.value[key] = null;
       }

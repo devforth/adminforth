@@ -24,12 +24,38 @@ describe('validateAndSetFieldValue', () => {
     expect(connector.validateAndSetFieldValue(id, '-2104548604266761968')).toBe('-2104548604266761968');
   });
 
+  it('accepts a FLOAT record id that arrives as a string', () => {
+    const id = { name: 'id', type: AdminForthDataTypes.FLOAT } as any;
+    const connector = new Connector();
+
+    expect(connector.validateAndSetFieldValue(id, '-0.5')).toBe(-0.5);
+    for (const value of ['abc', ' ', 'Infinity']) {
+      expect(() => connector.validateAndSetFieldValue(id, value)).toThrow('Value is not a float');
+    }
+  });
+
   it('stores an emptied field as null, a database refuses an empty text for these types', () => {
     const connector = new Connector();
 
     for (const type of [AdminForthDataTypes.JSON, AdminForthDataTypes.DATE, AdminForthDataTypes.TIME]) {
       expect(connector.validateAndSetFieldValue({ name: 'field', type } as any, '')).toBeNull();
     }
+  });
+});
+
+describe('getPrimaryKeyValues', () => {
+  const values = (types: AdminForthDataTypes[], recordId: any) => {
+    const columns = types.map((type, i) => ({ name: `k${i}`, type, primaryKey: true }));
+    return new Connector().getPrimaryKeyValues({ columns, dataSourceColumns: columns } as any, recordId);
+  };
+
+  it('casts the text of a record id to the type of the key without rounding it', () => {
+    expect(values([AdminForthDataTypes.INTEGER], '42')).toEqual({ k0: 42 });
+    expect(values([AdminForthDataTypes.INTEGER], '5.00')).toEqual({ k0: 5 });
+    expect(values([AdminForthDataTypes.INTEGER], '2104548604266761968')).toEqual({ k0: '2104548604266761968' });
+    expect(values([AdminForthDataTypes.STRING], '007')).toEqual({ k0: '007' });
+    expect(values([AdminForthDataTypes.INTEGER, AdminForthDataTypes.DECIMAL, AdminForthDataTypes.FLOAT], '2104548604266761968~12345678901234567.25~1.5'))
+      .toEqual({ k0: '2104548604266761968', k1: '12345678901234567.25', k2: 1.5 });
   });
 });
 

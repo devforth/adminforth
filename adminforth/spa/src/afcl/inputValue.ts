@@ -6,3 +6,8 @@ export function numberInputValue(raw: string | undefined | null): number | null 
   const value = Number(raw);
   return Number.isNaN(value) ? null : value;
 }
+
+// a JS number would round an id past 2^53, so such an id stays as it came
+export function relatedIdValue(id: any): any {
+  return Math.abs(+id) > Number.MAX_SAFE_INTEGER ? id : +id;
+}

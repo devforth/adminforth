@@ -76,6 +76,20 @@ describe('Import-Export plugin', () => {
       expect(record.listed).toEqual(false); // BOOLEAN coerced from "false"
     });
 
+    it('keeps integers past 2^53 exact in new and in updated records', async () => {
+      const stored = (admin as any).connectors.sqlite.client
+        .prepare('SELECT CAST(engine_power AS TEXT) FROM cars WHERE id = ?').pluck();
+
+      for (const model of ['New car', 'Updated car']) {
+        const res = await agent
+          .post(`${pluginBase}/import-csv`)
+          .send({ data: carData([makeRow('ie-long', { model, engine_power: '1445091238455869441' })]) });
+
+        expect(res.body.errors).toEqual([]);
+        expect(stored.get('ie-long')).toEqual('1445091238455869441');
+      }
+    });
+
     it('updates existing records matched by primary key', async () => {
       const res = await agent
         .post(`${pluginBase}/import-csv`)
