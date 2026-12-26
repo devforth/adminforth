@@ -1680,6 +1680,8 @@ export interface AdminForthActionInput {
       ok: boolean;
       error?: string;
       message?: string;
+      successMessage?: string | null;
+      redirectUrl?: string | null;
   }>;
   icon?: string;
   id?: string;

@@ -13,7 +13,10 @@ const injector = new CodeInjector({
   },
   activatedPlugins: [],
   menuContributionProviderIcons: [],
-  getMenuWithContributions: async () => [{ path: '/home', homepage: true, icon: 'lucide-lab:avocado' }],
+  getMenuWithContributions: async () => [
+    { path: '/home', homepage: true, icon: 'lucide-lab:avocado' },
+    { path: '/sales-2026-q1', label: 'Sales', component: '@@/Sales.vue' },
+  ],
 } as any);
 
 afterAll(() => {
@@ -45,4 +48,10 @@ it('changes the sources hash when a file is only renamed, the bundle knows asset
   renameSync(path.join(folder, 'logo-old.png'), path.join(folder, 'logo-new.png'));
 
   expect(await injector.computeSourcesHash(folder)).not.toBe(before);
+});
+
+it('uses the label of a menu page as the title of the browser tab', async () => {
+  await injector.prepareSources();
+  const router = readFileSync(path.join(spaBuildDir, 'spa_tmp', 'src', 'router', 'index.ts'), 'utf-8');
+  expect(router).toMatch(/name: '\/sales-2026-q1',[^}]*meta: {"title":"Sales"}/);
 });

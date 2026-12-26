@@ -105,6 +105,15 @@ it('updates and deletes a record with a numeric key by its id sent as a string, 
   expect(await app.resource('numbered').count([Filters.EQ('id', 7)])).toBe(0);
 });
 
+it('keeps the key of a row when the key is a foreign key and its target record is deleted', async () => {
+  await app.resource('notes').create({ numbered_id: 99, related: [] });
+  const res = await callEndpoint('/get_resource_data', { source: 'list', resourceId: 'notes', limit: 10, offset: 0, filters: [Filters.EQ('numbered_id', 99)], sort: [] });
+  await app.resource('notes').delete(99);
+
+  expect(res.recordIds).toEqual([99]);
+  expect(res.data[0].numbered_id).toEqual({ pk: 99, label: 99 });
+});
+
 it('lists plain ids when the primary key is a foreign key, and keeps an id whose target record is deleted', async () => {
   const res = await callEndpoint('/get_resource_data', { source: 'list', resourceId: 'notes', limit: 10, offset: 0, filters: [], sort: [] });
 

@@ -88,6 +88,13 @@ describe('createRecord', () => {
     return { inserts, result };
   };
 
+  it('takes undefined, which a hook copied from a missing value, as null', async () => {
+    expect((await create({ id: 'a', day: undefined, until: undefined }, refusals.SQLite, ['day'])).inserts).toEqual([
+      { id: 'a', day: null, until: null },
+      { id: 'a', until: null },
+    ]);
+  });
+
   it.each(Object.entries(refusals))('%s: a null that a NOT NULL column refuses gives way to the default, other nulls stay', async (_db, refusal) => {
     const { inserts } = await create({ id: 'a', day: null, 'unit price': null, until: null }, refusal, ['day', 'unit price']);
 

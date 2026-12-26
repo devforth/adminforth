@@ -54,6 +54,17 @@ describe('auth.afterSessionCreated', () => {
     expect(seen[1].expiresInSeconds).toEqual(30 * 24 * 60 * 60);
   });
 
+  it.each([['1h', 3600], ['86400', 86400], ['2 days', 86400]])('with ADMINFORTH_AUTH_EXPIRESIN=%s a password login lasts %i seconds', async (value, expected) => {
+    const seen: number[] = [];
+    hooks.push(async ({ expiresInSeconds }) => { seen.push(expiresInSeconds); });
+
+    process.env.ADMINFORTH_AUTH_EXPIRESIN = value;
+    await login();
+    delete process.env.ADMINFORTH_AUTH_EXPIRESIN;
+
+    expect(seen).toEqual([expected]);
+  });
+
   it('is called for every login, in order of hooks', async () => {
     const called: string[] = [];
     hooks.push(

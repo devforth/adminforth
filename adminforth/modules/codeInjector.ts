@@ -748,7 +748,7 @@ class CodeInjector implements ICodeInjector {
                   path: '${item.path}',
                   name: '${item.path}',
                   component: () => import('${item.component}'),
-                  meta: ${JSON.stringify({ title: item?.meta?.title || item.path.replace('/', '') })}
+                  meta: ${JSON.stringify({ title: item?.meta?.title || (typeof item?.label === 'string' && item.label) || item.path.replace('/', '') })}
                 },\n` 
                 }
           }
@@ -1531,7 +1531,7 @@ class CodeInjector implements ICodeInjector {
         }
 
         // TODO probably add option to build with tsh check (plain 'build')
-        await this.runPackageManagerShell({command: 'run build-only', cwd});
+        await this.runPackageManagerShell({command: 'run build-only', cwd, envOverrides: { NODE_ENV: 'production' }});
         
         // coy dist to serveDir
         await copyTreeAtomic(path.join(cwd, 'dist'), serveDir);

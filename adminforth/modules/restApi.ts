@@ -791,7 +791,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
 
           const expireInDuration = rememberMe
             ? (this.adminforth.config.auth.rememberMeDuration || '30d')
-            : '1d';
+            : /^[1-9]\d*[smhd]$/.test(process.env.ADMINFORTH_AUTH_EXPIRESIN) ? process.env.ADMINFORTH_AUTH_EXPIRESIN : '1d';
 
           await this.processLoginCallbacks(adminUser, toReturn, response, extra, expireInDuration);
 
@@ -1653,7 +1653,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
                 const itemTargetDataMap = col.foreignResource.resourceId
                   ? targetDataMap
                   : targetDataMap[item[col.foreignResource.polymorphicOn]];
-                item[col.name] = itemTargetDataMap?.[item[col.name]];
+                item[col.name] = itemTargetDataMap?.[item[col.name]] ?? (col.primaryKey ? { pk: item[col.name], label: item[col.name] } : undefined);
               }
             });
           })

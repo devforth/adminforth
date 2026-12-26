@@ -679,6 +679,8 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
       if (filledRecord[col.name] !== undefined) {
         // no sense to set value if it is not defined
         recordWithOriginalValues[col.name] = this.validateAndSetFieldValue(col, filledRecord[col.name]);
+      } else if (col.name in record && record[col.name] === undefined && (!col.primaryKey || col.type === AdminForthDataTypes.INTEGER)) {
+        recordWithOriginalValues[col.name] = null;
       }
     }
     const pk = this.getPrimaryKey(resource);
@@ -729,7 +731,7 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
         );
       }
       pkValue = encodeRecordId(resource, recordWithOriginalValues);
-    } else if (recordWithOriginalValues[this.getPrimaryKey(resource)] !== undefined) {
+    } else if (filledRecord[pk] !== undefined && recordWithOriginalValues[pk] !== undefined) {
       // some data sources always return some value for pk, even if it is was not auto generated
       // this check prevents wrong value from being used later in get request
       pkValue = recordWithOriginalValues[this.getPrimaryKey(resource)];

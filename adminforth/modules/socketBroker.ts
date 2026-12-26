@@ -36,7 +36,8 @@ export default class SocketBroker implements IWebSocketBroker {
   async checkDeadClients() {
     const now = Date.now();
     for (const client of this.clients.values()) {
-      if (now - client.lastPing > 30_000) {
+      // a browser runs the ping timer of a hidden tab only once a minute
+      if (now - client.lastPing > 90_000) {
         client.close();
         this.clients.delete(client.id);
       }

@@ -387,7 +387,7 @@ export default class ConfigValidator implements IConfigValidator {
       }
   
       // Generate ID if not present
-      if (!action.id) {
+      if (!action.id && action.name) {
         action.id = md5hash(actions.some((other) => other.id === md5hash(action.name)) ? `${action.name}-${actions.indexOf(action)}` : action.name);
       }
 
@@ -516,7 +516,7 @@ export default class ConfigValidator implements IConfigValidator {
               errors.push(`Resource "${res.resourceId}" column "${col.name}" has multiselectFilter in filterOptions that is not boolean`);
             }
 
-            if (!col.enum && !col.foreignResource && col.type !== AdminForthDataTypes.BOOLEAN) {
+            if (!col.enum && !col.foreignResource && ![AdminForthDataTypes.BOOLEAN, undefined].includes(col.type)) {
               errors.push(`Resource "${res.resourceId}" column "${col.name}" multiselectFilter in filterOptions should be set only for enum, foreign resource or boolean columns`);
             }
           } else if (col.enum || col.foreignResource) {
@@ -611,7 +611,7 @@ export default class ConfigValidator implements IConfigValidator {
             errors.push(`Resource "${res.resourceId}" column "${col.name}" suggestOnCreate value does not match type of a column`);
           }
 
-          if (inCol.enum && !inCol.enum.map((ei) => ei.value).includes(inCol.suggestOnCreate)) {
+          if (inCol.enum && !(inCol.isArray?.enabled && Array.isArray(inCol.suggestOnCreate) ? inCol.suggestOnCreate : [inCol.suggestOnCreate]).every((value) => inCol.enum.map((ei) => ei.value).includes(value))) {
             errors.push(`Resource "${res.resourceId}" column "${col.name}" suggestOnCreate value is not in enum`);
           }
 
@@ -1169,7 +1169,7 @@ export default class ConfigValidator implements IConfigValidator {
         }
       });
     };
-    browseMenu(newConfig.menu);
+    browseMenu(newConfig.menu ?? []);
 
     // AUTH checks
 
