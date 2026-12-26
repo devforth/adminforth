@@ -116,7 +116,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     await seedDatabase();
   });
 
-  admin.express.expressApp.listen(port, () => {
+  admin.express.listen(port, () => {
     console.log(`\n⚡ AdminForth is available at http://localhost:${port}${ADMIN_BASE_URL}\n`)
   });
 }
