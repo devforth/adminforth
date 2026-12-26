@@ -65,6 +65,8 @@ pnpm add @adminforth/connector-mongo
 pnpm add @adminforth/connector-qdrant
 ```
 
+This connector is read only: records cannot be created, edited or deleted, so turn these actions off with [allowedActions](/docs/tutorial/Customization/limitingAccess/). Aggregates do not work either: `aggregate()` and the `aggregate` tool of the agent answer `getAggregateWithOriginalTypes() not implemented for this connector.`, and dashboard widgets that count or sum records show an error.
+
 ## How peer dependency loading works
 
 AdminForth keeps connectors optional and attempts to import only the connector that matches your datasource type.

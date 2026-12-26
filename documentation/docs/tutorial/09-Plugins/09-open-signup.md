@@ -96,6 +96,7 @@ export default {
       defaultFieldValues: {
         role: "user",
       },
+      expectedOrigin: process.env.OPEN_SIGHNUP_ORIGIN || 'http://localhost:3500',
       //diff-add
       confirmEmails: {
         //diff-add

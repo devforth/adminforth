@@ -22,7 +22,7 @@ Our tech stack will include:
 
 - [Nuxt.js](https://nuxt.com/) - SEO-friendly page rendering framework
 - [AdminForth](https://adminforth.dev/) - Admin panel framework for creating posts
-- [AdminForth RichEditor plugin](https://adminforth.dev/docs/tutorial/Plugins/RichEditor/) - WYSIWYG editor with AI assistant in Copilot style
+- [AdminForth RichEditor plugin](https://adminforth.dev/docs/tutorial/Plugins/rich-editor/) - WYSIWYG editor with AI assistant in Copilot style
 - Node and typescript
 - Prisma for migrations
 - SQLite for database, though you can easily switch it to Postgres or MongoDB

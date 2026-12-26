@@ -436,7 +436,6 @@ model adminuser {
 Create `./prisma.config.ts` and put next content there:
 
 ```ts title="./prisma.config.ts"
-import 'dotenv/config'
 import { defineConfig, env } from 'prisma/config'
 
 export default defineConfig({
@@ -489,7 +488,7 @@ Also, for better development experience we recommend to create file `custom/tsco
         "../node_modules/adminforth/dist/spa/node_modules/*"
       ],
       "@@/*": [
-        "."
+        "./*"
       ]
     }
   }

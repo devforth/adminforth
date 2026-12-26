@@ -213,7 +213,7 @@ new OAuthPlugin({
 
 When using OAuth:
 - New users will have their email automatically confirmed (`email_confirmed = true`)
-- Existing users will have their email marked as confirmed upon successful OAuth login
+- Existing users will have their email marked as confirmed when they sign in with a provider account that has the same email
 - The `email_confirmed` field must be a boolean type
 
 ## Open Signup

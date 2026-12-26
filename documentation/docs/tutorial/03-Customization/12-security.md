@@ -34,6 +34,8 @@ In this case users who will check "Remember me" checkbox will be logged in for 7
 
 AdminForth rate-limits login attempts by client IP using `auth.rateLimit`. Password login, OAuth login, and passkey login use the same configured limits, but each login method has its own independent rate-limit bucket.
 
+The attempts are counted in the memory of each process, and the count starts again after a restart. If you run several instances of the app, divide the numbers by the count of instances or set the limit in your reverse proxy.
+
 By default AdminForth uses:
 
 ```ts

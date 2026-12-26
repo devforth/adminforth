@@ -267,7 +267,7 @@ Here is an example:
           //diff-add
           //some critical action
           //diff-add
-          res.json({ ok: "true" });
+          return res.json({ ok: "true" });
         //diff-add
         }
         //diff-add
@@ -688,9 +688,6 @@ Popups asking for 2FA do not ask for a second factor during grace period if both
 > Instead we recommend to reducing number of critical operations requiring 2FA by carefully prefiltering them.
 
 > For example when user upgraded to Webauthn (Passkey) and uses Passkey to confirm operation, any of device-controlling attacks has blast radius of single operation only, because Passkey is used per one operation and cannot be reused later without a new user guesture, but when grace period is used, attacker might wait for user to confirm operation once and then perform multiple operations during grace period without 2FA.
-
-> 💡** Interesting fact **: for those of your admins who use TOTP, even without grace period, device controlling attacks have blast radius of multiple operations, because TOTP code can be reused multiple times during its validity period (30 seconds). 
-> This plugin, even when Webauthn is activated, still allows users to confirm any action with TOTP (mainly  to prevent "Lost account" scenarios), but at moment of victim device controlling attack, the negative TOTP's impact will happen only in case if admin enters TOTP code, so if admin uses Passkey at exact operation blast radius is limited to single operation only.
 
 
 

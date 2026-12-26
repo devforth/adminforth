@@ -81,7 +81,7 @@ CLI options:
 > - MongoDB — `mongodb://localhost:27017/dbname`
 > - Clickhouse — `clickhouse://localhost:8123/dbname`
 > - MySQL — `mysql://user:password@localhost:3306/dbname`
-> - Qdrant - `qdrant://localhost:6333`
+> - Qdrant - `qdrant://localhost:6333`, only for a data source that you add to an app later, `create-app` does not accept it
 
 ### Understand the generated Project Structure
 

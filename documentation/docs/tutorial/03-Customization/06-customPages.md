@@ -696,7 +696,7 @@ and then you can re-use this component like:
     //diff-add
     <component 
     //diff-add
-      :is="getCustomComponent('@@/JobCustomComponent.vue')" 
+      :is="getCustomComponent({ file: '@@/JobCustomComponent.vue' })" 
       //diff-add
     />
 

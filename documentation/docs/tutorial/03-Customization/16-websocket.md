@@ -222,7 +222,7 @@ const admin = new AdminForth({
 //diff-add
       if (subject === 'property-cost') {
 //diff-add
-        return param === adminUser.dbUser.id;
+        return param === String(adminUser.dbUser.id);
 //diff-add
       }
 //diff-add

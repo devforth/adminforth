@@ -27,7 +27,7 @@ npm install @adminforth/auto-remove
 
 Import it into your resource:
 ```ts
-import AutoRemovePlugin from '../../plugins/adminforth-auto-remove/index.js';
+import AutoRemovePlugin from '@adminforth/auto-remove';
 ```
 
 ## Plugin Options

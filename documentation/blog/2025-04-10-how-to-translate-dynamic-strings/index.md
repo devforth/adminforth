@@ -81,12 +81,11 @@ Install and import Zod before using this pattern: `pnpm add zod` or `npm install
 Now you want to translate page meta title and meta description. You can do this by using `i18n` plugin for AdminForth.
 
 ```ts
-import { AdminForth } from "adminforth";
 import * as z from "zod";
 
 export const SEO_PAGE_CATEGORY = "seo_page_config";
 
-app.get(`${admin.config.baseUrl}/api/get_page`,\
+app.get(`${admin.config.baseUrl}/api/get_page`,
  admin.express.withSchema(
   {
     description: 'Returns translated SEO metadata for the page specified by the pageUrl query parameter.',

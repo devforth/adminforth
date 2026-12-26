@@ -145,6 +145,7 @@ new ImportExport({
   hooks: {
     export: {
       beforeWrite: async ({ records, adminforth }) => {
+        if (!records.length) return;
         // one request per batch, not per record
         const owners = await adminforth.resource('users').list(
           Filters.IN('id', records.map((record) => record.owner_id))

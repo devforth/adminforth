@@ -68,5 +68,5 @@ Add to your `'apartments'` resource configuration the plugin instance:
 
 ![alt text](ForeignInlineShow.png)
 
-> 👆 To make plugin work, the specified resource (defined with `foreignResourceId`) should have one (and only one) column that refers to the current resource on which you add a plugin.
-> In our case we add plugin to `adminuser` resource, so the `aparts` resource should have one column with `foreignResource.resourceId` equal to `adminuser` resourceId.
+> 👆 To make plugin work, the resource on which you add a plugin should have one (and only one) column that refers to the specified resource (defined with `foreignResourceId`).
+> In our case we add plugin to `aparts` resource, so it should have one column with `foreignResource.resourceId` equal to `adminuser` resourceId.
