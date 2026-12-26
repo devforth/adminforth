@@ -7,7 +7,7 @@ import { updateResourceConfig, injectLoginComponent, injectGlobalComponent, upda
 
 function sanitizeLabel(input){
   return input
-    .replace(/[^a-zA-Z0-9\s]/g, '')
+    .replace(/[^\p{L}\p{Mn}\p{Mc}0-9\s]|\p{VS}/gu, '')
     .split(' ')
     .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()) 
     .join('');

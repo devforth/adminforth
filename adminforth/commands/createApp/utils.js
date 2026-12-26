@@ -304,7 +304,11 @@ export async function promptForMissingOptions(options) {
 }
 
 function parseConnectionString(dbUrl) {
-  return new ConnectionString(dbUrl);
+  const connectionString = new ConnectionString(dbUrl);
+  // the library drops the colon of a Windows drive letter
+  if (/^sqlite:\/\/\/?[a-z]:\//i.test(dbUrl))
+    connectionString.toString = () => dbUrl.replace('sqlite:///', 'sqlite://');
+  return connectionString;
 }
 
 function isPrismaMigrationDbUrl(dbUrl) {
@@ -337,7 +341,7 @@ function generateDbUrlForPrisma(connectionString) {
   if (!PRISMA_MIGRATION_DB_PROTOCOLS.includes(connectionString.protocol))
     return null;
   if (connectionString.protocol.startsWith('sqlite'))
-    return `file:${connectionString.host}`;
+    return connectionString.toString().replace('sqlite://', 'file:');
   return connectionString.toString();
 }
 
@@ -453,7 +457,7 @@ async function scaffoldProject(ctx, options, cwd) {
     prismaDbUrlProd,
     appName,
     provider,
-    sqliteFile: connectionString.protocol.startsWith('sqlite') ? connectionString.host : null,
+    sqliteFile: connectionString.protocol.startsWith('sqlite') ? connectionString.toString().replace('sqlite://', '') : null,
   });
 
   return projectDir;  // Return the new directory path
@@ -693,8 +697,8 @@ async function installDependenciesNpm(ctx, cwd) {
     ]);
   } else {
     const res = await Promise.all([
-      execAsync(`${nodeBinary} ${npmPath} install`, { cwd, env: { PATH: process.env.PATH } }),
-      execAsync(`${nodeBinary} ${npmPath} install`, { cwd: customDir, env: { PATH: process.env.PATH } }),
+      execAsync(`"${nodeBinary}" "${npmPath}" install`, { cwd, env: { PATH: process.env.PATH } }),
+      execAsync(`"${nodeBinary}" "${npmPath}" install`, { cwd: customDir, env: { PATH: process.env.PATH } }),
     ]);
   }
 }
