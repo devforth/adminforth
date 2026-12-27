@@ -76,7 +76,7 @@
                               v-model="password"
                               ref="passwordInput"
                               autocomplete="current-password"
-                              @keydown.enter="login"
+                              @keydown.enter.stop="login"
                               type="password" passwordToggle name="password" id="password" placeholder="••••••••" class="w-full" required />
                         </div>
 
@@ -138,6 +138,7 @@ import { useUserStore } from '@/stores/user';
 import { IconInfo } from '@iconify-prerendered/vue-lucide';
 import { callAdminForthApi, loadFile } from '@/utils';
 import { useRouter, useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { Button, Checkbox, DialogPanel, Input, Spinner } from '@/afcl';
 
 const passwordInput = ref<InstanceType<typeof Input> | null>(null);
@@ -149,6 +150,7 @@ const loginParams = new Map<string, unknown>();
 
 const router = useRouter();
 const route = useRoute();
+const { t } = useI18n();
 const oauthRedirecting = ref<boolean>('start_oauth' in route.query && route.query.start_oauth !== '');
 const inProgress = ref<boolean>(false);
 const isSuccess = ref<boolean>(false);
@@ -156,7 +158,7 @@ const coreStore = useCoreStore();
 const user = useUserStore();
 
 
-const error = ref(null);
+const error = ref<string | null>(null);
 const disableLoginButton = ref(false);
 // login page injections (e.g. captcha widget) use it to know that attempt was rejected and they have to refresh themselves
 const failedLoginAttempts = ref(0);
@@ -179,6 +181,11 @@ onMounted(async () => {
 
 async function login() {
   if (inProgress.value || isSuccess.value) {
+    return;
+  }
+  if (disableLoginButton.value) {
+    error.value = t('Please complete all steps before signing in');
+    failedLoginAttempts.value++;
     return;
   }
   inProgress.value = true;

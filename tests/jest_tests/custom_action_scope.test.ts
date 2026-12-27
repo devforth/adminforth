@@ -51,6 +51,16 @@ it('answers a url action with where to go, without the record which holds backen
   expect(action.url).toHaveBeenCalledWith(expect.objectContaining({ record: { id: 'item-1', secret: 'hidden' } }));
 });
 
+it('answers with an error when the action has only a bulkHandler', async () => {
+  const action = { bulkHandler: jest.fn(async () => ({ ok: true })) };
+  const call = setup({ visibleCount: 1, action });
+
+  const result = await call('/start_custom_action', { resourceId: 'items', actionId: 'act', recordId: 'item-1' });
+
+  expect(result.error).toContain('start_custom_bulk_action');
+  expect(action.bulkHandler).not.toHaveBeenCalled();
+});
+
 it('runs no bulk action when one of the records is outside the user scope', async () => {
   const action = { bulkHandler: jest.fn(async () => ({ ok: true })) };
   const call = setup({ visibleCount: 1, action });

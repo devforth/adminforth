@@ -138,7 +138,10 @@ function onBeforeUnload(event: BeforeUnloadEvent) {
 
 window.addEventListener('beforeunload', onBeforeUnload);
 
+let isUnmounted = false;
+
 onBeforeUnmount(() => {
+  isUnmounted = true;
   window.removeEventListener('beforeunload', onBeforeUnload);
 });
 
@@ -178,6 +181,9 @@ onMounted(async () => {
 });
 
 async function saveRecord() {
+  const formPath = route.path;
+  const { resourceId } = route.params;
+  const isFormOpen = () => !isUnmounted && route.path === formPath;
   const interceptorsResult = await saveRecordPreparations(
     'create', 
     validatingMode, 
@@ -197,6 +203,11 @@ async function saveRecord() {
     if (interceptorsResult.error) showErrorTost(interceptorsResult.error);
     return;
   }
+  if (!isFormOpen() && (useLeaveGuard.value || route.params.resourceId !== resourceId)) {
+    saving.value = false;
+    showErrorTost(t('Your changes will not be saved'));
+    return;
+  }
   const interceptorConfirmationResult = (interceptorsResult.extra as Record<string, any>)?.confirmationResult;
   const response = await callAdminForthApi({
     method: 'POST',
@@ -214,9 +225,9 @@ async function saveRecord() {
   } else {
     saving.value = false;
     wasSaveSuccessful.value = true;
-    if (route.query.returnTo) {
+    if (isFormOpen() && route.query.returnTo) {
       router.push(<string>route.query.returnTo);
-    } else {
+    } else if (isFormOpen()) {
       router.push({ 
         name: 'resource-show', 
         params: { 
@@ -225,7 +236,7 @@ async function saveRecord() {
         } 
       });
     }
-    if (response?.ok || !route.query.returnTo) {
+    if (response?.ok || (isFormOpen() ? !route.query.returnTo : response?.redirectToRecordId)) {
       alert({
         message: t('Record created successfully!'),
         variant: 'success'

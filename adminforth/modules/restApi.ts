@@ -2571,6 +2571,9 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
             redirectUrl,
           }
         }
+        if (!action.action) {
+          return { error: await tr(`Action "{actionId}" has only a bulkHandler, use start_custom_bulk_action`, 'errors', { actionId }) };
+        }
         const actionResponse = await action.action({ recordId, adminUser, resource, tr, adminforth: this.adminforth, response, extra: {...Object.fromEntries(Object.entries(extra ?? {}).filter(([key]) => !key.startsWith('adminforth_'))), cookies: cookies, headers: headers} as HttpExtra });
         return {
           actionId,

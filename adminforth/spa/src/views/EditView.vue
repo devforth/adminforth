@@ -129,7 +129,10 @@ function checkIfWeCanLeavePage() {
 
 window.addEventListener('beforeunload', onBeforeUnload);
 
+let isUnmounted = false;
+
 onBeforeUnmount(() => {
+  isUnmounted = true;
   window.removeEventListener('beforeunload', onBeforeUnload);
 });
 
@@ -185,7 +188,9 @@ onMounted(async () => {
 });
 
 async function saveRecord() {
-
+  const formPath = route.path;
+  const { resourceId, primaryKey } = route.params;
+  const isFormOpen = () => !isUnmounted && route.path === formPath;
   const interceptorsResult = await saveRecordPreparations(
     'edit', 
     validatingMode, 
@@ -203,6 +208,11 @@ async function saveRecord() {
   if (!interceptorsResult.ok) {
     saving.value = false;
     if (interceptorsResult.error) showErrorTost(interceptorsResult.error);
+    return;
+  }
+  if (!isFormOpen() && (useLeaveGuard.value || route.params.resourceId !== resourceId || route.params.primaryKey !== primaryKey)) {
+    saving.value = false;
+    showErrorTost(t('Your changes will not be saved'));
     return;
   }
   const interceptorConfirmationResult = interceptorsResult.extra?.confirmationResult;
@@ -256,7 +266,9 @@ async function saveRecord() {
       variant: 'success',
       timeout: 10
     });
-    router.push({ name: 'resource-show', params: { resourceId: route.params.resourceId, primaryKey: resp.recordId } });
+    if (isFormOpen()) {
+      router.push({ name: 'resource-show', params: { resourceId: route.params.resourceId, primaryKey: resp.recordId } });
+    }
   }
   saving.value = false;
 }

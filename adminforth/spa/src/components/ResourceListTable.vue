@@ -625,7 +625,7 @@ function onSortButtonClick(event: any, field: string) {
 const clickTarget = ref(null);
 
 async function onClick(e: any, row: any) {
-  if (e.target.closest('a[href]:not([href^="#"], [href^="javascript:"])')) return;
+  if (e.composedPath().some((el: any) => el.matches?.('a[href]:not([href^="#"], [href^="javascript:"]), .afcl-json-viewer-copy, .afcl-json-viewer-toggle, .afcl-json-viewer-preview'))) return;
   if(clickTarget.value === e.target) return;
   clickTarget.value = e.target;
   await new Promise((resolve) => setTimeout(resolve, 100));

@@ -1188,7 +1188,7 @@ export type AfterEditSaveFunction = (params: {
 /**
  * Allow to get user data before login confirmation, will triger when user try to login.
  */
-export type BeforeLoginConfirmationFunction = (params?: { 
+export type BeforeLoginConfirmationFunction = (params: { 
     /**
    * Admin user performing the action.
    */
@@ -1339,7 +1339,7 @@ export type AfterSessionCreatedFunction = (params: {
 /**
  * Allow to make extra authorization
  */
-export type AdminUserAuthorizeFunction = ((params?: { 
+export type AdminUserAuthorizeFunction = ((params: { 
     /**
    * Admin user performing the action.
    */
@@ -1889,7 +1889,7 @@ export interface AdminForthInputConfig {
        *
        * ```ts
        * beforeLogout: async ({ adminUser, adminforth }) => {
-       *   await revokeExternalSession(adminUser.pk);
+       *   if (adminUser) await revokeExternalSession(adminUser.pk);
        * },
        * ```
        */
@@ -1904,7 +1904,7 @@ export interface AdminForthInputConfig {
        * ```ts
        * afterSessionCreated: async ({ pk, sessionId, expiresInSeconds, extra, adminforth }) => {
        *   await sessions.set(`${pk}:${sessionId}`, JSON.stringify({
-       *     ip: adminforth.auth.getClientIp(extra.headers),
+       *     ip: extra && adminforth.auth.getClientIp(extra.headers),
        *   }), expiresInSeconds);
        * },
        * ```

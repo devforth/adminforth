@@ -935,6 +935,11 @@ class AdminForth implements IAdminForth {
     }
 
     if (Object.keys(newValues).length > 0) {
+      try {
+        connector.assertCompositePrimaryKeySupported?.(resource);
+      } catch (e) {
+        return { error: e.message };
+      }
       const { error } = await connector.updateRecord({ resource, recordId, newValues });
       if ( error ) {
         return { error };
