@@ -24,7 +24,7 @@ This scaffold was generated with `{{packageManager}}`. Use `{{packageManager}}` 
 - Install dependencies: `{{packageManager}} install`
 - Start the app locally: `{{packageManagerRun}} dev`
 {{#if prismaDbUrl}}- Apply local migrations: `{{packageManagerRun}} migrate:local`
-- Create a new migration and apply it locally: `{{packageManagerRun}} makemigration{{packageManagerScriptArgSeparator}}--name <change-name>`{{/if}}
+- Create a new migration and apply it locally: `{{packageManagerRun}} makemigration{{packageManagerScriptArgSeparator}}--name <change-name>`, then `{{packageManagerRun}} migrate:local`{{/if}}
 
 ## AdminForth workflow
 

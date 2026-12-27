@@ -41,10 +41,11 @@ Start the server:
 
 Open `schema.prisma` and change schema as needed: add new tables, columns, etc (See [Prisma schema reference](https://www.prisma.io/docs/reference/tools-and-interfaces/prisma-schema)).
 
-Run the following command to generate a new migration and apply it instantly in local database:
+Run the following commands to generate a new migration and apply it in local database:
 
 ```bash
 {{packageManagerRun}} makemigration{{packageManagerScriptArgSeparator}}--name <name_of_changes>
+{{packageManagerRun}} migrate:local
 ```
 
 Your colleagues will need to pull the changes and run `{{packageManagerRun}} migrate:local` to apply the migration in their local database.
