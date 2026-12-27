@@ -89,12 +89,9 @@ export const globalPlugins = [
       readOnlyField: 'read_only',
       oauthClientIdField: 'oauth_client_id',
     },
-    devOAuthClients: [
-      { clientId: 'local-test', clientName: 'Local test', redirectUris: ['http://127.0.0.1/callback'] },
-    ],
   }),
   new AdminForthAgent({
-    placeholderMessages: async ({ adminUser, httpExtra }) => {
+    placeholderMessages: async ({ adminUser, headers }) => {
       return [
         "What is a cars count in SQLite",
         "Build average car price by days chart in SQLite",
