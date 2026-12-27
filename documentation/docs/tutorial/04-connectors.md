@@ -30,6 +30,20 @@ pnpm add @adminforth/connector-mysql
 
 Options of the [mysql2](https://sidorares.github.io/node-mysql2/docs) pool can be passed as query parameters of the datasource URL, for example `connectionLimit` (10 by default). `timezone` is always `Z`, because the connector stores and reads dates in UTC.
 
+Before AdminForth 2.58.2 (May 2026) `DATETIME` and `TIMESTAMP` values were saved in the local time of the Node.js process. If yours did not run in UTC, dates that it saved before that update are shown shifted by its UTC offset. Correct them once, after a backup:
+
+```sql
+-- must return 10:00:00. NULL means that MySQL has no time zone tables, load them first with mysql_tzinfo_to_sql (mariadb-tzinfo-to-sql on MariaDB)
+SELECT CONVERT_TZ('2026-01-01 12:00:00', 'Europe/Kyiv', 'UTC');
+
+UPDATE orders
+SET created_at = CONVERT_TZ(created_at, 'Europe/Kyiv', 'UTC'),
+    updated_at = CONVERT_TZ(updated_at, 'Europe/Kyiv', 'UTC')
+WHERE id <= 1500; -- the last record saved before the update
+```
+
+Leave out records that were edited after the update, and columns that MySQL fills itself, for example with `DEFAULT CURRENT_TIMESTAMP`. If such a column also has `ON UPDATE CURRENT_TIMESTAMP`, set it to its own value in the same query (`changed_at = changed_at`), otherwise MySQL replaces it with the current time. Use the name of the time zone and not a fixed offset like `+02:00`, which is wrong for a part of the year with summer time.
+
 Each pooled connection keeps at most 100 prepared statements (`maxPreparedStatements`). The connector prepares one statement per distinct SQL text, and every page offset, sort or filter shape of a list is a distinct text. Without a limit they pile up until the MySQL server refuses new ones for every app on it (`max_prepared_stmt_count`, 16382 by default). To change the limit, set it in the URL:
 
 ```
@@ -59,6 +73,29 @@ pnpm add @adminforth/connector-clickhouse
 ```bash
 pnpm add @adminforth/connector-mongo
 ```
+
+MongoDB has no table schema, so AdminForth can not discover the types. Set `type` on every column that is not `virtual`, also when an example in these docs leaves it out. The same is true for Qdrant.
+
+```ts title="./resources/apartments.ts"
+import { AdminForthDataTypes } from 'adminforth';
+
+...
+columns: [
+  ...
+  { name: 'title', type: AdminForthDataTypes.STRING },
+  { name: 'price', type: AdminForthDataTypes.FLOAT },
+  { name: 'created_at', type: AdminForthDataTypes.DATETIME },
+],
+```
+
+Without a type the log shows `Type is not defined for column ...`, and with `NODE_ENV=production` the app exits at start.
+
+### DuckDB
+```bash
+pnpm add @adminforth/connector-duckdb
+```
+
+The datasource URL is `duckdb://` and the path of the file, for example `duckdb://./analytics.duckdb`. A file that does not exist is created. DuckDB lets only one process open the file, so run one instance of the app and close other programs that use it. `create-app` does not offer DuckDB, add it as a data source of an existing app.
 
 ### Qdrant
 ```bash
@@ -130,5 +167,6 @@ Notes:
 * `discoverFields` should mark every column of table primary key with `primaryKey: true` (in Postgres these are
   columns of the `PRIMARY KEY` constraint), otherwise users have to set it manually in resource config.
 
-If connector does not set `supportsCompositePrimaryKey`, AdminForth throws on startup when it meets a resource
-with composite primary key, instead of silently updating or deleting wrong rows.
+If connector does not set `supportsCompositePrimaryKey`, AdminForth logs an error on startup when it meets a resource
+with composite primary key, but the app starts. Records of such resource can be listed, shown and created, but every
+update and delete in the admin panel and the Data API fails with an error, instead of silently changing wrong rows.

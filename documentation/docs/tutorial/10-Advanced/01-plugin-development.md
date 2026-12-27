@@ -8,7 +8,7 @@ Creating a plugin is a powerful way to extend AdminForth functionality.
 
 ## Concepts
 
-Every plugin is installed to resource.
+Every plugin is installed to a resource, or to the whole app if it is a [global plugin](#making-plugin-global).
 
 Every plugin simply does modification of AdminForth config which developer passed on AdminForth initialization. 
 
@@ -157,12 +157,12 @@ Create file `completionInput.vue`:
 <script setup lang="ts">
 import { ref, onMounted, watch, Ref  } from 'vue';
 import { callAdminForthApi } from '@/utils';
-import type { AdminForthColumnCommon } from '@/types/Common';
+import type { AdminForthResourceColumnCommon } from '@/types/Common';
 import SuggestionInput from 'vue-suggestion-input';
 import 'vue-suggestion-input/dist/style.css';
 
 const props = defineProps<{
-  column: AdminForthColumnCommon,
+  column: AdminForthResourceColumnCommon,
   record: any,
   meta: any,
 }>();
@@ -486,7 +486,7 @@ Go to https://platform.openai.com/, go to Dashboard -> API keys -> Create new se
 
 ## Configuring plugin activation order
 
-By default all plugins are activated in random order. 
+By default plugins are activated in the order of the config: first plugins of all resources, then `globalPlugins`.
 
 Rarely, it might happen that your plugin somehow depends on other plugins (e.g. default AdminForth rich text editor plugin depends on AdminForth upload file to support images in text).
 
@@ -510,9 +510,9 @@ To ensure that plugin activates before some other plugins set `activationOrder` 
 
 Each plugin should define a scope: resource-level or global level. 
 * Resource-level plugins should be used when plugin instance works only with one resource config or it's fields. Instances of resource-scope plugins should be installed into "plugins' field of resource config. 
-* All other plugins should be global-scoped. Such plugins are installed to `globalPlugins` of root adminforth config. They might modify configs of many resources like default AuditLog plugin or use several database resources to store data like default Agent plugin.
+* All other plugins should be global-scoped. Such plugins are installed to `globalPlugins` of root adminforth config. They might work for the whole app like default User Sessions plugin or use several database resources to store data like default Agent plugin.
 
-To make your plugin global, you need to use `pluginsScope: 'global'` and `modifyGlobalConfig` instead of `modifyResourceConfig`
+To make your plugin global, you need to use `pluginsScope = 'global'` and `modifyGlobalConfig` instead of `modifyResourceConfig`
 
 
 ```ts title="./your-global-plugin/index.ts"
@@ -522,7 +522,7 @@ To make your plugin global, you need to use `pluginsScope: 'global'` and `modify
   export default class YourPugin extends AdminForthPlugin {
     options: PluginOptions;
     //diff-add
-    pluginsScope: 'global'
+    pluginsScope: 'resource' | 'global' = 'global';
 
   ...
 
@@ -707,6 +707,7 @@ export const useChatGptApi = defineStore('chatGptApi', () => {
     closeCustomModal,
     doComplete
   }
+})
 ```
 
 3) If you want your plugin to have its own modal API, then first of all you'll need to inject this component somewhere so you can open it:
@@ -746,7 +747,7 @@ and:
     <div>
       ***Modal content***
       {{ chatGpt.customModalData }}
-    </div
+    </div>
   </Modal>
 </template>
 

@@ -293,7 +293,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const limit = parseInt(req.query.limit as string) || 100;
     const slug = req.query.slug as string | null;
     const posts = await admin.resource('post').list(
-      [Filters.EQ('published', true), ...(slug ? [Filters.LIKE('slug', slug)] : [])],
+      [Filters.EQ('published', true), ...(slug ? [Filters.EQ('slug', slug)] : [])],
       limit,
       offset,
       Sorts.DESC('createdAt'),
@@ -301,13 +301,14 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const authorIds = [...new Set(posts.map((p: any) => p.authorId))];
     const authors = (await admin.resource('adminuser').list(Filters.IN('id', authorIds)))
       .reduce((acc: any, a: any) => {acc[a.id] = a; return acc;}, {});
+    const s3Url = (path: string | null) => path && `https://${process.env.AWS_S3_BUCKET}.s3.${process.env.AWS_S3_REGION}.amazonaws.com/${path}`;
     posts.forEach((p: any) => {
-      const author = authors[p.authorId];
+      const author = authors[p.authorId] ?? { public_name: 'Unknown author' };
       p.author = { 
         publicName: author.public_name,
-        avatar: `https://${process.env.AWS_S3_BUCKET}.s3.${process.env.AWS_S3_REGION}.amazonaws.com/${author.avatar}`
+        avatar: s3Url(author.avatar)
       };
-      p.picture = `https://${process.env.AWS_S3_BUCKET}.s3.${process.env.AWS_S3_REGION}.amazonaws.com/${p.picture}`;
+      p.picture = s3Url(p.picture);
     });
     res.json(posts);
   });
@@ -554,14 +555,15 @@ export default {
   hooks: {
     create: {
       beforeSave: async ({ record, adminUser }: { record: any, adminUser: AdminUser }) => {
-        record.slug = slugify(record.title, { lower: true });
+        record.id = randomUUID();
+        record.slug = `${slugify(record.title, { lower: true })}-${record.id.slice(0, 8)}`;
         return { ok: true };
       },
     },
     edit: {
-      beforeSave: async ({ updates }: { updates: any }) => {
+      beforeSave: async ({ updates, recordId }: { updates: any, recordId: string }) => {
         if (updates.title) {
-          updates.slug = slugify(updates.title, { lower: true });
+          updates.slug = `${slugify(updates.title, { lower: true })}-${recordId.slice(0, 8)}`;
         }
         return { ok: true };
       },
@@ -838,7 +840,7 @@ Finally, create `app/PostCard.vue` component:
     <div class="posted-at">
       <div>{{ formatDate(props.post.createdAt) }}</div>
       <div class="author">
-        <img :src="props.post.author.avatar" alt="author avatar" />
+        <img v-if="props.post.author.avatar" :src="props.post.author.avatar" alt="author avatar" />
         <div>
           {{ props.post.author.publicName }}
         </div>
@@ -857,7 +859,7 @@ const props = defineProps<{
     picture?: string
     author: {
       publicName: string
-      avatar: string
+      avatar?: string
     }
   }
 }>()

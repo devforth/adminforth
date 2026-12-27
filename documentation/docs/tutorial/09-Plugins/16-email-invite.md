@@ -84,7 +84,7 @@ export default {
     },
     edit: {
       beforeSave: async ({ oldRecord, updates, adminUser, resource }: { oldRecord: any, updates: any, adminUser: AdminUser, resource: AdminForthResource }) => {
-        logger.info('Updating user', updates);
+        logger.info({ fields: Object.keys(updates) }, 'Updating user');
         if (oldRecord.id === adminUser.dbUser.id && updates.role) {
           return { ok: false, error: 'You cannot change your own role' };
         }
@@ -121,9 +121,9 @@ export default {
      //diff-add
         region: 'us-east-1',
      //diff-add
-        accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+        accessKeyId: process.env.AWS_ACCESS_KEY_ID as string,
      //diff-add
-        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY as string,
      //diff-add
       }),
      //diff-add

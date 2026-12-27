@@ -70,6 +70,8 @@ And add it to `adminuser.ts`
 //diff-add
             name: 'secret2fa',
 //diff-add
+            type: AdminForthDataTypes.STRING,
+//diff-add
             showIn: { all: false },
 //diff-add
             backendOnly: true,
@@ -174,6 +176,7 @@ import { ActionCheckSource, type AdminUser } from 'adminforth';
         ...
         {
             name: 'use2fa',
+            type: AdminForthDataTypes.BOOLEAN,
         }
         ...
     ],
@@ -259,7 +262,7 @@ Here is an example:
         const { adminUser } = _req;
         //diff-add
         //diff-add
-        const t2fa = admin.getPluginByClassName('TwoFactorsAuthPlugin');
+        const t2fa = admin.getPluginByClassName<TwoFactorsAuthPlugin>('TwoFactorsAuthPlugin');
         //diff-add
         const verifyResult = await t2fa.verifyAuto(adminUser);
         //diff-add
@@ -339,11 +342,11 @@ options: {
         //diff-add
         const t2fa = adminforth.getPluginByClassName<TwoFactorsAuthPlugin>('TwoFactorsAuthPlugin');
         //diff-add
-        const result = await t2fa.verify(extra?.verificationResult, {
+        const result = await t2fa.verify((extra as any)?.verificationResult, {
         //diff-add
           adminUser: adminUser,
         //diff-add
-          userPk: adminUser.pk,
+          userPk: adminUser.pk as string,
         //diff-add
           extra: extra,
         //diff-add
@@ -431,10 +434,6 @@ registerSaveInterceptor(async ({ action, values, resource }) => {
   }
   // Pass data to backend; the view will forward extra.confirmationResult to meta.confirmationResult
   return { ok: true, extra: { confirmationResult } };
-  else {
-    throw new Error('No Two-Factor Authentication modal found, please ensure you have latest version of @adminforth/two-factors-auth installed and instantiated on resource');
-  }
-  return { ok: false, error: 'Two-factor authentication code is required' };
 });
 </script>
 
@@ -460,7 +459,7 @@ Backend (resource hook verification):
 hooks: {
   edit: {
     beforeSave: async ({ adminUser, adminforth, extra }) => {
-      const t2fa = adminforth.getPluginByClassName('TwoFactorsAuthPlugin');
+      const t2fa = adminforth.getPluginByClassName<TwoFactorsAuthPlugin>('TwoFactorsAuthPlugin');
       if (!t2fa) {
         return { ok: false, error: 'TwoFactorsAuthPlugin is not configured' };
       }
@@ -472,7 +471,7 @@ hooks: {
 
       const verifyRes = await t2fa.verify(confirmationResult, {
         adminUser,
-        userPk: adminUser.pk,
+        userPk: adminUser.pk as string,
         extra
       });
       if (!verifyRes || 'error' in verifyRes) {
@@ -483,7 +482,7 @@ hooks: {
   },
   create: {
     beforeSave: async ({ adminUser, adminforth, extra }) => {
-      const t2fa = adminforth.getPluginByClassName('TwoFactorsAuthPlugin');
+      const t2fa = adminforth.getPluginByClassName<TwoFactorsAuthPlugin>('TwoFactorsAuthPlugin');
       if (!t2fa) {
         return { ok: false, error: 'TwoFactorsAuthPlugin is not configured' };
       }
@@ -495,7 +494,7 @@ hooks: {
 
       const verifyRes = await t2fa.verify(confirmationResult, {
         adminUser,
-        userPk: adminUser.pk,
+        userPk: adminUser.pk as string,
         extra
       });
       if (!verifyRes || 'error' in verifyRes) {
@@ -751,7 +750,7 @@ The plugin calls `beforeOtpCheck` before a TOTP code is checked, `onOtpFailed` a
 - `pk`: primary key of the user who entered the code
 - `dbUser`: record of the user from the users resource
 - `adminforth`: AdminForth instance
-- `extra`: HTTP information of the request, e.g. to get the client IP with `adminforth.auth.getClientIp(extra.headers)`. Not passed when `verify` is called without `extra`.
+- `extra`: HTTP information of the request, e.g. to get the client IP with `adminforth.auth.getClientIp(extra!.headers)`. Not passed when `verify` is called without `extra`.
 
 `onOtpFailed` is not called for attempts rejected by the [rate limit](#totp-code-rate-limit) or by [`beforeOtpCheck`](#limit-totp-attempts-by-ip), because the code is not checked then, and for a code which was already used. The code entered while setting up 2FA does not call the hooks either.
 
@@ -777,17 +776,19 @@ const MAX_FAILED_OTP_ATTEMPTS = 10;
       twoFaSecretFieldName: 'secret2fa',
       ...
       //diff-add
-      onOtpFailed: async ({ pk, dbUser, adminforth }) => {
+      onOtpFailed: async ({ pk, adminforth }) => {
       //diff-add
-        const failedAttempts = dbUser.failed_otp_attempts + 1;
+        const { failed_otp_attempts } = adminforth.resource('adminuser').dataConnector.client.prepare(
       //diff-add
-        await adminforth.resource('adminuser').update(pk, {
+          'UPDATE adminuser SET failed_otp_attempts = failed_otp_attempts + 1 WHERE id = ? RETURNING failed_otp_attempts'
       //diff-add
-          failed_otp_attempts: failedAttempts,
+        ).get(pk);
       //diff-add
-          is_blocked: failedAttempts >= MAX_FAILED_OTP_ATTEMPTS,
+        if (failed_otp_attempts >= MAX_FAILED_OTP_ATTEMPTS) {
       //diff-add
-        });
+          await adminforth.resource('adminuser').update(pk, { is_blocked: true });
+      //diff-add
+        }
       //diff-add
       },
       //diff-add
@@ -802,6 +803,8 @@ const MAX_FAILED_OTP_ATTEMPTS = 10;
       },
     }),
 ```
+
+The counter is increased by one `UPDATE` in the database. The example is for SQLite. With PostgreSQL, write `$1` instead of `?` and run the query with `(await adminforth.resource('adminuser').dataConnector.client.query(sql, [pk])).rows[0]`, which returns the row the same way.
 
 And deny blocked users in `auth.adminUserAuthorize`, which runs on every request with a fresh user record:
 
@@ -833,14 +836,14 @@ The [rate limit](#totp-code-rate-limit) of the plugin is counted by user. To lim
 
 An attempt rejected by `beforeOtpCheck` does not count towards `totpRateLimit` of the user. So an attacker whose IP you blocked can't use up the limit of the user they attack and lock the real user out.
 
-For example, to block an IP for 15 minutes after 20 wrong codes from it, counted for all users together, keep the counter in a [key-value adapter](/docs/tutorial/Adapters/key-value-adapters). Use Redis when the app runs in several processes, so they share the counter:
+For example, to block an IP for 15 minutes after 20 wrong codes from it, counted for all users together, keep the counter in Redis, which all processes of the app share (`pnpm add redis`):
 
 ```ts title='./adminuser.ts'
-import RedisKeyValueAdapter from '@adminforth/key-value-adapter-redis';
+import { createClient } from 'redis';
 
 const MAX_FAILED_OTP_ATTEMPTS_PER_IP = 20;
 const FAILED_OTP_ATTEMPTS_TTL_SECONDS = 15 * 60;
-const failedOtpAttemptsByIp = new RedisKeyValueAdapter({ redisUrl: process.env.REDIS_URL });
+const redis = createClient({ url: process.env.REDIS_URL }).on('error', (err) => console.error('Redis error', err));
 
 ...
     new TwoFactorsAuthPlugin ({
@@ -849,7 +852,17 @@ const failedOtpAttemptsByIp = new RedisKeyValueAdapter({ redisUrl: process.env.R
       //diff-add
       beforeOtpCheck: async ({ adminforth, extra }) => {
       //diff-add
-        const failedAttempts = Number(await failedOtpAttemptsByIp.get(adminforth.auth.getClientIp(extra.headers)));
+        const ip = adminforth.auth.getClientIp(extra!.headers);
+      //diff-add
+        if (!ip) {
+      //diff-add
+          return { allowed: true };
+      //diff-add
+        }
+      //diff-add
+        if (!redis.isOpen) await redis.connect();
+      //diff-add
+        const failedAttempts = Number(await redis.get(`failed-otp:${ip}`));
       //diff-add
         if (failedAttempts >= MAX_FAILED_OTP_ATTEMPTS_PER_IP) {
       //diff-add
@@ -863,17 +876,25 @@ const failedOtpAttemptsByIp = new RedisKeyValueAdapter({ redisUrl: process.env.R
       //diff-add
       onOtpFailed: async ({ adminforth, extra }) => {
       //diff-add
-        const ip = adminforth.auth.getClientIp(extra.headers);
+        const ip = adminforth.auth.getClientIp(extra!.headers);
       //diff-add
-        const failedAttempts = Number(await failedOtpAttemptsByIp.get(ip)) + 1;
+        if (!ip) {
       //diff-add
-        await failedOtpAttemptsByIp.set(ip, String(failedAttempts), FAILED_OTP_ATTEMPTS_TTL_SECONDS);
+          return;
+      //diff-add
+        }
+      //diff-add
+        if (!redis.isOpen) await redis.connect();
+      //diff-add
+        await redis.multi().incr(`failed-otp:${ip}`).expire(`failed-otp:${ip}`, FAILED_OTP_ATTEMPTS_TTL_SECONDS).exec();
       //diff-add
       },
     }),
 ```
 
-Each wrong code sets the counter again with a new TTL, so the counter of an IP expires 15 minutes after its last wrong code. A blocked IP gets no more wrong codes counted, so it is let in again 15 minutes after the block. If you already count failures by user in `onOtpFailed`, as in [Hooks on TOTP check](#hooks-on-totp-check), add the counter by IP to the same hook.
+Redis `INCR` increases the counter in one step, also when the app runs in several processes. Each wrong code sets the TTL again, so the counter of an IP expires 15 minutes after its last wrong code. A blocked IP gets no more wrong codes counted, so it is let in again 15 minutes after the block. If you already count failures by user in `onOtpFailed`, as in [Hooks on TOTP check](#hooks-on-totp-check), add the counter by IP to the same hook.
+
+`getClientIp` returns `null` when the client IP is a private address, e.g. when the app runs behind a proxy which does not send `X-Forwarded-For`. The example then does not count the attempt, because all such clients would share one counter. The limit by user still applies.
 
 The example reads the IP from `extra`. The plugin passes `extra` at login, to the popup verification and to `verifyAuto`; pass it to `t2fa.verify` too when you call it yourself.
 
@@ -993,6 +1014,7 @@ Next, you need to create a new resource for passkeys:
     columns: [
       {
         name: 'id',
+        type: AdminForthDataTypes.STRING,
         label: 'ID',
         primaryKey: true,
         showIn: { all: false},
@@ -1000,10 +1022,12 @@ Next, you need to create a new resource for passkeys:
       },
       {
         name: 'credential_id',
+        type: AdminForthDataTypes.STRING,
         label: 'Credential ID',
       },
       {
         name: 'user_id',
+        type: AdminForthDataTypes.STRING,
         label: 'User ID',
       },
       {

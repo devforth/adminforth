@@ -191,6 +191,9 @@ model turns {
 }
 ```
 
+On MySQL Prisma makes a `String` column `VARCHAR(191)`, too short for `prompt` and `response`: a longer one ends
+the turn with an error. Add `@db.Text` to both columns there.
+
 Run migration:
 
 ```bash
@@ -228,7 +231,7 @@ globalPlugins: [
   ...
   new AdminForthAgent({
     // optional, can be used to suggest example prompts in the UI
-    // placeholderMessages: async ({ adminUser, httpExtra }) => {
+    // placeholderMessages: async ({ adminUser, headers }) => {
     //   return [
     //     'What is a cars count in SQLite',
     //     'Build average car price by days chart in SQLite',
@@ -402,7 +405,7 @@ new AdminForthAgent({
   chatSurfaceAdapters: [
     new TelegramChatSurfaceAdapter({
       botToken: process.env.TELEGRAM_BOT_TOKEN as string,
-      webhookSecret: process.env.TELEGRAM_WEBHOOK_SECRET,
+      webhookSecret: process.env.TELEGRAM_WEBHOOK_SECRET as string,
     }),
   ],
   chatExternalIdentityResource: {
@@ -1078,6 +1081,9 @@ model agent_checkpoints {
 ```
 
 The payload fields can be stored as strings. The plugin serializes and deserializes checkpoint JSON on its own. The composite index on `(thread_id, checkpoint_namespace, checkpoint_id)` is recommended because the checkpointer filters rows by these columns.
+
+On MySQL add `@db.LongText` to `checkpoint_payload`, `metadata_payload` and `writes_payload`. Prisma makes a plain `String`
+column `VARCHAR(191)` there, and then every turn fails.
 
 Run migration:
 

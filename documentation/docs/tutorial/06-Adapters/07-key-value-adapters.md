@@ -48,6 +48,8 @@ adapter.set('test-key', 'test-value', 120);
 pnpm add @adminforth/key-value-adapter-leveldb
 ```
 
+> If pnpm stops with `ERR_PNPM_IGNORED_BUILDS`, set `classic-level: false` under `allowBuilds` in `pnpm-workspace.yaml` and run `pnpm install` again. The package works without its install script. New apps made with `create-app` already have this line.
+
 LevelDB uses disk storage with $O(\log n)$ get complexity. It is a good fit for large or persistent KV datasets that still require fast lookups but do not efficiently fit in RAM. This is a single-process adapter only, so multiple admin processes should not point to the same LevelDB directory.
 
 You can use replicas with isolated disks, but in that case the state will also be isolated between replicas.
@@ -85,10 +87,21 @@ model key_values {
 }
 ```
 
+On MySQL:
+- `key` is a reserved word, so give this column another name, for example `entry_key`, in the schema, in the resource and in
+  the `keyField` option of the adapter.
+- Prisma makes a `String` column `VARCHAR(191)`, and a longer value fails the write. Add `@db.Text` to `value`.
+
 2) Apply migration
 ```bash
 pnpm makemigration --name add-adminforth-key-value-tables ; pnpm migrate:local
 ```
+
+> ☝️ MySQL and MariaDB usually compare texts without letter case and accents, so `Photo.png` and `photo.png` would be one key and the second one would replace the first. Add this line to the new migration, or run it on a table that already exists. Keep the current length of the column:
+>
+> ```sql
+> ALTER TABLE `key_values` MODIFY `entry_key` VARCHAR(191) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL;
+> ```
 
 3) Create resource
 

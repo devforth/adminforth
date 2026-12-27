@@ -53,7 +53,7 @@ export default {
         fieldGroups: [
           {
             groupName: 'Main info',
-            columns: ['id','title', 'description', 'country']
+            columns: ['id','title', 'description', 'country'],
           //diff-add
             noTitle: true,
           },
@@ -360,7 +360,6 @@ export default {
         listPageSize: 10,
       }
     }
-  ]
 ```
 
 ### List Page Size Options
@@ -389,7 +388,6 @@ export default {
         },
       }
     }
-  ]
 ```
 #### How it works
 - listPageSize defines the default number of records per page when the list is opened.
@@ -418,7 +416,6 @@ export default {
         listVirtualScrollEnabled: true,
       }
     }
-  ]
 ```
 Additionally, you can configure `options.listBufferSize` to specify the number of rows to buffer for virtual scrolling. The default value is 30 rows.
 
@@ -432,7 +429,6 @@ export default {
         listBufferSize: 20,
       }
     }
-  ]
 ```
 
 ### Custom row click action
@@ -452,7 +448,6 @@ export default {
         listTableClickUrl: async (record, adminUser, resource) => null,
       }
     }
-  ]
 ```
 
 To open a custom page, return URL to the custom page (can start with https://, or relative adminforth path):
@@ -884,7 +879,7 @@ export default {
 
 Doing so, will result in UI displaying each item of the array as a separate input corresponding to `isArray.itemType` on create and edit pages.
 
-`itemType` value can be any of `AdminForthDataTypes` except `JSON` and `TEXT`.
+`itemType` value can be any of `AdminForthDataTypes` except `JSON`.
 
 By default it is forbidden to store duplicate values in an array column. To change that you can add `allowDuplicateItems: true` to `isArray`, like so:
 
@@ -911,7 +906,7 @@ export default {
 
 All validation rules, such as `minValue`, `maxValue`, `minLength`, `maxLength` and `validation` will be applied not to array itself but instead to each item.
 
-Note: array columns can not be marked as `masked`, be a `primaryKey` and at the time can not be linked to a foreign resource.
+Note: array columns can not be marked as `masked`, be a `primaryKey` or have a polymorphic `foreignResource`. An array column can hold links to records of one other resource: add [`foreignResource`](#foreign-resources) to the column, then each item is the id of a linked record.
 
 
 ### Foreign resources

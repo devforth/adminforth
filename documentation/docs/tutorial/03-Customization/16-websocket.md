@@ -134,7 +134,7 @@ hooks: {
 //diff-add
         const totalCost = (await adminforth.resource('aparts').list(Filters.EQ('realtor_id', updates.realtor_id)))
 //diff-add
-          .map((r) => r.price).reduce((a, b) => a + b, 0);
+          .map((r) => Number(r.price)).reduce((a, b) => a + b, 0);
 //diff-add
         adminforth.websocket.publish(`/property-cost/${updates.realtor_id}`, { type: 'message', totalCost });
 //diff-add
@@ -167,7 +167,7 @@ const admin = new AdminForth({
 //diff-add
     websocketSubscribed: async (topic, adminUser) => {
 //diff-add
-      const [subject, param] = /^\/(.+?)\/(.+)/.exec(topic)!.slice(1);
+      const [, subject, param] = /^\/(.+?)\/(.+)/.exec(topic) ?? [];
 //diff-add
       if (subject === 'property-cost') {
 //diff-add
@@ -175,7 +175,7 @@ const admin = new AdminForth({
 //diff-add
         const totalCost = (await admin.resource('aparts').list(Filters.EQ('realtor_id', userId)))
 //diff-add
-          .map((r) => r.price).reduce((a, b) => a + b, 0);
+          .map((r) => Number(r.price)).reduce((a, b) => a + b, 0);
 //diff-add
         admin.websocket.publish(topic, { type: 'message', totalCost });
 //diff-add
@@ -216,7 +216,7 @@ const admin = new AdminForth({
 //diff-add
       }
 //diff-add
-      const [subject, param] = /^\/(.+?)\/(.+)/.exec(topic)!.slice(1);
+      const [, subject, param] = /^\/(.+?)\/(.+)/.exec(topic) ?? [];
 //diff-add
       logger.info(`Websocket user ${adminUser.username} tries to subscribe to topic ${subject} with param ${param}`);
 //diff-add
@@ -226,9 +226,9 @@ const admin = new AdminForth({
 //diff-add
       }
 //diff-add
-      // any other events are not allowed
+      // the panel and the plugins use topics too, keep them open for signed-in users
 //diff-add
-      return false;
+      return true;
 //diff-add
     },
     websocketSubscribed:...
@@ -237,6 +237,8 @@ const admin = new AdminForth({
 });
   
 ``` 
+
+> ☝️ This function is also asked about the topics of AdminForth itself and of its plugins: `/showPage/...` (live updates of an opened record), `/background-jobs-...` (progress of background jobs), `/translation_progress` (i18n) and `/user2fa/...` (the 2FA prompt which the backend opens). If you refuse them, these features stop working and the user sees no reason why. If you prefer to refuse all unknown topics, allow these ones first.
 
 There is still method to bypass this websocketTopicAuth check by using special topic `/opentopic/`. In other words if topic starts with `/opentopic/` it will be allowed to subscribe by any user bypassing `websocketTopicAuth` call at all.
 Internally AdminForth uses `/opentopic/` for menu badges and possibly for other internal purposes.
@@ -264,10 +266,12 @@ Now you can move the check to publish call:
 
 ```typescript title="./index.ts"
 
-admin.websocket.publish(topic, { type: 'message', totalCost }, async (adminUser: AdminUser): Promise<boolean> => {
-  return adminUser.dbUser.id === record.realtor_id;
+admin.websocket.publish(topic, { type: 'message', totalCost }, async (adminUser: AdminUser | null): Promise<boolean> => {
+  return !!adminUser && adminUser.dbUser.id === record.realtor_id;
 });
 
 ```
+
+`adminUser` is `null` when the listener is not signed in, so check it first, as above. A client for which the function fails gets no message.
 
 In this case during publish call it will check all users who subscribed to the topic and do actual publish to only those who are allowed to receive the message. This method requires more CPU resources and generally is not recommended.

@@ -7,11 +7,12 @@ slug: /tutorial/Plugins/universal-search
 # Universal Search (legacy)
 > **Deprecated:** Prefer the [**Quick Filters**](/docs/tutorial/Plugins/quick-filters) plugin. It provides the same functionality and more.
 
-Ephemeral, debounced multi‑column search for List pages. A lightweight input (injected at `beforeActionButtons`) sends the term with each list request; a hook expands it server‑side into a single `OR` filter group over your configured columns. The term never enters the standard filter store, so:
+Debounced multi‑column search for List pages. A lightweight input (injected at `beforeActionButtons`) sets a filter on a hidden virtual column; a hook expands it server‑side into a single `OR` filter group over your configured columns. The column is hidden, so there is:
 
 - No extra badge count
-- No URL pollution
 - No UI filter chips to manage
+
+> The term is part of the page address (`filter___universal_search__eq`), like any other filter. It stays after a reload, in the browser history and in links that users share.
 
 Ideal for quick, multi‑field lookup without opening the filter panel.
 
@@ -69,15 +70,15 @@ export const admin = new AdminForth({
 });
 ```
 
-Type into the input and (after debounce) the backend receives the term (as an internal field) and the plugin hook rewrites it into a single composite filter like this:
+Type into the input and (after debounce) the backend receives the term as a filter on the virtual column and the plugin hook rewrites it into a single composite filter like this:
 
 ```json
 {
   "operator": "or",
   "subFilters": [
-    { "field": "title",       "operator": "ilike", "value": "%pent%" },
-    { "field": "description", "operator": "ilike", "value": "%pent%" },
-    { "field": "country",     "operator": "like",  "value": "%pent%" }
+    { "field": "title",       "operator": "ilike", "value": "pent" },
+    { "field": "description", "operator": "ilike", "value": "pent" },
+    { "field": "country",     "operator": "like",  "value": "pent" }
   ]
 }
 ```
@@ -104,8 +105,8 @@ new UniversalSearchPlugin({
 ```
 
 Notes:
-- The virtual field name (`_universal_search`) and ephemeral behavior are fixed and not configurable.
-- The input does not create visible filters; clearing it removes internal search state.
+- The virtual field name (`_universal_search`) is fixed and not configurable.
+- The input does not create visible filters; clearing it removes the filter.
 - On MySQL and MariaDB `caseSensitive` and `exact` follow the collation of the column. The default collation ignores the letter case, so a search for `US` also finds `us`. Use a `_bin` or `_cs` collation for the column when the case matters.
 
 ## Debounce Behavior
@@ -116,11 +117,10 @@ Notes:
 
 ## How It Works Internally
 
-1. Component writes the current term to a transient global (`adminforth.__universalSearchTerm`).
-2. List request body includes `__universal_search_term`.
-3. Plugin `beforeDatasourceRequest` hook adds a temporary virtual filter.
-4. Hook expands that virtual filter to an `OR` group across configured columns.
-5. The expanded group is executed; the temporary filter is not shown in the UI.
+1. Component sets a filter on the virtual column `_universal_search` in the filter store.
+2. List page writes this filter to the address and sends it in `filters` of the list request.
+3. Plugin `beforeDatasourceRequest` hook replaces it with an `OR` group across configured columns.
+4. The expanded group is executed; the filter is not shown in the UI.
 
 This means the UI stays clean while the backend still receives a standard filter structure.
 

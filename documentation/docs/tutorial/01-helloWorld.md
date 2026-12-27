@@ -33,8 +33,23 @@ nvm use 24
 mkdir af-hello
 cd af-hello
 pnpm init
-pnpm add adminforth express@^4 @dotenvx/dotenvx @types/express typescript tsx @types/node prisma -D
-npx --yes tsc --init --module NodeNext --target ESNext
+```
+
+Create `./pnpm-workspace.yaml` with the packages which may run their install scripts. Do it before you add packages, because pnpm refuses unknown install scripts:
+
+```yaml title="./pnpm-workspace.yaml"
+allowBuilds:
+  '@prisma/engines': true
+  adminforth: true
+  better-sqlite3: false
+  esbuild: true
+  prisma: true
+```
+
+Then add the packages:
+
+```bash
+pnpm add adminforth @adminforth/connector-sqlite express@^5 zod @dotenvx/dotenvx @types/express typescript tsx @types/node prisma@^7 -D
 ```
 
 ## Environment variables
@@ -89,11 +104,11 @@ Open `package.json` and add the following scripts:
 //diff-add
     "start": "pnpm dev",
 //diff-add
-    "makemigration": "pnpm _env:dev npx --yes prisma migrate dev --create-only",
+    "makemigration": "pnpm _env:dev prisma migrate dev --create-only",
 //diff-add
-    "migrate:local": "pnpm _env:dev npx --yes prisma migrate deploy",
+    "migrate:local": "pnpm _env:dev prisma migrate deploy",
 //diff-add
-    "migrate:prod": "pnpm _env:prod npx --yes prisma migrate deploy",
+    "migrate:prod": "pnpm _env:prod prisma migrate deploy",
 //diff-add
     "_env:dev": "dotenvx run -f .env -f .env.local --",
 //diff-add
@@ -102,24 +117,10 @@ Open `package.json` and add the following scripts:
 //diff-add
   "engines": {
     //diff-add
-    "author": "",
-    //diff-add
     "node": "^22.12.0 || ^24.0.0 || ^26.0.0"
     //diff-add
-  },
+  }
 }
-```
-
-Create `./pnpm-workspace.yaml` and put next content there:
-
-```json title="./pnpm-workspace.yaml"
-onlyBuiltDependencies:
-  - better-sqlite3
-```
-
-Run installation command to apply all dependencies
-```bash
-pnpm install
 ```
 
 ## Setting up AdminForth
@@ -158,8 +159,6 @@ export const admin = new AdminForth({
     brandName: "myadmin",
     title: "myadmin",
 
-    datesFormat: 'DD MMM',
-    timeFormat: 'HH:mm a',
   showBrandNameInSidebar: true,
   showBrandLogoInSidebar: true,
     emptyFieldPlaceholder: '-',
@@ -266,10 +265,10 @@ export function initApi(app: Express, admin: IAdminForth) {
 }
 ```
 
->Install and import Zod before using this pattern: `pnpm add zod` or `npm install zod`, then `import * as z from 'zod';`. `admin.express.withSchema(...)` will convert the Zod schema to OpenAPI for you.
+> `admin.express.withSchema(...)` will convert the Zod schema to OpenAPI for you.
 
 
-Update `tsconfig.json` file in root directory with following content: 
+Create `tsconfig.json` file in root directory with following content:
 ```ts title="./tsconfig.json"
 {
   "compilerOptions": {
@@ -289,7 +288,6 @@ Create new directory `./resources/adminuser.ts` with following content:
 import AdminForth, { AdminForthDataTypes } from 'adminforth';
 import type { AdminForthResourceInput, AdminForthResource, AdminUser } from 'adminforth';
 import { randomUUID } from 'crypto';
-import { logger } from 'adminforth';
 
 async function allowedForSuperAdmin({ adminUser }: { adminUser: AdminUser }): Promise<boolean> {
   return adminUser.dbUser.role === 'superadmin';
@@ -385,7 +383,6 @@ export default {
     },
     edit: {
       beforeSave: async ({ oldRecord, updates, adminUser, resource }: { oldRecord: any, updates: any, adminUser: AdminUser, resource: AdminForthResource }) => {
-        logger.info(`Updating user, ${updates}`);
         if (oldRecord.id === adminUser.dbUser.id && updates.role) {
           return { ok: false, error: 'You cannot change your own role' };
         }
@@ -464,12 +461,15 @@ Open http://localhost:3500 in your browser and login with credentials `adminfort
 
 ## Initializing custom directory
 
-If you are not using CLI, you can create `custom` directory and initialize it with `npm`:
+If you are not using CLI, you can create `custom` directory and initialize it with `pnpm`:
 
 ```bash
 cd ./custom
-npm init -y
+pnpm init
+pnpm install --ignore-workspace
 ```
+
+The last command creates `pnpm-lock.yaml`. AdminForth does not start when this directory has a `package.json` without a lock file.
 
 We will use this directory for all custom components. If you want to call your dir with other name then `custom`, just set [customComponentsDir option](/docs/api/Back/interfaces/AdminForthConfigCustomization/#customcomponentsdir)
 

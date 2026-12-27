@@ -302,6 +302,12 @@ provides a ready-made integration.
 `extra.body`. These parameters belong to the login request; AdminForth does not automatically use
 them to look up users or store them in the session.
 
+When a user confirms a second factor, for example with the [Two-Factor Authentication plugin](/docs/tutorial/Plugins/two-factors-auth/),
+`afterSessionCreated` runs after that step and gets the body of its request, without your parameters.
+Read them in `beforeLoginConfirmation`, which gets the login request also for these users, and store
+them there if you need them later. The login is not complete at that moment. After a direct sign-in
+with a passkey `extra.body` is empty in both hooks.
+
 ### Replacing the login page
 
 :::warning

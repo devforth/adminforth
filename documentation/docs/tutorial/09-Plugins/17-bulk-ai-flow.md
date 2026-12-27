@@ -110,13 +110,13 @@ export const admin = new AdminForth({
   //diff-add
         storageAdapter: new AdminForthAdapterS3Storage({
   //diff-add
-          bucket: process.env.AWS_BUCKET_NAME,
+          bucket: process.env.AWS_BUCKET_NAME as string,
   //diff-add
-          region: process.env.AWS_REGION,
+          region: process.env.AWS_REGION as string,
   //diff-add
-          accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+          accessKeyId: process.env.AWS_ACCESS_KEY_ID as string,
   //diff-add
-          secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+          secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY as string,
   //diff-add
           s3ACL: 'public-read',
   //diff-add
@@ -394,7 +394,7 @@ visionAdapter: ({ adminUser }) => adminUser.dbUser.role === 'superadmin' ? smart
   //diff-add
     fillPlainFields: "3/1h",      // 3 requests per one hour
   //diff-add
-    generateImages: "1/2m",       // 2 request per one minute
+    generateImages: "1/2m",       // 1 request per 2 minutes
   //diff-add
   }
 

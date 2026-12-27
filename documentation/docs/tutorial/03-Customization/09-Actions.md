@@ -26,7 +26,7 @@ Here's how to add a custom action:
         
         // Handler function when action is triggered
         action: async ({ recordId, adminUser }) => {
-          logger.info("auto submit", recordId, adminUser);
+          logger.info(`auto submit of ${recordId} by ${adminUser.username}`);
           return { 
             ok: true, 
             successMessage: "Auto submitted" 
@@ -91,7 +91,7 @@ If your operation can be expressed more efficiently as a single batched query (e
     await doSomethingBatch(recordIds);
     return { ok: true, successMessage: `Processed ${recordIds.length} records` };
   },
-  // You can still keep `action` for the single-record show/edit buttons
+  // You can still keep `action` for the single-record buttons on the list and show pages
   action: async ({ recordId }) => {
     await doSomething(recordId);
     return { ok: true, successMessage: 'Done' };
@@ -110,7 +110,7 @@ If your operation can be expressed more efficiently as a single batched query (e
 | Option | Type | Description |
 |---|---|---|
 | `showIn.bulkButton` | `boolean` | Show as a button in the floating bar which takes the place of the list pagination when rows are checked. |
-| `bulkHandler` | `async ({ recordIds, adminUser, adminforth, resource, response, tr }) => { ok, error?, message? }` | Called with all selected IDs at once. Falls back to calling `action` per record in parallel if omitted. |
+| `bulkHandler` | `async ({ recordIds, adminUser, adminforth, resource, response, tr }) => { ok, error?, successMessage? }` | Called with all selected IDs at once. Falls back to calling `action` per record in parallel if omitted. |
 | `bulkConfirmationMessage` | `string` | Confirmation dialog text shown before the bulk action executes. |
 | `bulkSuccessMessage` | `string` | Success message shown after the bulk operation. Defaults to `"N out of M items processed successfully"`. |
 
@@ -194,7 +194,7 @@ Example to generate dynamic URL:
 {
   name: 'View on Google',
   icon: 'lucide:external-link',
-  url: async ({record, recordId, adminUser, resource }) => `https://google.com/search?q=Apartment ${record.title}`,
+  url: ({record, recordId, adminUser, resource }) => `https://google.com/search?q=Apartment ${record.title}`,
   showIn: {
     list: true,
     showButton: true
@@ -202,14 +202,14 @@ Example to generate dynamic URL:
 }
 ```
 
-> ☝️ Note: Though url function might be async we recommend to omit long awaits, or ideally don't use them at all, cause slow execution of this hook might be a subject of bottleneck for resource pages rendering. For built actions the async functions would be called in parallel to optimize loading speed.
+> ☝️ The `url` function is called when a user clicks the action, not when the page is rendered. The user waits for it before the address opens.
 
 
 ### Deep-level redirects.
 
-Using `url` prop described above is recommended way to implementing URL navigation from actions (internal or external), because URLs are rendered into direct anchour tag and support all anchour features (like Open in new tab). 
+Using `url` prop described above is recommended way to implementing URL navigation from actions (internal or external). The action is a button, not a link: a click asks the server for the URL and then opens it. So a middle click or "Copy link" does not work on it.
 
-However, rearely you might also like to decide whether to redirect only after performing some logic (conditionally). This way is not recommended for most of cases, because it is not compatible with action native features (we can't know URL before executing action body):
+However, rearely you might also like to decide whether to redirect only after performing some logic (conditionally):
 
 
 ```ts
@@ -379,19 +379,20 @@ Then execute it from a hook for example:
 
 ```ts title="./resources/apartments.ts"
 hooks: {
-      ...
-      afterSave: async ({ record, adminUser, resource, adminforth }: { record: any, adminUser: AdminUser, resource: AdminForthResource, adminforth: any }) => {
+  edit: {
+    afterSave: async ({ recordId, adminUser, resource, adminforth }: { recordId: any, adminUser: AdminUser, resource: AdminForthResource, adminforth: any }) => {
 
-        await adminforth.runAction({
-          actionId: 'testToggle listedAction',
-          resourceId: resource.resourceId,
-          recordId: record.id,
-          adminUser,
-        });
+      await adminforth.runAction({
+        actionId: 'testToggle listedAction',
+        resourceId: resource.resourceId,
+        recordId,
+        adminUser,
+      });
 
-        return { ok: true };
-      },
+      return { ok: true };
     },
+  },
+},
 ```
 
 runAction() automatically:

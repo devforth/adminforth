@@ -24,7 +24,7 @@ new AdminForth({
   auth: {
     rememberMeDuration: '7d' // '7d' for 7 days, '24h' for 24 hours, '30m' for 30 minutes, etc.
   }
-}
+})
 ```
 
 In this case users who will check "Remember me" checkbox will be logged in for 7 days instead of 24 hours.
@@ -192,7 +192,7 @@ new AdminForth({
   auth: {
     clientIpHeader: 'CF-Connecting-IP'
   }
-}
+})
 ```
 
 3) Adittionally ensure that your server is only accepting requests from CDN IP addresses (& ranges) and block all other IPs. For Cloudflare this info is here: https://www.cloudflare.com/ips/ . You can set it in firewall e.g. in AWS security group, or in software firewall like UFW. There is even a script which you can use in cron https://github.com/Paul-Reed/cloudflare-ufw (just in case if list of IPs will change in future).
@@ -398,7 +398,8 @@ export const admin = new AdminForth({
 
     adminUserAuthorize: [
       async ({ adminUser }) => {
-        if (await sessionsStore.get(`${adminUser.pk}:${adminUser.sessionId}`)) {
+        // agents that use an MCP secret and users of a chat bot have no session
+        if (!adminUser.sessionId || await sessionsStore.get(`${adminUser.pk}:${adminUser.sessionId}`)) {
           return { allowed: true };
         }
         return { allowed: false, error: "Session was revoked" };
@@ -412,7 +413,9 @@ export const admin = new AdminForth({
 ```
 
 `sessionId` is the same value which is put into auth JWT, so it is available as `adminUser.sessionId` on every request
-done with this session.
+done with this session. Requests without a login in the browser have no `adminUser.sessionId`: agents connected with the
+[MCP plugin](/docs/tutorial/Plugins/mcp/) and users who write to a chat bot of the [agent plugin](/docs/tutorial/Plugins/agent/).
+Let them pass here and stop them in another place: revoke the agent in **MCP Settings**, delete the connected account of a chat user.
 
 Error thrown from the hook is not caught and aborts response of the login request, so login fails loudly when the session
 can't be stored.

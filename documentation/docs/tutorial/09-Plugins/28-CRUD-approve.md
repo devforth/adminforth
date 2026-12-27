@@ -278,7 +278,7 @@ async function sendChangeToApproval({
 //diff-add 
   const pkColumnName = resource.columns.find((column: any) => column.primaryKey)?.name || 'id';
 //diff-add 
-  const data = recordId ? { [pkColumnName]: recordId } : record;
+  const data = recordId != null ? { [pkColumnName]: recordId } : record;
 //diff-add
 //diff-add 
   const result = await crudApprovePlugin.createApprovalRequest({
@@ -534,6 +534,41 @@ hooks: {
 ```
 
 Each approval request stores its `resource_id`, so reviewers can see which resource the request belongs to.
+
+## Writes from your own code
+
+The hooks of a protected resource also run for writes from your code through the [Data API](../03-Customization/11-dataApi.md):
+
+- `asUser(adminUser)` and `asSystem({ adminUser })` store an approval request on behalf of this user. The write itself is not done, it waits for a reviewer.
+- `asSystem()` without a user is refused with `This resource needs approval, pass adminUser to asSystem()`, because a request needs a user who made it. No request is stored.
+- The bare methods, for example `admin.resource('aparts').update(id, updates)`, run no hooks, so the change is applied without a review.
+
+In the first two cases `create` and `update` return `{ ok: false, error }` and `delete` throws the error.
+
+If a background job has to change the resource without a review, and the other hooks still have to run, let writes without a user pass:
+
+```ts title="./resources/apartments.ts"
+async function sendChangeToApproval({
+  ...
+}: any) {
+  ...
+//diff-add
+  // No user asked for this write, so there is nobody to review.
+//diff-add
+  if (!adminUser) {
+//diff-add
+    return { ok: true };
+//diff-add
+  }
+
+  const pkColumnName = resource.columns.find((column: any) => column.primaryKey)?.name || 'id';
+  ...
+}
+```
+
+Add it only if your code passes `adminUser` with every write that a user asked for. Otherwise such a write skips the review.
+
+The [Audit Log](./04-AuditLog.md) plugin needs a user for its entries. If it logs this resource, use the bare methods for such a job.
 
 ## Troubleshooting
 

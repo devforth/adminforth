@@ -74,8 +74,9 @@ Composite primary key requires data source connector which knows how to build `W
 several columns. Such connector sets `supportsCompositePrimaryKey = true` and uses `pkValues`
 argument of `updateRecordOriginalValues` and `deleteRecord`.
 
-If connector does not support it, AdminForth fails on startup with explicit error, so you will not get
-silently wrong updates or deletions.
+If connector does not support it, AdminForth logs an error on startup, but the app starts. Records can be
+listed, shown and created, but every update and delete in the admin panel and the Data API fails with explicit
+error instead of silently changing wrong records.
 
 ## Limitations
 

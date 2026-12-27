@@ -188,8 +188,9 @@ Also you can use this hook to enrich the returned records list with some additio
 //diff-add
       afterDatasourceResponse: async ({ response }: { response: any }) => {
 //diff-add
-        response.forEach((r: any) => {  
-          const taxRate = await kvAdapter.getValue('taxRate');
+        const taxRate = Number(await kvAdapter.get('taxRate') ?? 0);
+//diff-add
+        response.forEach((r: any) => {
           r.priceWithTax = r.price * (1 + taxRate);
         });
         return { ok: true, error: "" };
@@ -304,7 +305,8 @@ Here is show request flow:
         if (adminUser.dbUser.role === "superadmin") {
           return { ok: true, response };
         }
-        if (response[0].realtor_id.pk !== adminUser.dbUser.id) {
+        const realtor = response[0]?.realtor_id; // null when the apartment has no realtor
+        if ((realtor?.pk ?? realtor) !== adminUser.dbUser.id) {
           return { ok: false, error: "You are not allowed to see this record" };
         }
         return { ok: true, response };
@@ -314,8 +316,8 @@ Here is show request flow:
 }
 ```
 
-> 👆 Please note that we use `response[0].realtor_id.pk` because this field has `foreignResource` in column option is set
-> Otherwise you would use  just `response[0].realtor_id`
+> 👆 Please note that `realtor_id` has `foreignResource` in its column options, so the panel gets an object `{ pk, label }` here.
+> In `adminforth.resource('aparts').asUser(adminUser).get(...)` the same field is a plain id, that is why the hook handles both.
 
 Important notice: Using hook to filter out list of items for list page or list of items for dropdown makes a lot of sense because gives ability to change filter of database request. However using hook for show page is not reasonable:
 

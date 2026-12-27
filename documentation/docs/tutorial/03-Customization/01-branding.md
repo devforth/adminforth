@@ -158,8 +158,7 @@ const admin = new AdminForth({
     singleTheme: "light",
     styles: {
       ...
-      }
-    } 
+    }
   },
   ...
 });

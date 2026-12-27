@@ -26,7 +26,7 @@ This API is useful when files are produced entirely on the backend (for example,
 Uploads a file from a Node.js `Buffer`, automatically creates a record in the resource, and returns both the stored file path and a preview URL.
 
 ```ts title="./some-backend-service.ts"
-import { admin } from './admin'; // your AdminForth instance
+import { admin } from './admin.js'; // your AdminForth instance
 
 ...
 plugins: [
@@ -206,7 +206,7 @@ app.post(
       recordId,
       filePath,
       adminUser,
-      extra: req.extra, // optional HTTP context
+      extra: { headers: req.headers }, // optional HTTP context
     });
 
     res.json({ path, previewUrl });
@@ -268,7 +268,7 @@ app.post(
     const { path, previewUrl, newRecordPk } = await plugin.commitUrlToNewRecord({
       filePath,
       adminUser,
-      extra: req.extra,
+      extra: { headers: req.headers },
       recordAttributes, // e.g. { title: 'Generated report', listed: false }
     });
 

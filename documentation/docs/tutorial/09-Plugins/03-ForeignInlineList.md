@@ -84,6 +84,39 @@ You can use the `modifyTableResourceConfig` callback to modify which columns to 
 > 👆 To make plugin work, the specified resource (defined with `foreignResourceId`) should have one (and only one) column that refers to the current resource on which you add a plugin.
 > In our case we add plugin to `adminuser` resource, so the `aparts` resource should have one column with `foreignResource.resourceId` equal to `adminuser` resourceId.
 
+## Place the table in a field group
+
+By default the table is shown after the other fields of the show page. If the resource has [field groups](<../03-Customization/13-standardPagesTuning.md#fields-grouping>), set `placeInGroup` to show the table in one of them:
+
+```ts title="./resources/adminuser.ts"
+{
+    ...
+    resourceId: 'adminuser',
+    options: {
+      showFieldGroups: [
+        { groupName: 'Account', columns: ['email', 'role'] },
+        { groupName: 'Work', columns: ['created_at'] },
+      ],
+    },
+    plugins: [
+      new ForeignInlineListPlugin({
+        foreignResourceId: 'aparts',
+//diff-add
+        placeInGroup: {
+//diff-add
+          name: 'Work',
+//diff-add
+          position: 1,
+//diff-add
+        },
+      }),
+    ],
+}
+```
+
+- `name` is the `groupName` of the group.
+- `position` is the place of the table among the `columns` of the group. `0` puts it first. The number of columns in the group (here `1`) puts it last.
+
 ## Default filters
 
 If you need to add default filters for the foreign resource based on your current record (for example show apartment only from Italy, when user have country Italy), you can use defaultFilters callback:

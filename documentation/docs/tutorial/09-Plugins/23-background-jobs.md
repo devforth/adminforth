@@ -15,6 +15,8 @@ First, install the plugin:
 pnpm add @adminforth/background-jobs
 ```
 
+> If pnpm stops with `ERR_PNPM_IGNORED_BUILDS`, set `classic-level: false` under `allowBuilds` in `pnpm-workspace.yaml` and run `pnpm install` again. The package works without its install script. New apps made with `create-app` already have this line.
+
 Then create a resource for jobs:
 
 
@@ -161,6 +163,9 @@ model jobs {
   job_handler_name String
 }
 ```
+
+On MySQL Prisma makes a `String` column `VARCHAR(191)`, too short for `state`: a job with a longer state does not
+start. Add `@db.Text` to `state` there.
 
 Then create a migration.
 

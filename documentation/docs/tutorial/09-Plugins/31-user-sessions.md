@@ -35,7 +35,7 @@ export const admin = new AdminForth({
   globalPlugins: [
     new UserSessionsPlugin({
       keyValueAdapter: new RedisKeyValueAdapter({
-        redisUrl: process.env.REDIS_URL,
+        redisUrl: process.env.REDIS_URL as string,
       }),
     }),
   ],
@@ -321,11 +321,11 @@ pnpm makemigration --name add-login-history ; pnpm migrate:local
 Add a resource for it:
 
 ```ts title='./resources/loginHistory.ts'
-import { AdminForthDataTypes, AdminForthResourceInput, AdminForthSortDirections } from 'adminforth';
+import { AdminForthDataTypes, AdminForthResourceInput, AdminForthSortDirections, AdminUser } from 'adminforth';
 import { randomUUID } from 'crypto';
 
 // the history holds IPs and user agents of every user
-const superadminOnly = async ({ adminUser }) => adminUser.dbUser.role === 'superadmin';
+const superadminOnly = async ({ adminUser }: { adminUser: AdminUser }) => adminUser.dbUser.role === 'superadmin';
 
 export default {
   dataSource: 'maindb',
@@ -333,14 +333,14 @@ export default {
   resourceId: 'login_history',
   label: 'Login history',
   columns: [
-    { name: 'id', primaryKey: true, fillOnCreate: () => randomUUID(), showIn: { all: false } },
+    { name: 'id', type: AdminForthDataTypes.STRING, primaryKey: true, fillOnCreate: () => randomUUID(), showIn: { all: false } },
     { name: 'created_at', type: AdminForthDataTypes.DATETIME },
-    { name: 'user_id', foreignResource: { resourceId: 'adminuser' } },
+    { name: 'user_id', type: AdminForthDataTypes.STRING, foreignResource: { resourceId: 'adminuser' } },
     { name: 'success', type: AdminForthDataTypes.BOOLEAN },
     { name: 'attempts', type: AdminForthDataTypes.INTEGER },
-    { name: 'ip' },
-    { name: 'country' },
-    { name: 'user_agent', showIn: { list: false } },
+    { name: 'ip', type: AdminForthDataTypes.STRING },
+    { name: 'country', type: AdminForthDataTypes.STRING },
+    { name: 'user_agent', type: AdminForthDataTypes.STRING, showIn: { list: false } },
     // substring search finds failed attempts by an IP inside the JSON
     { name: 'ips', type: AdminForthDataTypes.JSON, filterOptions: { substringSearch: true } },
   ],

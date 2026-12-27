@@ -96,11 +96,11 @@ If you need multiple fields in one resource which happens rarely, just add multi
   ...
   plugins: [
     ...
-    new QuillEditorPlugin({
-      htmlField: 'short_description',
+    new RichEditorPlugin({
+      htmlFieldName: 'short_description',
     }),
-    new QuillEditorPlugin({
-      htmlField: 'full_description',
+    new RichEditorPlugin({
+      htmlFieldName: 'full_description',
     }),
     ...
   ],
@@ -168,6 +168,8 @@ pnpm add @adminforth/upload --save
 pnpm add @adminforth/storage-adapter-local --save
 ```
 
+> If pnpm stops with `ERR_PNPM_IGNORED_BUILDS`, set `classic-level: false` under `allowBuilds` in `pnpm-workspace.yaml` and run `pnpm install` again. The package works without its install script. New apps made with `create-app` already have this line.
+
 ```typescript title="./resources/description_images.ts"
 import AdminForthStorageAdapterLocalFilesystem from "@adminforth/storage-adapter-local";
 import { AdminForthResourceInput } from "adminforth";
@@ -210,7 +212,7 @@ export default {
         fileSystemFolder: "./db/uploads/description_images", // folder where files will be stored on disk
         adminServeBaseUrl: "static/source", // the adapter not only stores files, but also serves them for HTTP requests
         mode: "public", // public if all files should be accessible from the web, private only if could be accesed by temporary presigned links
-        signingSecret: process.env.ADMINFORTH_SECRET, // secret used to generate presigned URLs
+        signingSecret: process.env.ADMINFORTH_SECRET as string, // secret used to generate presigned URLs
       }),
   
       allowedFileExtensions: [

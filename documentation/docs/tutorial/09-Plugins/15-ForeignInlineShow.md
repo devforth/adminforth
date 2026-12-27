@@ -70,3 +70,36 @@ Add to your `'apartments'` resource configuration the plugin instance:
 
 > 👆 To make plugin work, the resource on which you add a plugin should have one (and only one) column that refers to the specified resource (defined with `foreignResourceId`).
 > In our case we add plugin to `aparts` resource, so it should have one column with `foreignResource.resourceId` equal to `adminuser` resourceId.
+
+## Place the record in a field group
+
+By default the record is shown after the other fields of the show page. If the resource has [field groups](<../03-Customization/13-standardPagesTuning.md#fields-grouping>), set `placeInGroup` to show the record in one of them:
+
+```ts title="./resources/apartments.ts"
+{
+    ...
+    resourceId: 'aparts',
+    options: {
+      showFieldGroups: [
+        { groupName: 'Apartment', columns: ['title', 'price', 'square_meter'] },
+        { groupName: 'Realtor', columns: ['realtor_id'] },
+      ],
+    },
+    plugins: [
+      new ForeignInlineShowPlugin({
+        foreignResourceId: 'adminuser',
+//diff-add
+        placeInGroup: {
+//diff-add
+          name: 'Realtor',
+//diff-add
+          position: 1,
+//diff-add
+        },
+      }),
+    ],
+}
+```
+
+- `name` is the `groupName` of the group.
+- `position` is the place of the record among the `columns` of the group. `0` puts it first. The number of columns in the group (here `1`) puts it last.

@@ -141,13 +141,13 @@ export const admin = new AdminForth({
     //diff-add
       storageAdapter: new AdminForthAdapterS3Storage({
       //diff-add
-        bucket: process.env.AWS_BUCKET_NAME,
+        bucket: process.env.AWS_BUCKET_NAME as string,
       //diff-add
-        region: process.env.AWS_REGION,
+        region: process.env.AWS_REGION as string,
       //diff-add
-        accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+        accessKeyId: process.env.AWS_ACCESS_KEY_ID as string,
       //diff-add
-        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY as string,
     //diff-add
       }),
     //diff-add
@@ -230,10 +230,10 @@ Then you can change ACL in plugin configuration:
 
   new UploadPlugin({
       storageAdapter: new AdminForthAdapterS3Storage({
-        bucket: process.env.AWS_BUCKET_NAME,
-        region: process.env.AWS_REGION,
-        accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+        bucket: process.env.AWS_BUCKET_NAME as string,
+        region: process.env.AWS_REGION as string,
+        accessKeyId: process.env.AWS_ACCESS_KEY_ID as string,
+        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY as string,
 //diff-add
         s3ACL: 'public-read',
       }),
@@ -291,6 +291,8 @@ The local storage adapter saves files directly on the server’s filesystem and 
 pnpm add @adminforth/storage-adapter-local --save
 ```
 
+> If pnpm stops with `ERR_PNPM_IGNORED_BUILDS`, set `classic-level: false` under `allowBuilds` in `pnpm-workspace.yaml` and run `pnpm install` again. The package works without its install script. New apps made with `create-app` already have this line.
+
 ```ts title="./index.ts"
 import LocalStorageAdapter from '@adminforth/storage-adapter-local';
 
@@ -299,7 +301,7 @@ new UploadPlugin({
     fileSystemFolder: "./db/uploads",
     adminServeBaseUrl: "static/source",
     mode: "public", // or "private"
-    signingSecret: process.env.ADMINFORTH_SECRET,
+    signingSecret: process.env.ADMINFORTH_SECRET as string,
   }),
   pathColumnName: 'apartment_image',
   allowedFileExtensions: ['jpg', 'jpeg', 'png', 'gif', 'webm', 'webp'],
@@ -375,8 +377,10 @@ new UploadPlugin({
     generationPrompt: "Generate image for apartment with title {{title}} and description {{description}}",
 //diff-add
     outputSize: '1536x1024' // size of generated image
-
-},
+//diff-add
+  },
+  ...
+}),
 ```
 
 Here is how it works:
@@ -437,31 +441,35 @@ URLs can be absolute HTTP URLs (should be public in this case) or data-URLs (`da
 
 For example you can use `getKeyAsDataURL` function from any storage adapter to get image as data-URL:
 
-```ts title="./apartments.ts"
+```ts title="./resources/apartments.ts"
+import { randomUUID } from 'crypto';
+import LocalStorageAdapter from '@adminforth/storage-adapter-local';
+import ImageGenerationAdapterOpenAI from '@adminforth/image-generation-adapter-openai';
 
-import { StorageAdapter } from 'adminforth'
+const sourceAdapter = new LocalStorageAdapter({
+  fileSystemFolder: "./db/apartment_sources",
+  mode: "public",
+  adminServeBaseUrl: "static/apartment-sources", // every local adapter needs its own adminServeBaseUrl
+  signingSecret: process.env.ADMINFORTH_SECRET as string, // secret used to generate presigned URLs
+});
 
-let sourceAdapter: StorageAdapter = null;
+...
 
 columns: [
   ...
   {
-    name: 'source_image',
+    name: 'apartment_source',
   },
   {
-    name: 'destination_image',
+    name: 'apartment_image',
   }
 ],
-plugins: [ 
+plugins: [
   ...
   new UploadPlugin({
     pathColumnName: 'apartment_source',
-    storageAdapter: (sourcesAdapter = new LocalStorageAdapter({
-      fileSystemFolder: "./db/uploads",
-      mode: "public",
-      adminServeBaseUrl: "static/source",
-      signingSecret: process.env.ADMINFORTH_SECRET, // secret used to generate presigned URLs
-    }), sourcesAdapter),
+    storageAdapter: sourceAdapter,
+    filePath: ({ originalExtension }) => `${randomUUID()}.${originalExtension}`,
   }),
   new UploadPlugin({
     pathColumnName: 'apartment_image',
@@ -469,12 +477,17 @@ plugins: [
       fileSystemFolder: "./db/uploads",
       mode: "public",
       adminServeBaseUrl: "static/source",
-      signingSecret: process.env.ADMINFORTH_SECRET, // secret used to generate presigned URLs
+      signingSecret: process.env.ADMINFORTH_SECRET as string, // secret used to generate presigned URLs
     }),
+    filePath: ({ originalExtension }) => `${randomUUID()}.${originalExtension}`,
     generation: {
-      attachFiles: ({ record }) => {
+      adapter: new ImageGenerationAdapterOpenAI({
+        openAiApiKey: process.env.OPENAI_API_KEY as string,
+        model: 'gpt-image-2.6-flare',
+      }),
+      attachFiles: async ({ record }) => {
         // get picture stored in apartment_source column as data-URL
-        return [sourceAdapter.getKeyAsDataURL(record.apartment_source)];
+        return [await sourceAdapter.getKeyAsDataURL(record.apartment_source)];
       },
       generationPrompt: "Remove text from the image",
       countToGenerate: 3,
@@ -484,7 +497,7 @@ plugins: [
 ]
 ```
 
-With thus setup you can upload image to `apartment_source` column, save entity and then generate new image by clicking on `Generate` button in the `apartment_image` to remove any text from the image.
+With this setup you can upload image to `apartment_source` column, save entity and then generate new image by clicking on `Generate` button in the `apartment_image` to remove any text from the image.
 
 
 ### Rate limits
@@ -500,8 +513,9 @@ new UploadPlugin({
     rateLimit: {
       limit: '5/12h', // up to 5 times per 12 hour 
       errorMessage: 'You exhausted your image generation limit 5 times per 12 hours, please try again later',
-    }
-      ...
+    },
+    ...
+  },
 });
 ```
 
@@ -513,10 +527,10 @@ You can set the maximum width for the preview image in the `./resources/apartmen
   ...
   new UploadPlugin({
     storageAdapter: new AdminForthAdapterS3Storage({
-        bucket: process.env.AWS_BUCKET_NAME,
-        region: process.env.AWS_REGION,
-        accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+        bucket: process.env.AWS_BUCKET_NAME as string,
+        region: process.env.AWS_REGION as string,
+        accessKeyId: process.env.AWS_ACCESS_KEY_ID as string,
+        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY as string,
         s3ACL: "public-read",
     }),
     pathColumnName: 'apartment_image',
@@ -609,9 +623,9 @@ plugins: [
       //diff-add
     storageAdapter: new AdminForthAdapterS3Storage({
       //diff-add
-      bucket: process.env.AWS_BUCKET_NAME,
+      bucket: process.env.AWS_BUCKET_NAME as string,
       //diff-add
-      region: process.env.AWS_REGION,
+      region: process.env.AWS_REGION as string,
       //diff-add
       accessKeyId: process.env.AWS_ACCESS_KEY_ID as string,
       //diff-add
@@ -668,7 +682,7 @@ And finally add this callback:
     //diff-add
     avatarUrl: async (adminUser)=>{
       //diff-add
-      const plugin = admin.getPluginsByClassName('UploadPlugin').find(p => p.pluginOptions.pathColumnName === 'avatar') as any; 
+      const plugin = admin.getPluginsByClassName<any>('UploadPlugin').find(p => p.pluginOptions.pathColumnName === 'avatar');
       //diff-add
       if (!plugin) {
         //diff-add

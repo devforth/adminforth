@@ -533,7 +533,7 @@ If your field has absolute URLs as text strings you can use `URLs` renderer to r
 
 ### Relative Time
 
-To format your date fields to display the elapsed time, you can utilize the RelativeTime renderer. Empty or invalid values render as an empty cell.
+To format your date fields to display the elapsed time, you can utilize the RelativeTime renderer. Empty or invalid values render as an empty cell. The text is in English in every language of the panel. The tooltip shows the date and time in the `datesFormat` and `timeFormat` of your `customization` config.
  
 ```ts title='./resources/anyResource.ts'
   columns: [

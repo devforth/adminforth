@@ -115,7 +115,7 @@ Then register the resource in `index.ts`:
 
 ```ts title="./index.ts"
 //diff-add
-import adminUserExternalIdentitiesResource from "./resources/adminUserExternalIdentities";
+import adminUserExternalIdentitiesResource from "./resources/adminUserExternalIdentities.js";
 
 
 ... new AdminForth({
@@ -289,9 +289,9 @@ plugins: [
   new OAuthPlugin({
     adapters: [
       ...
-      new AdminForthAdapte# OAuth AuthenticationrFacebookOauth2({
-        clientID: process.env.FACEBOOK_CLIENT_ID,
-        clientSecret: process.env.FACEBOOK_CLIENT_SECRET,
+      new AdminForthAdapterFacebookOauth2({
+        clientID: process.env.FACEBOOK_CLIENT_ID as string,
+        clientSecret: process.env.FACEBOOK_CLIENT_SECRET as string,
       }),
     ],
   }),
@@ -329,8 +329,8 @@ plugins: [
     adapters: [
       ...
       new AdminForthAdapterGithubOauth2({
-        clientID: process.env.GITHUB_CLIENT_ID,
-        clientSecret: process.env.GITHUB_CLIENT_SECRET,
+        clientID: process.env.GITHUB_CLIENT_ID as string,
+        clientSecret: process.env.GITHUB_CLIENT_SECRET as string,
       }),
     ],
   }),
@@ -418,10 +418,10 @@ plugins: [
       ...
       new AdminForthAdapterKeycloakOauth2({
           name: "Keycloak",
-          clientID: process.env.KEYCLOAK_CLIENT_ID,
-          clientSecret: process.env.KEYCLOAK_CLIENT_SECRET,
-          keycloakUrl: process.env.KEYCLOAK_URL,
-          realm: process.env.KEYCLOAK_REALM,
+          clientID: process.env.KEYCLOAK_CLIENT_ID as string,
+          clientSecret: process.env.KEYCLOAK_CLIENT_SECRET as string,
+          keycloakUrl: process.env.KEYCLOAK_URL as string,
+          realm: process.env.KEYCLOAK_REALM as string,
           useOpenIdConnect: true,
       }),
     ],
@@ -463,8 +463,8 @@ plugins: [
     adapters: [
       ...
       new AdminForthAdapterMicrosoftOauth2({
-        clientID: process.env.MICROSOFT_CLIENT_ID,
-        clientSecret: process.env.MICROSOFT_CLIENT_SECRET,
+        clientID: process.env.MICROSOFT_CLIENT_ID as string,
+        clientSecret: process.env.MICROSOFT_CLIENT_SECRET as string,
         useOpenIdConnect: true,
       }),
     ],
@@ -502,8 +502,9 @@ plugins: [
     adapters: [
       ...
       new AdminForthAdapterTwitchOauth2({
-        clientID: process.env.TWITCH_CLIENT_ID,
-        clientSecret: process.env.TWITCH_CLIENT_SECRET,
+        clientID: process.env.TWITCH_CLIENT_ID as string,
+        clientSecret: process.env.TWITCH_CLIENT_SECRET as string,
+        redirectUri: 'https://example.com/oauth/callback',
       }),
     ],
   }),
@@ -698,9 +699,9 @@ plugins: [
       //diff-add
     storageAdapter: new AdminForthAdapterS3Storage({
       //diff-add
-      bucket: process.env.AWS_BUCKET_NAME,
+      bucket: process.env.AWS_BUCKET_NAME as string,
       //diff-add
-      region: process.env.AWS_REGION,
+      region: process.env.AWS_REGION as string,
       //diff-add
       accessKeyId: process.env.AWS_ACCESS_KEY_ID as string,
       //diff-add
@@ -785,7 +786,7 @@ And finally add this callback:
     //diff-add
     avatarUrl: async (adminUser)=>{
       //diff-add
-      const plugin = admin.getPluginsByClassName('UploadPlugin').find(p => p.pluginOptions.pathColumnName === 'avatar') as any; 
+      const plugin = admin.getPluginsByClassName<any>('UploadPlugin').find(p => p.pluginOptions.pathColumnName === 'avatar');
       //diff-add
       if (!plugin) {
         //diff-add
