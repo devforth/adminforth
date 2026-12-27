@@ -8,7 +8,7 @@
       <div
         class="bg-lightPrimary dark:bg-darkPrimary h-1.5 rounded-full transition-all duration-300 ease-in-out"
         :class="{ 'progress-bar': showAnimation, [`h-${props.height}`]: props.height }"
-        :style="{ width: `${percentage}%` }"
+        :style="{ width: `${Math.min(100, Math.max(0, percentage))}%` }"
       ></div>
     </div>
     <div v-if="showValues || showProgress" class="flex justify-between mt-2">
@@ -51,7 +51,8 @@ const props = withDefaults(defineProps<Props>(), {
 const percentage = computed((): number => {
   const min = props.minValue
   const max = props.maxValue
-  return Math.floor(((props.currentValue - min) / (max - min)) * 1000) / 10
+  const percent = Math.floor(((props.currentValue - min) / (max - min)) * 1000) / 10
+  return Number.isFinite(percent) ? percent : 0
 })
 
 const progressText = computed((): string => {

@@ -5,7 +5,7 @@
       v-for="c in coreStore?.resourceOptions?.pageInjections?.create?.beforeBreadcrumbs as AdminForthComponentDeclaration[] || []"
       :is="getCustomComponent(formatComponent(c))"
       :meta="(c as AdminForthComponentDeclarationFull).meta"
-      :record="coreStore.record"
+      :record="{}"
       :resource="coreStore.resource"
       :adminUser="coreStore.adminUser"
     />
@@ -39,7 +39,7 @@
       v-for="c in coreStore?.resourceOptions?.pageInjections?.create?.afterBreadcrumbs as AdminForthComponentDeclaration[] || []"
       :is="getCustomComponent(formatComponent(c))"
       :meta="(c as AdminForthComponentDeclarationFull).meta"
-      :record="coreStore.record"
+      :record="{}"
       :resource="coreStore.resource"
       :adminUser="coreStore.adminUser"
     />
@@ -64,7 +64,7 @@
       v-for="c in coreStore?.resourceOptions?.pageInjections?.create?.bottom as AdminForthComponentDeclaration[] || []"
       :is="getCustomComponent(formatComponent(c))"
       :meta="(c as AdminForthComponentDeclarationFull).meta"
-      :record="coreStore.record"
+      :record="{}"
       :resource="coreStore.resource"
       :adminUser="coreStore.adminUser"
     />
@@ -192,6 +192,11 @@ async function saveRecord() {
   );
   if (!interceptorsResult) return;
 
+  if (!interceptorsResult.ok) {
+    saving.value = false;
+    if (interceptorsResult.error) showErrorTost(interceptorsResult.error);
+    return;
+  }
   const interceptorConfirmationResult = (interceptorsResult.extra as Record<string, any>)?.confirmationResult;
   const response = await callAdminForthApi({
     method: 'POST',

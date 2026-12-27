@@ -300,7 +300,9 @@ const title = computed(() => {
     firstParam = null;
   }
   const resourceTitle = coreStore.resourceById[route.params?.resourceId as string]?.label || (firstParam ? humanizeSnake(firstParam as string) : null);
-  return `${coreStore.config?.title || coreStore.config?.brandName || 'Adminforth'} | ${ resourceTitle || route.meta.title || ' '}`;
+  // the route of a custom page is named by its path, which is also its title when the config has none
+  const configTitle = firstParam && String(route.name).startsWith('/') && route.name !== `/${route.meta.title}` ? `${route.meta.title} | ` : '';
+  return `${coreStore.config?.title || coreStore.config?.brandName || 'Adminforth'} | ${configTitle}${ resourceTitle || route.meta.title || ' '}`;
 });
 
 const appPaddingRight = ref(0);

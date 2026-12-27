@@ -286,9 +286,8 @@ watch(() => props.resource.columns, async (newColumns) => {
               path: '/get_resource_foreign_data',
               body: { resourceId: router.currentRoute.value.params.resourceId, column: column.name, limit: 1, offset: 0, currentValue: currentFkValue },
             });
-            if (result?.items?.length) {
-              columnOptions.value[column.name].unshift(...result.items);
-            }
+            // the target record can be deleted, then the select shows the stored id
+            columnOptions.value[column.name].unshift(...(result?.items?.length ? result.items : [{ value: currentFkValue, label: String(currentFkValue) }]));
           }
         }
       }

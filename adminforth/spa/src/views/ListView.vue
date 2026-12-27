@@ -432,6 +432,7 @@ function filtersToQuery(filters: FilterParams[]) {
 }
 
 let listAutorefresher: any = null;
+let isUnmounted = false;
 
 function clearAutoRefresher() {
   if (listAutorefresher) {
@@ -445,6 +446,10 @@ async function init() {
   await coreStore.fetchResourceFull({
     resourceId: route.params.resourceId as string
   });
+  // the user can leave the list before the answer, the address and the filters then belong to another page
+  if (isUnmounted || !coreStore.resource) {
+    return;
+  }
 
   // defaults go through the URL like any other filters; awaited so later setQuery calls merge with them
   const defaultFilters = coreStore.resource!.options?.defaultFilters;
@@ -557,6 +562,7 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
+  isUnmounted = true;
   clearAutoRefresher();
 });
 

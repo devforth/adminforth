@@ -221,11 +221,12 @@ async function saveRecord() {
     if (!coreStore.resource) return;
       const column = coreStore.resource.columns.find((c) => c.name === key);
 
-    if (column?.foreignResource) {
+    // the form shows null in a list column as an empty list
+    if (column?.foreignResource || column?.isArray?.enabled) {
       columnIsUpdated = JSON.stringify(record.value[key] ?? []) !== JSON.stringify(editableRecord.value[key] ?? []);
     }
 
-    if (columnIsUpdated) {
+    if (columnIsUpdated && !column?.editReadonly) {
       updates[key] = record.value[key];
     }
   }
