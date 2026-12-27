@@ -238,7 +238,7 @@ Now create file `CustomLoginHeader.vue` in the `custom` folder of your project:
 ### Reacting to rejected login attempts
 
 Components injected into `underInputs` and `underLoginButton` get a `failedLoginAttempts` prop, which is incremented every time
-the login endpoint answers with an error. Use it when your injection has to be refreshed for the next attempt, e.g. a captcha widget
+the login endpoint answers with an error or the user presses Enter in the password field while an injection keeps the login button disabled. Use it when your injection has to be refreshed for the next attempt, e.g. a captcha widget
 has to issue a new token. Such injections can also disable the login button until they are ready, by emitting `update:disableLoginButton`:
 
 ```html title="./custom/CustomLoginFooter.vue"

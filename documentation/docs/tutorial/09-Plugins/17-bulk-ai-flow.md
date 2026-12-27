@@ -286,7 +286,7 @@ new BulkAiFlowPlugin({
     if (!record.user_photo) {
       return [];
     }
-    return [`https://bulk-ai-flow-playground.s3.eu-north-1.amazonaws.com/${record.users_photo}`];
+    return [`https://bulk-ai-flow-playground.s3.eu-north-1.amazonaws.com/${record.user_photo}`];
   },
   generateImages: {
     users_avatar: {

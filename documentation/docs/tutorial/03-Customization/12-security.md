@@ -390,7 +390,7 @@ export const admin = new AdminForth({
       async ({ pk, sessionId, expiresInSeconds, adminforth, extra }) => {
         await sessionsStore.set(
           `${pk}:${sessionId}`,
-          JSON.stringify({ ip: adminforth.auth.getClientIp(extra.headers), loggedInAt: new Date().toISOString() }),
+          JSON.stringify({ ip: extra && adminforth.auth.getClientIp(extra.headers), loggedInAt: new Date().toISOString() }),
           expiresInSeconds,
         );
       }
@@ -415,7 +415,7 @@ export const admin = new AdminForth({
 `sessionId` is the same value which is put into auth JWT, so it is available as `adminUser.sessionId` on every request
 done with this session. Requests without a login in the browser have no `adminUser.sessionId`: agents connected with the
 [MCP plugin](/docs/tutorial/Plugins/mcp/) and users who write to a chat bot of the [agent plugin](/docs/tutorial/Plugins/agent/).
-Let them pass here and stop them in another place: revoke the agent in **MCP Settings**, delete the connected account of a chat user.
+Let them pass here and stop them in another place: revoke the agent in **Settings › MCP**, delete the connected account of a chat user.
 
 Error thrown from the hook is not caught and aborts response of the login request, so login fails loudly when the session
 can't be stored.
@@ -432,7 +432,8 @@ export const admin = new AdminForth({
   auth: {
     beforeLogout: [
       async ({ adminUser, adminforth, extra }) => {
-        await revokeExternalSession(adminUser.sessionId);
+        // null when the session had already expired
+        if (adminUser) await revokeExternalSession(adminUser.sessionId);
       }
     ]
   }

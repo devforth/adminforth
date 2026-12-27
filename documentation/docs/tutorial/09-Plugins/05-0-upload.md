@@ -428,7 +428,7 @@ generation: {
 
   attachFiles: ({ record, adminUser }: { record: any; adminUser: AdminUser }) => {
     // attach apartment source image to generation, image should be public
-    return [`https://tmpbucket-adminforth.s3.eu-central-1.amazonaws.com/${record.apartment_source}`];
+    return record.apartment_source ? [`https://tmpbucket-adminforth.s3.eu-central-1.amazonaws.com/${record.apartment_source}`] : [];
   },
   generationPrompt: "Remove text from the image",
   countToGenerate: 3,
@@ -437,7 +437,7 @@ generation: {
 ```
 
 `attachFiles` function can return an array of URLs to images which will be used as input for image generation. 
-URLs can be absolute HTTP URLs (should be public in this case) or data-URLs (`data:image/png;base64,<base64 content of image>`).
+URLs can be absolute HTTP URLs (should be public in this case) or data-URLs (`data:image/png;base64,<base64 content of image>`). Return an empty array when the record has no image to attach.
 
 For example you can use `getKeyAsDataURL` function from any storage adapter to get image as data-URL:
 
@@ -487,7 +487,7 @@ plugins: [
       }),
       attachFiles: async ({ record }) => {
         // get picture stored in apartment_source column as data-URL
-        return [await sourceAdapter.getKeyAsDataURL(record.apartment_source)];
+        return record.apartment_source ? [await sourceAdapter.getKeyAsDataURL(record.apartment_source)] : [];
       },
       generationPrompt: "Remove text from the image",
       countToGenerate: 3,

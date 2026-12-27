@@ -50,6 +50,7 @@ Add modules:
 ```bash
 cd ai-blog
 npm i @adminforth/upload @adminforth/storage-adapter-amazon-s3 @adminforth/rich-editor @adminforth/text-complete @adminforth/image-generation-adapter-openai @adminforth/completion-adapter-openai-responses slugify http-proxy
+npm i -D @types/http-proxy
 ```
 
 
@@ -318,7 +319,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   app.use((req, res, next) => {
     if (!req.url.startsWith('/admin')) {
       const proxy = httpProxy.createProxyServer();
-      proxy.on('error', function (err, req, res) {
+      proxy.on('error', function (err: Error) {
         res.send(`No response from Nuxt at http://localhost:3000, did you start it? ${err}`)
       });
       proxy.web(req, res, { target: 'http://localhost:3000' });

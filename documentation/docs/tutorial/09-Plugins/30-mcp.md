@@ -136,7 +136,7 @@ If `baseUrl` is configured, it appears before `/adminapi/v1/mcp`.
 
 ## Connecting an agent
 
-The plugin adds **MCP Settings** under the user profile. **Connect agent** opens a dialog with a tab per client:
+The plugin adds the page **Settings › MCP** to the user menu. **Connect agent** opens a dialog with a tab per client:
 
 - **Claude Code** – `claude mcp add --transport http <name> <url>`, then `/mcp` in Claude Code to sign in;
 - **Codex** – `codex mcp add <name> --url <url>`; Codex opens the browser to sign in, or run `codex mcp login <name>`;
@@ -146,7 +146,7 @@ The plugin adds **MCP Settings** under the user profile. **Connect agent** opens
 
 ## OAuth sign-in
 
-When an agent calls the MCP endpoint without a token, the server answers `401` with a `WWW-Authenticate` header that leads the agent to the OAuth metadata. The agent then opens the browser on the consent page `/mcp-authorize`. If the user is not logged in, AdminForth shows its login page first, including two-factor authentication if it is enabled, and returns to the consent page. The consent page shows which client asks to connect, and the user chooses its access with the **Read only** checkbox, see [Read-only mode](#read-only-mode). After the user clicks **Allow full access** or **Allow read-only access**, the agent gets an access token and a refresh token and the connection appears in **MCP Settings** under the client's name.
+When an agent calls the MCP endpoint without a token, the server answers `401` with a `WWW-Authenticate` header that leads the agent to the OAuth metadata. The agent then opens the browser on the consent page `/mcp-authorize`. If the user is not logged in, AdminForth shows its login page first, including two-factor authentication if it is enabled, and returns to the consent page. The consent page shows which client asks to connect, and the user chooses its access with the **Read only** checkbox, see [Read-only mode](#read-only-mode). After the user clicks **Allow full access** or **Allow read-only access**, the agent gets an access token and a refresh token and the connection appears in **Settings › MCP** under the client's name.
 
 The plugin is an OAuth 2.1 authorization server for public clients:
 
@@ -184,7 +184,7 @@ The dialog shows the MCP URL, the header value and a short setup prompt for the 
 
 1. Create the table and the resource from [MCP connections table](#mcp-connections-table), including `oauth_client_id`, and run the migration.
 2. Set `oauthClientIdField: 'oauth_client_id'` in `authSecretResource` and `adminPanelOrigin` to the address you open the admin panel at, for example `http://localhost:3500`. OAuth works over plain `http` on `localhost`.
-3. Open **MCP Settings → Connect agent**, copy the command from the **Claude Code** or **Codex** tab and run it, then sign in in the browser. The agent's callback goes to `http://localhost:<random port>/callback` on your computer.
+3. Open **Settings › MCP → Connect agent**, copy the command from the **Claude Code** or **Codex** tab and run it, then sign in in the browser. The agent's callback goes to `http://localhost:<random port>/callback` on your computer.
 
 The server fetches the metadata documents of Claude Code and Codex from `claude.ai` and `chatgpt.com`, so it needs outbound internet access.
 
@@ -328,9 +328,9 @@ A tool call fails, `isError: true`, when its endpoint answers with an HTTP statu
 
 ## Read-only mode
 
-A read-only connection lets an agent only read data. **Read only** is unchecked by default when you create an auth secret in **MCP Settings** and on the consent page when you connect an agent with OAuth sign-in. The mode is stored in `read_only`. Users switch it for each of their connections with the **Read only** toggle in **MCP Settings**. Turning it off asks for a confirmation, and the agent has to reconnect to get the tools that change data.
+A read-only connection lets an agent only read data. **Read only** is unchecked by default when you create an auth secret in **Settings › MCP** and on the consent page when you connect an agent with OAuth sign-in. The mode is stored in `read_only`. Users switch it for each of their connections with the **Read only** toggle in **Settings › MCP**. Turning it off asks for a confirmation, and the agent has to reconnect to get the tools that change data.
 
-To make every connection read-only, set `readOnly: true` in the plugin options. The **Read only** checkbox then stays checked and locked, the consent page says that agents can only read data and offers only **Allow read-only access**, and new auth secrets and OAuth connections are stored as read-only, so they stay read-only after you remove the option until their users turn **Read only** off in **MCP Settings**:
+To make every connection read-only, set `readOnly: true` in the plugin options. The **Read only** checkbox then stays checked and locked, the consent page says that agents can only read data and offers only **Allow read-only access**, and new auth secrets and OAuth connections are stored as read-only, so they stay read-only after you remove the option until their users turn **Read only** off in **Settings › MCP**:
 
 ```ts
 new AdminForthMcpPlugin({
@@ -339,7 +339,7 @@ new AdminForthMcpPlugin({
 }),
 ```
 
-To make only some users' connections read-only, pass a function of the user instead, as in [`allowedActions`](/docs/tutorial/Customization/limitingAccess/). It may be async. The function is called on every MCP request, so a user it starts returning `true` for loses write access from the next request. It also locks the **Read only** checkbox for that user in **MCP Settings** and on the consent page:
+To make only some users' connections read-only, pass a function of the user instead, as in [`allowedActions`](/docs/tutorial/Customization/limitingAccess/). It may be async. The function is called on every MCP request, so a user it starts returning `true` for loses write access from the next request. It also locks the **Read only** checkbox for that user in **Settings › MCP** and on the consent page:
 
 ```ts
 new AdminForthMcpPlugin({
@@ -352,7 +352,7 @@ A connection is read-only when either the option or its stored `read_only` value
 
 In read-only mode the server exposes only endpoints marked with `agent: { onlyReadsData: true }`, such as `get_resource`, `get_resource_data`, and `aggregate`. Creating, updating, and deleting records and running actions are not available. To make your own endpoint available in read-only mode, mark it with `onlyReadsData: true`.
 
-The server instructions tell the agent why it cannot change data, so it gives the user the right next step. For a connection the user made read-only, the agent tells them to turn off **Read only** for it in **MCP Settings** and reconnect. When the `readOnly` option makes the connection read-only, the agent says that only an administrator can allow changes. Rules and skills that only apply to changing data, such as the confirmation rule and `mutate-data`, are left out of read-only connections.
+The server instructions tell the agent why it cannot change data, so it gives the user the right next step. For a connection the user made read-only, the agent tells them to turn off **Read only** for it in **Settings › MCP** and reconnect. When the `readOnly` option makes the connection read-only, the agent says that only an administrator can allow changes. Rules and skills that only apply to changing data, such as the confirmation rule and `mutate-data`, are left out of read-only connections.
 
 ## Audit attribution
 
