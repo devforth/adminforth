@@ -2750,6 +2750,7 @@ export interface IWebSocketClient {
 export interface IWebSocketBroker {
   /**
    * `data` is the message, or a function which builds it for each receiving user, a null result skips the user.
+   * Both functions get null for a client that is not signed in.
    * Resolves to the number of connections the message was sent to.
    */
   publish: (topic: string, data: any, filterUsers?: (adminUser: AdminUser) => Promise<boolean>) => Promise<number>;

@@ -205,6 +205,7 @@ export default class SocketBroker implements IWebSocketBroker {
 
   /**
    * @param data the message, or a function which builds it for each receiving user, a null result skips the user
+   * @param filterUsers returns true for the users who get the message, its argument is null for a client that is not signed in
    */
   async publish(topic: string, data: any, filterUsers?: (adminUser: AdminUser) => Promise<boolean>): Promise<number> {
     // checkDeadClients drops a dead client from `clients` at once, but from topics only after its close completes
@@ -242,6 +243,8 @@ export default class SocketBroker implements IWebSocketBroker {
         afLogger.trace(`Sending data to socket ${topic} ${clientMessage}`);
         client.send(clientMessage);
         sent++;
+      }).catch((e) => {
+        afLogger.error(`Error in publish to websocket topic ${topic}, client ${client.id} is skipped: ${e}`);
       }))
     );
     return sent;

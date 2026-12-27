@@ -202,4 +202,21 @@ describe('publish delivery count', () => {
 
     expect(await f.broker.publish(TOPIC, {}, async () => false)).toBe(0);
   });
+
+  it('sends to the clients which the filter and data functions accept', async () => {
+    const f = fixture(async () => true);
+    await f.message('subscribe');
+    const bob = { ...f.client, id: 'bob', adminUser: { dbUser: { id: 'bob' } }, send: jest.fn() } as any;
+    f.broker.clients.set(bob.id, bob);
+    f.broker.topics.get(TOPIC)!.unshift(bob);
+    const onlyAlice = (user: any) => {
+      if (user.dbUser.id !== 'alice') throw new Error('unknown user');
+      return true;
+    };
+
+    expect(await f.broker.publish(TOPIC, { n: 1 }, async (user) => onlyAlice(user))).toBe(1);
+    expect(await f.broker.publish(TOPIC, async (user: any) => onlyAlice(user) && { n: user.dbUser.id })).toBe(1);
+    expect(f.sent.slice(1).map(({ data }) => data)).toEqual([{ n: 1 }, { n: 'alice' }]);
+    expect(bob.send).not.toHaveBeenCalled();
+  });
 });

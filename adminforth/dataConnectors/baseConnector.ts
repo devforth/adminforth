@@ -674,6 +674,10 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
             initialRecord: record, 
             adminUser
           });
+          // only a promise is awaited, so the functions of one record still run in one step when many records are created at once
+          if (typeof filledRecord[col.name]?.then === 'function') {
+            filledRecord[col.name] = await filledRecord[col.name];
+          }
         }
       }
       if (filledRecord[col.name] !== undefined) {

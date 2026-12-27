@@ -82,6 +82,16 @@ it('refuses an action when allowed answers with a text', async () => {
   expect((await call('/get_resource', { resourceId: 'items' })).resource.options.actions[0].allowed).toBe(false);
 });
 
+it('takes a boolean as allowed', async () => {
+  const action = { allowed: false, action: jest.fn(), bulkHandler: jest.fn() };
+  const call = setup({ visibleCount: 1, action });
+
+  expect(await call('/start_custom_action', { resourceId: 'items', actionId: 'act', recordId: 'item-1' })).toEqual({ error: 'Action "{actionId}" not allowed' });
+  expect(await call('/start_custom_bulk_action', { resourceId: 'items', actionId: 'act', recordIds: ['item-1'] })).toEqual({ error: 'Action "{actionId}" not allowed' });
+  expect(action.action).not.toHaveBeenCalled();
+  expect(action.bulkHandler).not.toHaveBeenCalled();
+});
+
 it('answers a failed action with an error', async () => {
   const call = setup({ visibleCount: 1, action: { action: async () => ({ ok: false, message: 'Card is expired' }) } });
 

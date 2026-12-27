@@ -110,8 +110,8 @@ export interface AdminUser {
    * Same for all requests done with one login, changes on next login.
    * Use it to track or revoke individual sessions, e.g. in {@link AdminForthConfig.auth.beforeLogout} hook.
    *
-   * Not defined for sessions which were issued before session ids were introduced, and for
-   * external users ({@link AdminUser.isExternalUser}).
+   * Not defined for sessions which were issued before session ids were introduced, for users of the
+   * MCP plugin and of chat surfaces of the agent plugin, and for external users ({@link AdminUser.isExternalUser}).
    */
   sessionId?: string,
 
@@ -852,12 +852,12 @@ export interface AdminForthResourceColumnInputCommon {
    * Defines whether column is array and what type of items it contains.
    * AdminForth will use this information to render proper input fields in the admin panel with control buttons to add and remove items.
    * If enabled, requires column type to be JSON.
-   * Cannot be used with masked columns, columns with foreignResource or primary key columns.
+   * Cannot be used with masked columns, primary key columns or a polymorphic foreignResource.
    */
   isArray?: {
     enabled: boolean,
     /**
-     * Type of items in array. Cannot be JSON or RICHTEXT.
+     * Type of items in array. Cannot be JSON.
      */
     itemType: AdminForthDataTypes,
     /**

@@ -94,11 +94,11 @@ class AdminForth implements IAdminForth {
     PASSWORD_VALIDATORS: {
       UP_LOW_NUM_SPECIAL: {
         regExp: '^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[!@#\\$%\\^&\\*\\(\\)\\-_=\\+\\[\\]\\{\\}\\|;:\',\\.<>\\/\\?]).+$',
-        message: 'Password must include at latin least one uppercase letter, one latin lowercase letter, one number, and one special character'
+        message: 'Password must include at least one latin uppercase letter, one latin lowercase letter, one number, and one special character'
       },
       UP_LOW_NUM: {
         regExp: '^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9]).+$',
-        message: 'Password must include at latin least one uppercase letter, one latin lowercase letter, and one number'
+        message: 'Password must include at least one latin uppercase letter, one latin lowercase letter, and one number'
       },
     },
     EMAIL_VALIDATOR: {
@@ -319,7 +319,7 @@ class AdminForth implements IAdminForth {
         if (pluginInstance.pluginsScope === 'global') {
           throw new Error(formatHugePluginError(`Please move plugin ${pluginInstance.constructor.name} instance to index.ts config.globalPlugins array.
             Details: Previously adminforth had only resource-level plugins. To keep project structure clean, in recent version of adminforth we introduced globalPlugins. 
-            Global plugins are installed on whole application and not only one resource (like agent, audit logs etc)
+            Global plugins are installed on whole application and not only one resource (like agent, user sessions etc)
           `));
         }
         allPluginInstances.push({pi: pluginInstance, resource});
@@ -826,6 +826,9 @@ class AdminForth implements IAdminForth {
 
     // remove virtual columns from record
     for (const column of resource.columns.filter((col) => col.virtual)) {
+      if (record[column.name] != null) {
+        recordWithVirtualColumns[column.name] = record[column.name];
+      }
       delete record[column.name];
     }
     const connector = this.connectors[resource.dataSource];
@@ -1123,6 +1126,8 @@ class AdminForth implements IAdminForth {
       if (typeof execAllowed === 'string') {
         return { ok: false, error: execAllowed };
       }
+    } else if (action.allowed === false) {
+      return { ok: false, error: `Action '${actionId}' not allowed` };
     }
 
       return await action.action({

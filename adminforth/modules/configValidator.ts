@@ -1095,7 +1095,9 @@ export default class ConfigValidator implements IConfigValidator {
       new URL(newConfig.baseUrl);
       errors.push(`⛔️ This url is absolute path: ${newConfig.baseUrl}, you have to use relative paths`);
     } catch {
-
+      if (newConfig.baseUrl && !newConfig.baseUrl.startsWith('/')) {
+        warnings.push(`baseUrl "${newConfig.baseUrl}" does not start with a slash, so the admin panel and its API answer 404. Use "/${newConfig.baseUrl.replace(/^[./]+|\/+$/g, '')}" everywhere you use this address`);
+      }
     }
 
     if (!newConfig.baseUrl.endsWith('/')) {
@@ -1334,6 +1336,12 @@ export default class ConfigValidator implements IConfigValidator {
       // a backendOnly function is rejected too: it can hide the key only for some users
       if (column.primaryKey && column.backendOnly) {
         throw new Error(`Resource "${resource.resourceId}" column "${column.name}" is a primary key and cannot be backendOnly`);
+      }
+
+      // the type may come from the database, so the check above could not see it
+      const inputType = column.isArray?.enabled ? column.isArray.itemType : column.type;
+      if ((column.inputPrefix || column.inputSuffix) && [AdminForthDataTypes.TEXT, AdminForthDataTypes.BOOLEAN, AdminForthDataTypes.DATETIME, AdminForthDataTypes.DATE, AdminForthDataTypes.TIME, AdminForthDataTypes.JSON].includes(inputType)) {
+        afLogger.warn(`Resource "${resource.resourceId}" column "${column.name}" has input${column.inputPrefix ? 'Prefix' : 'Suffix'} but the form does not show it for this column type: ${inputType}`);
       }
 
       // if db/user says column is required in boolean, expand

@@ -1081,7 +1081,11 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
           if (menuItem.badge) {
             if (typeof menuItem.badge === 'function') {
               badgeFunctions.push(async () => {
-                badges[menuItem.itemId] = await menuItem.badge(adminUser, adminforth);
+                const badge = await menuItem.badge(adminUser, adminforth) ?? null;
+                if (badge !== null && !['string', 'number'].includes(typeof badge)) {
+                  throw new Error(`Badge of menu item '${menuItem.label}' must be a string, a number or null, got ${typeof badge}`);
+                }
+                badges[menuItem.itemId] = badge;
               });
             } else {
               badges[menuItem.itemId] = menuItem.badge;
@@ -1653,7 +1657,9 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
                 const itemTargetDataMap = col.foreignResource.resourceId
                   ? targetDataMap
                   : targetDataMap[item[col.foreignResource.polymorphicOn]];
-                item[col.name] = itemTargetDataMap?.[item[col.name]] ?? (col.primaryKey ? { pk: item[col.name], label: item[col.name] } : undefined);
+                const id = item[col.name];
+                // the target record may be gone; a polymorphic type without a resource still gives nothing
+                item[col.name] = itemTargetDataMap?.[id] ?? (col.primaryKey || (itemTargetDataMap && id != null && id !== '') ? { pk: id, label: id } : undefined);
               }
             });
           })
@@ -2549,6 +2555,8 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
           if (typeof execAllowed === 'string') {
             return { error: execAllowed };
           }
+        } else if (action.allowed === false) {
+          return { error: await tr(`Action "{actionId}" not allowed`, 'errors', { actionId: action.name }) };
         }
 
         if (action.url) {
@@ -2620,6 +2628,8 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
           if (typeof execAllowed === 'string') {
             return { error: execAllowed };
           }
+        } else if (action.allowed === false) {
+          return { error: await tr(`Action "{actionId}" not allowed`, 'errors', { actionId: action.name }) };
         }
         const result = await action.bulkHandler({
           recordIds,

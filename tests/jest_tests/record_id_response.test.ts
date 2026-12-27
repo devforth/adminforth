@@ -20,9 +20,9 @@ const db = new DatabaseSync(dbPath);
 db.exec(`
   CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT NOT NULL, password_hash TEXT NOT NULL);
   CREATE TABLE numbered (id INTEGER PRIMARY KEY, title TEXT);
-  CREATE TABLE notes (numbered_id INTEGER PRIMARY KEY, related JSON);
+  CREATE TABLE notes (numbered_id INTEGER PRIMARY KEY, related JSON, owner_id INTEGER);
   INSERT INTO numbered VALUES (1, 'one');
-  INSERT INTO notes VALUES (1, '[1,99]');
+  INSERT INTO notes VALUES (1, '[1,99]', 98);
 `);
 db.close();
 
@@ -67,6 +67,7 @@ const app = new AdminForth({
       columns: [
         { name: 'numbered_id', primaryKey: true, foreignResource: { resourceId: 'numbered' } },
         { name: 'related', type: 'json', isArray: { enabled: true, itemType: 'integer' }, foreignResource: { resourceId: 'numbered' } },
+        { name: 'owner_id', foreignResource: { resourceId: 'numbered' } },
       ],
     },
   ],
@@ -119,4 +120,5 @@ it('lists plain ids when the primary key is a foreign key, and keeps an id whose
 
   expect(res.recordIds.map(String)).toEqual(['1']);
   expect(res.data[0].related.map((item: any) => String(item.pk))).toEqual(['1', '99']);
+  expect(res.data[0].owner_id).toEqual({ pk: 98, label: 98 });
 });

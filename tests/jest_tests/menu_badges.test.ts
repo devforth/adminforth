@@ -51,6 +51,8 @@ const app = new AdminForth({
     { label: 'Users', resourceId: 'users', itemId: 'shown', badge: async () => 1 },
     { label: 'Hidden', resourceId: 'users', itemId: 'hidden', badge: hiddenBadge, visible: () => false },
     { label: 'Empty', resourceId: 'users', itemId: 'empty', badge: async () => null },
+    { label: 'Nothing', resourceId: 'users', itemId: 'nothing', badge: (() => undefined) as any },
+    { label: 'Wrong', resourceId: 'users', itemId: 'wrong', badge: (() => true) as any },
   ],
 });
 await app.discoverDatabases();
@@ -67,11 +69,17 @@ afterAll(() => {
 
 describe('/get_menu_badges', () => {
   it('skips badges of menu items hidden from the user', async () => {
-    expect(await getBadges()).toEqual({ shown: 1, empty: null });
+    expect(await getBadges()).toEqual({ shown: 1, empty: null, nothing: null });
     expect(hiddenBadge).not.toHaveBeenCalled();
   });
 
   it('returns null for a badge whose callback returns null', async () => {
     expect(await getBadges()).toHaveProperty('empty', null);
+  });
+
+  it('returns null for a badge whose callback returns nothing and skips one of a wrong type', async () => {
+    const badges = await getBadges();
+    expect(badges).toHaveProperty('nothing', null);
+    expect(badges).not.toHaveProperty('wrong');
   });
 });
