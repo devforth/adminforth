@@ -69,7 +69,7 @@ It has only `create`, `update` and `delete`: read hooks scope and shape data for
 a user, so a system read is a plain read with the bare methods.
 A save hook can also stop a system write. On a resource protected by the CRUD
 approve plugin such a write waits for a reviewer or is refused, see
-[Writes from your own code](../09-Plugins/28-CRUD-approve.md#writes-from-your-own-code).
+[Writes from your own code](/docs/tutorial/Plugins/CRUDApprove/#writes-from-your-own-code).
 
 The bare methods are plain data access for internal bookkeeping: no permission
 checks, no column access rules, no hooks. Writes are still normalized; the

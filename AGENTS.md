@@ -23,6 +23,8 @@ Every plugin has at least one Docusaurus docs page, which should use the path `/
 
 Same for adapters, but with `/docs/tutorial/Adapters/<adapter-slug>/` path.
 
+Docs of a plugin are stored in `docs/` of its own repository, not here, see [plugins/AGENTS.md](plugins/AGENTS.md). Docs of adapters and connectors are stored in this repository.
+
 Page names in docusarus should be human readabale. We should not use `AuditLog` but instead we should have `Audit Log` via whitespace.
 
 

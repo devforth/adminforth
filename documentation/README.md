@@ -18,6 +18,8 @@ This command starts a local development server and opens up a browser window. Mo
 
 `start` and `build` first run `pnpm build:afcl`: it installs `../adminforth` dependencies and builds the live AFCL examples of the docs (`<AfclPreview>`, see `afcl-preview/`) into `static/afcl-preview`.
 
+Docs of plugins live in `docs/` of their repositories in `../plugins`. `start` and `build` copy them to `docs/tutorial/09-Plugins/<plugin>/`, `start` also copies every later change. Edit them in the plugin repository, not in the copy. Without the plugins the build fails with broken links, clone them with `pnpm pull-plugins` in `../dev-demo`.
+
 ### Build
 
 ```

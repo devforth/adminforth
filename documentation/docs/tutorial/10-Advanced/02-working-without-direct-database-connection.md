@@ -13,7 +13,7 @@ With this approach, AdminForth never connects to the database and never even kno
 Why do this?
 
 - Your API may enforce additional constraints or validation rules.
-- You can precisely log all operations using your own logging or audit systems. (The built-in [Audit Log](../09-Plugins/04-AuditLog.md) tracks data modifications only and does not log read operations.)
+- You can precisely log all operations using your own logging or audit systems. (The built-in [Audit Log](/docs/tutorial/Plugins/audit-log/) tracks data modifications only and does not log read operations.)
 - Your API may contain custom logic, such as distributed workflows or complex data-modification rules.
 
 To implement this, you need to extend the data connector class and implement a small set of methods responsible for data access and mutations.
