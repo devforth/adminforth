@@ -4,7 +4,7 @@ import OperationalResource from '../../adminforth/modules/operationalResource.js
 import UserScopedResource from '../../adminforth/modules/userScopedResource.js';
 import { cascadeChildrenDelete } from '../../adminforth/modules/utils.js';
 
-function setup(parentBeforeSave: () => Promise<{ ok: boolean; error?: string }>) {
+function setup(parentBeforeSave: (params: any) => Promise<{ ok: boolean; error?: string }>) {
   const events: string[] = [];
   let scopedDeleteCalls = 0;
   const parent = {
@@ -14,9 +14,9 @@ function setup(parentBeforeSave: () => Promise<{ ok: boolean; error?: string }>)
     options: { allowedActions: { delete: true } },
     hooks: {
       delete: {
-        beforeSave: [async () => {
+        beforeSave: [async (params: any) => {
           events.push('parent-before');
-          return parentBeforeSave();
+          return parentBeforeSave(params);
         }],
         afterSave: [async () => {
           events.push('parent-after');
@@ -94,8 +94,8 @@ function setup(parentBeforeSave: () => Promise<{ ok: boolean; error?: string }>)
     events,
     parent,
     scopedDeleteCalls: () => scopedDeleteCalls,
-    deleteChecked: (extra: any = { body: {} }) => deleteChecked.action({
-      selectedIds: ['p1'],
+    deleteChecked: (extra: any = { body: {} }, selectedIds = ['p1']) => deleteChecked.action({
+      selectedIds,
       adminUser: {} as any,
       extra,
     } as any),
@@ -152,6 +152,19 @@ describe('default bulk delete', () => {
     await expect(deleteChecked()).resolves.toMatchObject({ ok: false, error: 'after failed' });
     expect(events).toContain('parent-delete');
     expect(events).not.toContain('parent-after-second');
+  });
+
+  it('reports how many records were deleted and every reason when some are refused', async () => {
+    const reasons: Record<string, string> = { p2: 'paid', p3: 'locked', p4: 'paid' };
+    const { events, deleteChecked } = setup(async ({ recordId }) => (
+      reasons[recordId] ? { ok: false, error: reasons[recordId] } : { ok: true }
+    ));
+
+    await expect(deleteChecked(undefined, ['p1', 'p2', 'p3', 'p4'])).resolves.toEqual({
+      ok: false,
+      error: 'Deleted 1 of 4. Errors: paid; locked',
+    });
+    expect(events.filter((event) => event === 'parent-delete')).toHaveLength(1);
   });
 
   it('passes bulk request context to the row-scope hook using a list-shaped body', async () => {

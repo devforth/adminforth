@@ -272,7 +272,8 @@ export default class ConfigValidator implements IConfigValidator {
       dangerous: true,
       allowed: async ({ resource, adminUser, allowedActions }) => { return allowedActions.delete },
       action: async ({ selectedIds, adminUser, extra }) => {
-        let error = null;
+        const errors = new Set<string>();
+        let deletedCount = 0;
 
         await Promise.all(
           selectedIds.map(async (recordId) => {
@@ -287,16 +288,16 @@ export default class ConfigValidator implements IConfigValidator {
               if (!deleted) {
                 throw new Error(`Record with ${recordId} not found`);
               }
+              deletedCount++;
             } catch (e) {
-              if (!error) {
-                error = (e as Error).message;
-              }
+              errors.add((e as Error).message);
             }
           })
         );
 
-        if (error) {
-          return { error, ok: false };
+        if (errors.size) {
+          const error = [...errors].join('; ');
+          return { ok: false, error: selectedIds.length > 1 ? `Deleted ${deletedCount} of ${selectedIds.length}. Errors: ${error}` : error };
         }
         return { ok: true, successMessage: `${selectedIds.length} item${selectedIds.length > 1 ? 's' : ''} deleted` };
       }
