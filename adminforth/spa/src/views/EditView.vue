@@ -11,7 +11,7 @@
 
     <BreadcrumbsWithButtons>
       <!-- save and cancle -->
-      <Button @click="() => {cancelButtonClicked = true; $router.back()}"
+      <Button @click="() => {cancelButtonClicked = true; goBackOrToList()}"
         class="h-[2.125rem] px-3 text-lightEditViewButtonText dark:text-darkEditViewButtonText"
         variant="secondary"
       >
@@ -78,6 +78,7 @@ import ResourceForm from '@/components/ResourceForm.vue';
 import SingleSkeletLoader from '@/components/SingleSkeletLoader.vue';
 import { useCoreStore } from '@/stores/core';
 import { callAdminForthApi, getCustomComponent,checkAcessByAllowedActions, compareOldAndNewRecord, generateMessageHtmlForRecordChange, leaveGuardActiveClass, onBeforeRouteLeaveCreateEditViewGuard } from '@/utils';
+import { goBackOrToList } from '@/utils/navigation';
 import { IconSave } from '@iconify-prerendered/vue-lucide';
 import { computed, onMounted, onBeforeMount, ref, type Ref, nextTick, watch, onBeforeUnmount } from 'vue';
 import { useRoute, useRouter, onBeforeRouteLeave } from 'vue-router';

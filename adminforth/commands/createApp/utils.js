@@ -345,20 +345,6 @@ function generateDbUrlForPrisma(connectionString) {
   return connectionString.toString();
 }
 
-function generateDbUrlForPrismaProd(connectionString) {
-  if (!PRISMA_MIGRATION_DB_PROTOCOLS.includes(connectionString.protocol))
-    return null;
-  if (connectionString.protocol.startsWith('sqlite'))
-    return `file:/code/db/${connectionString.host}`;
-  return connectionString.toString();
-}
-
-function generateDbUrlForAfProd(connectionString) {
-  if (connectionString.protocol.startsWith('sqlite'))
-    return `sqlite:////code/db/${connectionString.host}`;
-  return connectionString.toString();
-}
-
 function initialChecks(options) {
   return [
     {
@@ -425,11 +411,9 @@ async function scaffoldProject(ctx, options, cwd) {
   await fse.ensureDir(projectDir);
 
   const connectionString = parseConnectionString(options.db);
-  const connectionStringProd = generateDbUrlForAfProd(connectionString);
 
   const provider = detectDbProvider(connectionString.protocol);
   const prismaDbUrl = generateDbUrlForPrisma(connectionString);
-  const prismaDbUrlProd = generateDbUrlForPrismaProd(connectionString);
 
 
   ctx.skipPrismaSetup = !options.includePrismaMigrations || !prismaDbUrl;
@@ -452,9 +436,7 @@ async function scaffoldProject(ctx, options, cwd) {
   // Write templated files
   await writeTemplateFiles(dirname, projectDir, options.useNpm, options.includePrismaMigrations, {
     dbUrl: connectionString.toString(),
-    dbUrlProd: connectionStringProd,
     prismaDbUrl,
-    prismaDbUrlProd,
     appName,
     provider,
     sqliteFile: connectionString.protocol.startsWith('sqlite') ? connectionString.toString().replace('sqlite://', '') : null,
@@ -481,12 +463,12 @@ function getPackageManagerTemplateData(useNpm) {
 export async function writeTemplateFiles(dirname, cwd, useNpm, includePrismaMigrations, options) {
   const {
     dbUrl, prismaDbUrl, appName, provider,
-    dbUrlProd, prismaDbUrlProd, sqliteFile
+    sqliteFile
    } = options;
   const packageManagerTemplateData = getPackageManagerTemplateData(useNpm);
   const adminforthVersion = await resolveAdminforthVersionRange();
   const resolvedPrismaDbUrl = includePrismaMigrations ? prismaDbUrl : null;
-  const resolvedPrismaDbUrlProd = includePrismaMigrations ? prismaDbUrlProd : null;
+  const isSqlite = provider === 'sqlite';
   const connectorProvider = providerToConnectorName(provider);
 
   // Build a list of files to generate
@@ -519,7 +501,7 @@ export async function writeTemplateFiles(dirname, cwd, useNpm, includePrismaMigr
     {
       src: '.env.prod.hbs',
       dest: '.env.prod',
-      data: { prismaDbUrlProd: resolvedPrismaDbUrlProd, dbUrlProd },
+      data: { prismaDbUrl: resolvedPrismaDbUrl, isSqlite },
     },
     {
       src: 'readme.md.hbs',
@@ -528,7 +510,7 @@ export async function writeTemplateFiles(dirname, cwd, useNpm, includePrismaMigr
         dbUrl,
         prismaDbUrl: resolvedPrismaDbUrl,
         appName,
-        sqliteFile,
+        isSqlite,
         // whenever Prisma migrations will not manage the schema (same rule as skipPrismaSetup in scaffoldProject),
         // the user has to create the adminuser table themselves
         adminUserTableInstructions: (!includePrismaMigrations || !prismaDbUrl) ? generateAdminUserTableInstructions(provider) : null,

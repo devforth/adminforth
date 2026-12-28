@@ -13,6 +13,7 @@ import { onBeforeRouteLeave } from 'vue-router';
 import { reconnect } from '@/websocket';
 import { ADMINFORTH_CLIENT_ID_HEADER, getAdminForthClientId } from './clientId';
 import { sessionSurvives401 } from './session';
+import { goBackOrToList } from './navigation';
 
 
 
@@ -285,7 +286,7 @@ export function checkAcessByAllowedActions(allowedActions:any, action:any ) {
   }
   if(allowedActions[action] === false) {
     console.warn(`Action ${action} is not allowed`);
-    router.back();
+    goBackOrToList();
   }
 }
 
