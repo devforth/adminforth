@@ -74,7 +74,7 @@ pnpm add @adminforth/connector-clickhouse
 pnpm add @adminforth/connector-mongo
 ```
 
-MongoDB has no table schema, so AdminForth can not discover the types. Set `type` on every column that is not `virtual`, also when an example in these docs leaves it out. The same is true for Qdrant.
+MongoDB has no table schema, so AdminForth can not discover the types. Set `type` on every column that is not `virtual`, also when an example in these docs leaves it out.
 
 ```ts title="./resources/apartments.ts"
 import { AdminForthDataTypes } from 'adminforth';
@@ -96,13 +96,6 @@ pnpm add @adminforth/connector-duckdb
 ```
 
 The datasource URL is `duckdb://` and the path of the file, for example `duckdb://./analytics.duckdb`. A file that does not exist is created. DuckDB lets only one process open the file, so run one instance of the app and close other programs that use it. `create-app` does not offer DuckDB, add it as a data source of an existing app.
-
-### Qdrant
-```bash
-pnpm add @adminforth/connector-qdrant
-```
-
-This connector is read only: records cannot be created, edited or deleted, so turn these actions off with [allowedActions](/docs/tutorial/Customization/limitingAccess/). Aggregates do not work either: `aggregate()` and the `aggregate` tool of the agent answer `getAggregateWithOriginalTypes() not implemented for this connector.`, and dashboard widgets that count or sum records show an error.
 
 ## How peer dependency loading works
 
