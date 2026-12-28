@@ -47,10 +47,11 @@ jobs:
           git config --global user.name "${{ github.actor }}"
           git config --global user.email "${{ github.actor }}@users.noreply.github.com"
 
-      - name: Install Task
-        uses: go-task/setup-task@v2
+      # the list of plugins is the one that dev-demo uses
       - name: Clone plugins
-        run: task --dir ../dev-demo pull_plugins
+        run: |
+          yq '.vars.PLUGINS[]' ../dev-demo/Taskfile.yaml \
+          | xargs -P 10 -I{} git clone -q --depth 1 https://github.com/devforth/{}.git ../plugins/{}
 
       # adminforth itself is needed too: the API pages are generated from its types, AFCL previews from its SPA
       - name: Install dependencies
