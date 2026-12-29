@@ -293,6 +293,15 @@ export interface IAdminForthDataSourceConnector {
 
   client: any;
 
+  /** True in a connector which builds its queries with `this.compileSqlFilter` or `this.walkFilter` when `strictFilters` is set. */
+  supportsStrictFilters?: boolean;
+
+  /** `strictFilters` of the data source, set by AdminForth. */
+  strictFilters?: boolean;
+
+  /** Protocol of the data source url, for example `postgresql`, set by AdminForth. */
+  databaseType?: string;
+
   /**
    * Function to setup client connection to database.
    * @param url URL to database. Examples: clickhouse://demo:demo@localhost:8125/demo
@@ -1410,6 +1419,16 @@ export type AdminForthDataSource = {
    *   require a manual restart. Kept only for backward compatibility.
    */
   connectionRecovery?: boolean,
+
+  /**
+   * Filters find the same records on every database.
+   *
+   * - `true`: the rules from the table "Filter operators" in the docs of the Data API.
+   * - `false` (default): filters work as before. AdminForth writes a warning for filters which find other records with the new rules.
+   *
+   * `true` will be the default in AdminForth v5.
+   */
+  strictFilters?: boolean,
 }
 
 type AdminForthPageDeclaration = {

@@ -34,6 +34,13 @@ dataSources: [
 
 This flag is currently honored by the PostgreSQL connector; other connectors rely on their driver's built-in recovery.
 
+### strictFilters
+
+`strictFilters: true` on a datasource makes the same filter find the same records on every database, see the rules in [Filter operators](./03-Customization/11-dataApi.md#filter-operators).
+
+- `false` (default) — filters work as before. AdminForth writes a warning to the log for each filter which finds other records with the new rules.
+- `true` — the new rules. It will be the default in AdminForth v5.
+
 ## resource
 
 A [Resource](/docs/api/Back/interfaces/AdminForthResource.md) is a AdminForth representation of a table or collection in database. One resource is one table in the database. Resource has `table` property which should be equal to the name of the table in the database.
