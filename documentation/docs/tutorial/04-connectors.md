@@ -163,3 +163,56 @@ Notes:
 If connector does not set `supportsCompositePrimaryKey`, AdminForth logs an error on startup when it meets a resource
 with composite primary key, but the app starts. Records of such resource can be listed, shown and created, but every
 update and delete in the admin panel and the Data API fails with an error, instead of silently changing wrong rows.
+
+## Strict filters in connectors
+
+With [strictFilters](./03-Customization/11-dataApi.md#filter-operators) on the data source AdminForth builds the condition itself, the connector only has the parts which differ between databases. A connector which does not set `supportsStrictFilters` can't be used with this option.
+
+```ts title="./connectors/adminforth-connector-postgres/index.ts"
+import { AdminForthBaseConnector, type SqlDialect } from 'adminforth';
+
+const dialect: SqlDialect = {
+  placeholder: (index) => `$${index + 1}`,
+  quoteIdentifier: (name) => `"${name.replaceAll('"', '""')}"`,
+  like: (field, pattern) => `${field}::text LIKE ${pattern()} ESCAPE '\\'`,
+  ilike: (field, pattern) => `${field}::text ILIKE ${pattern()} ESCAPE '\\'`,
+  // a list column (JSONB here) has at least one of the items
+  containsAny: (field, items, column, bind) => `${field} @> ANY (${bind(items.map((item) => JSON.stringify([item])))}::jsonb[])`,
+};
+
+export default class PostgresConnector extends AdminForthBaseConnector {
+  supportsStrictFilters = true;
+
+  whereClause(filters, resource) {
+    if (this.strictFilters) {
+      const { sql, params } = this.compileSqlFilter(filters, resource, dialect);
+      return { sql: `WHERE ${sql}`, params };
+    }
+    // the condition for filters without strictFilters
+  }
+}
+```
+
+* Always add the condition, also when the group has no filters: an empty `or` finds nothing.
+* `getCount` gets filters which are not checked yet. Call `this.validateAndNormalizeFilters(filters, resource)` there, throw its `error` when `ok` is false and use its `normalizedFilters`.
+* For a database without SQL use `this.walkFilter(filters, resource, handlers)`. It calls one handler for each kind of filter: `and`, `or`, `compare`, `compareFields`, `in`, `nin`, `like`, `ilike`, `isEmpty`, `isNotEmpty` and `rawSql` or `rawNoSql`.
+* A connector which extends an official one supports the option too, but `getFilterString` and `getFilterParams` are not called with it. Change the condition in `whereClauseAndValues`, on ClickHouse in `whereClause` and on MongoDB in `getFilterQuery`.
+
+`strictFilters` will be on by default in AdminForth v5, so add it to your own connectors before that.
+
+Test the connector on a real database. Create an empty table `filter_contract` first:
+
+```sql
+CREATE TABLE filter_contract (
+  id INTEGER PRIMARY KEY, name VARCHAR(100), note TEXT, qty INTEGER, price DOUBLE PRECISION,
+  active BOOLEAN, created_at TIMESTAMP, tags JSONB, nums JSONB
+)
+```
+
+```ts
+import { runFilterContract } from 'adminforth';
+
+const connector = new PostgresConnector();
+await connector.setupClient(process.env.TEST_DATABASE_URL);
+assert.deepEqual(await runFilterContract(connector), []);
+```

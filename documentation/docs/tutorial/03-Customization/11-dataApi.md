@@ -210,6 +210,58 @@ const users = await admin.resource('adminuser').list(
 
 > ☝️ On Postgres, MySQL, MongoDB, ClickHouse and DuckDB the value of a `DECIMAL` column is text, for example `'10.50'`, so that no digits are lost. Write `Number(record.price)` before you calculate with it, otherwise `+` joins the texts. A sum from `aggregate` can be text for such a column too.
 
+## Filter operators
+
+Until now each database answers some filters in its own way, for example `Filters.NOT_IN('status', ['hidden'])` skips records without a status on SQL databases and finds them on MongoDB. With `strictFilters: true` on the data source the same filter finds the same records on every database:
+
+```ts title="./index.ts"
+dataSources: [
+  {
+    id: 'maindb',
+    url: `${process.env.DATABASE_URL}`,
+    //diff-add
+    strictFilters: true,
+  },
+],
+```
+
+> ☝️ `strictFilters` is off by default in AdminForth v4, so filters of existing projects work as before. In v5 it will be on by default.
+
+The rules with `strictFilters`:
+
+| Operator | Helper | Finds |
+|---|---|---|
+| `eq` | `Filters.EQ` | Records with this value. With `null`: records without a value |
+| `ne` | `Filters.NEQ` | Records with another value and records without a value. With `null`: records with a value |
+| `gt`, `gte`, `lt`, `lte` | `Filters.GT`, `GTE`, `LT`, `LTE` | Records with a greater or smaller value, `gte` and `lte` also with the same value. With `null`: nothing |
+| `in` | `Filters.IN` | Records with one of the values. `null` in the list finds records without a value. An empty list finds nothing |
+| `nin` | `Filters.NOT_IN` | Records with none of the values and records without a value. `null` in the list is an error. An empty list finds all records |
+| `like`, `ilike` | `Filters.LIKE`, `ILIKE` | Records which contain the text as you typed it, `%` and `_` are no wildcards. `ilike` ignores letter case, `like` does not |
+| `isEmpty`, `isNotEmpty` | `Filters.IS_EMPTY`, `IS_NOT_EMPTY` | Records without a value (NULL), or with one. `''` and `[]` are values |
+| `and`, `or` | `Filters.AND`, `Filters.OR` | An empty `and` finds all records, but inside another group it is an error. An empty `or` finds nothing |
+
+- An empty string in a filter means `null`, except in columns with the type TEXT and as an item of a list column. `undefined` is an error.
+- In [list columns](./13-standardPagesTuning.md#filling-an-array-of-values) `in` and `nin` compare whole items: `'1'` is not `'10'` and not the number `1`. `eq` compares the whole list, `like` and `ilike` find a part of an item too.
+- With `rightField` instead of `value` two columns are compared: `Filters.GT_FIELD('updatedAt', 'createdAt')`. It works with `eq`, `ne`, `gt`, `gte`, `lt` and `lte` and finds records with a value in both columns, `ne` also those with a value in only one of them. Compare columns of the same type: `0.1` of a DECIMAL column is not equal to `0.1` of a FLOAT column on MongoDB.
+- `insecureRawSQL` is put in brackets, so `OR` in it can not turn off the filters next to it. On MongoDB it is an error, use `insecureRawNoSQL` there.
+- Whether `eq`, `ne`, `in` and `nin` see a difference between `a` and `A` or `e` and `é`, and the order for `gt`, `gte`, `lt` and `lte`, depends on the collation of the column. `like` and `ilike` always see the difference between `e` and `é`. On SQLite, and in Postgres columns with the C locale, `ilike` ignores the case of the letters a to z only.
+- `like` and `ilike` are made for text. In JSON, date, boolean and decimal columns the text depends on the database: SQL databases search the saved JSON with its quotes and commas, MongoDB finds nothing in objects, dates and lists of numbers.
+- The value has to fit the type of the column. With another value, for example a number for a text column or `1.5` for an integer column, the result depends on the database.
+- Give the value of a DATETIME column as `date.toISOString()`. SQLite compares the text of a DATETIME column, and a value without a time zone is UTC on some databases and local time on others.
+- Keep lists in JSON columns. In a TEXT column of Postgres only lists in the form in which AdminForth writes them are found. An Array column of ClickHouse can not be empty, so `isEmpty` finds nothing there.
+
+### Prepare a project for v5
+
+Without `strictFilters` AdminForth writes a warning to the log for each filter which will find other records in v5, once for each resource, column and kind of filter:
+
+```
+Filter on resource 'users', column 'status' will find other records in AdminForth v5, where strictFilters is on by default: NOT_IN finds records without a value too. To leave them out use Filters.AND(Filters.NOT_IN(...), Filters.IS_NOT_EMPTY('status'))
+```
+
+1. Update AdminForth and the connector, use the pages of your admin panel and change the filters from the warnings. Filters which people use on these pages can write such lines too, there is nothing to change for them.
+2. Look at filters which limit access or select records for payments and reports yourself. A warning appears only after such a filter has run.
+3. Set `strictFilters: true`. You can do it for one data source at a time.
+
 ## Using a raw SQL in queries.
 
 Rarely you might want to add condition for some exotic SQL but still want to keep the rest of API.

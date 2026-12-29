@@ -144,7 +144,7 @@ const sortItemExample = {
 
 const filterConditionSchema: AnySchemaObject = {
   title: 'AdminForthFilterCondition',
-  description: 'Single field comparison used in AdminForth filtering.',
+  description: 'Single field comparison used in AdminForth filtering. like and ilike find a part of the text, do not add % to it.',
   type: 'object',
   properties: {
     field: { type: 'string' },
@@ -1426,7 +1426,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
           'edit': 'show',
         }[source];
 
-        body.filters = hookFilters(body.filters);
+        body.filters = hookFilters(body.filters, resource, this.adminforth.connectors[resource.dataSource].strictFilters);
         for (const hook of listify(resource.hooks?.[hookSource]?.beforeDatasourceRequest as BeforeDataSourceRequestFunction[])) {
           const filterTools = filtersTools.get(body);
           body.filtersTools = filterTools;
@@ -1912,7 +1912,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
           }
         }
 
-        if (body.filters) body.filters = hookFilters(body.filters);
+        if (body.filters) body.filters = hookFilters(body.filters, resource, targetResources.every(({ dataSource }) => this.adminforth.connectors[dataSource].strictFilters));
         const responses = await Promise.all(
           targetResources.map(async (targetResource) => {
             for (const hook of listify(columnConfig.foreignResource.hooks?.dropdownList?.beforeDatasourceRequest as BeforeDataSourceRequestFunction[])) {
@@ -1954,7 +1954,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
                 normalizedFilters.subFilters = [filters];
               } else if (filters.subFilters) {
                 // assume filter is a AndOr filter
-                normalizedFilters.subFilters = filters.subFilters.length ? [filters] : [];
+                normalizedFilters.subFilters = hookFilters(filters, targetResource, this.adminforth.connectors[targetResource.dataSource].strictFilters);
               } else {
                 // wrong filter
                 throw new Error(`Wrong filter object value: ${JSON.stringify(filters)}`);
@@ -2157,7 +2157,8 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
           }
         }
 
-        if (!scope.subFilters.length) {
+        // with strictFilters an empty OR group finds nothing
+        if (!scope.subFilters.length && !(connector.strictFilters && scope.operator === AdminForthFilterOperators.OR)) {
           return await connector.getMinMaxForColumns({ resource, columns });
         }
         // connector min/max takes no filters, so a scoped range is read as the first row of each sort order

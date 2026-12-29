@@ -17,7 +17,7 @@ import type {
   UpdateResourceRecordResult,
 } from '../types/Back.js';
 import { Filters } from '../types/Back.js';
-import { ActionCheckSource, AllowedActionsEnum, type AdminUser } from '../types/Common.js';
+import { ActionCheckSource, AdminForthFilterOperators, AllowedActionsEnum, type AdminUser } from '../types/Common.js';
 import {
   columnsAggregatableError,
   filterColumnsReadableError,
@@ -30,6 +30,7 @@ import { consumeResourceAccessGrant, interpretResource, RESOURCE_ACCESS_GRANT } 
 import { filtersTools } from './filtersTools.js';
 import { rejectApiRawFilters } from './filterSecurity.js';
 import { hookResponseError, listify } from './utils.js';
+import { warnAboutStrictFilters } from '../dataConnectors/filters.js';
 import { resolvePolymorphicReferences } from './polymorphicReferences.js';
 import type OperationalResource from './operationalResource.js';
 
@@ -51,8 +52,16 @@ type GuardedOperation = keyof typeof OPERATION_ACCESS;
 
 export function hookFilters(
   filter: IAdminForthSingleFilter | IAdminForthAndOrFilter | Array<IAdminForthSingleFilter | IAdminForthAndOrFilter> | undefined,
+  resource: AdminForthResource,
+  strictFilters?: boolean,
 ): Array<IAdminForthSingleFilter | IAdminForthAndOrFilter> {
-  if (!filter || (filter as IAdminForthAndOrFilter).subFilters?.length === 0) {
+  // with strictFilters an empty OR group finds nothing
+  const group = filter as IAdminForthAndOrFilter;
+  if (!filter) {
+    return [];
+  }
+  if (group.subFilters?.length === 0 && !(strictFilters && group.operator === AdminForthFilterOperators.OR)) {
+    warnAboutStrictFilters(group, [], resource);
     return [];
   }
   // hooks push the row scope into query.filters, so they get a copy rather than the caller's array
@@ -215,7 +224,7 @@ export default class UserScopedResource implements IScopedOperationalResource {
       throw new Error(rawFilterError.error);
     }
 
-    const query = { filters: hookFilters(filter), limit: 1, offset: 0, sort: [] };
+    const query = { filters: hookFilters(filter, this.resourceConfig, this.dataConnector.strictFilters), limit: 1, offset: 0, sort: [] };
     await this.runReadHooks('show', 'beforeDatasourceRequest', query);
     const record = await this.data.get(query.filters);
     const records = record ? [record] : [];
@@ -260,7 +269,7 @@ export default class UserScopedResource implements IScopedOperationalResource {
       throw new Error(sortError);
     }
 
-    const query = { filters: hookFilters(filter), limit, offset, sort };
+    const query = { filters: hookFilters(filter, this.resourceConfig, this.dataConnector.strictFilters), limit, offset, sort };
     await this.runReadHooks('list', 'beforeDatasourceRequest', query);
     const data = await this.data.list(query.filters, query.limit, query.offset, query.sort, columns);
 
@@ -301,7 +310,7 @@ export default class UserScopedResource implements IScopedOperationalResource {
     // it too, or groupBy/min/max/sum report across every tenant. They run after the column check
     // above, so that check still sees the caller's own filters. The response hooks get the
     // aggregation rows, they can tell this call by query.aggregations.
-    const query = { filters: hookFilters(filter), aggregations, groupBy, limit: null, offset: 0, sort: [] };
+    const query = { filters: hookFilters(filter, this.resourceConfig, this.dataConnector.strictFilters), aggregations, groupBy, limit: null, offset: 0, sort: [] };
     await this.runReadHooks('list', 'beforeDatasourceRequest', query);
 
     const rows = await this.data.aggregate(query.filters, aggregations, groupBy);
@@ -329,7 +338,7 @@ export default class UserScopedResource implements IScopedOperationalResource {
     }
 
     // a count is a list the caller only learns the size of, so it is row-scoped the same way
-    const query = { filters: hookFilters(filter), limit: null, offset: 0, sort: [] };
+    const query = { filters: hookFilters(filter, this.resourceConfig, this.dataConnector.strictFilters), limit: null, offset: 0, sort: [] };
     await this.runReadHooks('list', 'beforeDatasourceRequest', query);
 
     return this.data.count(query.filters);
