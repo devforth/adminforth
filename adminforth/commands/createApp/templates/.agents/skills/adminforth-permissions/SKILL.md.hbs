@@ -14,7 +14,7 @@ user-invocable: true
 
 ## Permission Model
 
-- `allowedActions` is the real per-resource permission layer for `list`, `show`, `create`, `edit`, `delete`, and `filter`.
+- `allowedActions` is the real per-resource permission layer for `list`, `show`, `create`, `edit`, and `delete`. `filter` only shows or hides the Filter button.
 - `showIn[x]` is the real per-column and per-page-flow control for whether a field is accessible in a given UI flow.
 - Menu visibility is UX only. Hiding a resource from the menu does not block direct URL access or API access.
 - For per-record restrictions, use hooks that run before datasource access or before save and return `{ ok: false, error: 'message' }`.

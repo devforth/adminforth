@@ -12,7 +12,7 @@ import { computed, ref, onMounted } from 'vue';
 import Tooltip from '@/afcl/Tooltip.vue';
 import en from 'javascript-time-ago/locale/en';
 import TimeAgo from 'javascript-time-ago';
-import dayjs from 'dayjs';
+import { formatDateTime } from '@/utils';
 import { parseRelativeTimeValue } from './relativeTimeValue';
 
 
@@ -31,7 +31,7 @@ const relativeTime = computed(() => {
 
 const fullTime = computed(() => {
   const date = parseRelativeTimeValue(props.record[props.column.name]);
-  return date ? dayjs(date).format('DD MMM HH:mm') : '';
+  return formatDateTime(date);
 });
 
 onMounted(async () => {

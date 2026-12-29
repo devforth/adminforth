@@ -15,6 +15,10 @@ import { randomUUID } from "crypto";
 import dayjs from "dayjs";
 import { afLogger } from '../modules/logger.js';
 
+const INTEGER_STRING_RE = /^-?\d+$/;
+// MySQL, then SQLite and DuckDB; Postgres names the column in a field of the error
+const REFUSED_NULL = /Column '(.+?)' cannot be null|NOT NULL constraint failed: .+\."?([^"\n]+)/;
+
 type AdminForthFilterNode = IAdminForthSingleFilter | IAdminForthAndOrFilter;
 type AdminForthFilterInput = AdminForthFilterNode | AdminForthFilterNode[];
 type AggregateGroupByInput = IGroupByRule | IGroupByRule[] | undefined;
@@ -150,7 +154,8 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
           `Part '${value}' of record id is not a valid ${column.type} value for primary key column '${column.name}'`
         );
       }
-      return num;
+      // a JS number rounds long integers and decimals, validateAndSetFieldValue takes their exact text
+      return column.type === AdminForthDataTypes.DECIMAL || INTEGER_STRING_RE.test(value.trim()) ? value : num;
     }
     return value;
   }
@@ -518,7 +523,11 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
       if (value === "" || value === null) {
         return this.setFieldValue(field, null);
       }
-      value = typeof value === "string" && /^-?\d+$/.test(value.trim()) && Number.isSafeInteger(Number(value)) ? Number(value) : value;
+      if (typeof value === "string" && INTEGER_STRING_RE.test(value.trim())) {
+        const number = Number(value);
+        // past 2^53 a JS number rounds the integer, so the database gets the exact string
+        return this.setFieldValue(field, Number.isSafeInteger(number) ? number : value.trim());
+      }
       if (!Number.isFinite(value)) {
         throw new Error(`Value is not an integer. Field ${field.name} with type is ${field.type}, but got value: ${value} with type ${typeof value}`);
       }
@@ -531,13 +540,14 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
         return this.setFieldValue(field, null);
       }
 
-      if (typeof value !== "number" || !Number.isFinite(value)) {
+      const number = typeof value === "string" && value.trim() ? Number(value) : value;
+      if (typeof number !== "number" || !Number.isFinite(number)) {
         throw new Error(
           `Value is not a float. Field ${field.name} with type is ${field.type}, but got value: ${String(value)} with type ${typeof value}`
         );
       }
 
-      return this.setFieldValue(field, value);
+      return this.setFieldValue(field, number);
     }
 
     // Decimal
@@ -604,10 +614,8 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
       return this.setFieldValue(field, value);
     }
     
-    // JSON
-
-    // String
-    if (field.type === AdminForthDataTypes.STRING) {
+    // String, JSON, Date, Time
+    if ([AdminForthDataTypes.STRING, AdminForthDataTypes.JSON, AdminForthDataTypes.DATE, AdminForthDataTypes.TIME].includes(field.type)) {
       if (value === "" || value === null){
         return this.setFieldValue(field, null);
       }
@@ -625,6 +633,9 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
 
   async checkUnique(resource: AdminForthResource, column: AdminForthResourceColumn, value: any, record?: any): Promise<boolean> {
     afLogger.trace(`☝️🪲🪲🪲🪲 checkUnique||| ${column.name}, ${value}`);
+    if (value === undefined || value === null) {
+      return false; // SQL unique indexes accept many rows without a value
+    }
 
     const primaryKeyField = this.getPrimaryKey(resource);
     const existingRecord = await this.getData({
@@ -663,12 +674,23 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
             initialRecord: record, 
             adminUser
           });
+          // only a promise is awaited, so the functions of one record still run in one step when many records are created at once
+          if (typeof filledRecord[col.name]?.then === 'function') {
+            filledRecord[col.name] = await filledRecord[col.name];
+          }
         }
       }
       if (filledRecord[col.name] !== undefined) {
         // no sense to set value if it is not defined
         recordWithOriginalValues[col.name] = this.validateAndSetFieldValue(col, filledRecord[col.name]);
+      } else if (col.name in record && record[col.name] === undefined && (!col.primaryKey || col.type === AdminForthDataTypes.INTEGER)) {
+        recordWithOriginalValues[col.name] = null;
       }
+    }
+    const pk = this.getPrimaryKey(resource);
+    if (!isCompositePrimaryKey(resource) && recordWithOriginalValues[pk] === null && Object.keys(recordWithOriginalValues).length > 1
+      && resource.dataSourceColumns.find((c) => c.name === pk)?.type === AdminForthDataTypes.INTEGER) {
+      delete recordWithOriginalValues[pk];
     }
 
     let error: string | null = null;
@@ -688,7 +710,21 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
     }
 
     afLogger.trace(`🪲🆕 creating record, ${JSON.stringify(recordWithOriginalValues)}`);
-    let pkValue = await this.createRecordOriginalValues({ resource, record: recordWithOriginalValues });
+    let pkValue: string;
+    while (true) {
+      try {
+        pkValue = await this.createRecordOriginalValues({ resource, record: recordWithOriginalValues });
+        break;
+      } catch (e) {
+        // only after the database refuses the null: a trigger of the table may fill it
+        const name = e?.column ?? String(e?.message).match(REFUSED_NULL)?.slice(1).find(Boolean);
+        const col: any = resource.dataSourceColumns.find((c) => c.name === name);
+        if (!col || col.primaryKey || col.default == null || recordWithOriginalValues[name] !== null || Object.keys(recordWithOriginalValues).length < 2) {
+          throw e;
+        }
+        delete recordWithOriginalValues[name]; // the database default applies
+      }
+    }
     if (isCompositePrimaryKey(resource)) {
       // composite key is never auto generated, so all its columns must be filled by caller
       const missingPks = this.getPrimaryKeys(resource).filter((pk) => recordWithOriginalValues[pk] === undefined);
@@ -699,7 +735,7 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
         );
       }
       pkValue = encodeRecordId(resource, recordWithOriginalValues);
-    } else if (recordWithOriginalValues[this.getPrimaryKey(resource)] !== undefined) {
+    } else if (filledRecord[pk] !== undefined && recordWithOriginalValues[pk] !== undefined) {
       // some data sources always return some value for pk, even if it is was not auto generated
       // this check prevents wrong value from being used later in get request
       pkValue = recordWithOriginalValues[this.getPrimaryKey(resource)];

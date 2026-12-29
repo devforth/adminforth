@@ -45,6 +45,13 @@ export function formatDate(date: DateLike): string {
 }
 
 /**
+ * Formats a day without time, which comes as midnight UTC: in local time it would become the day before west of UTC.
+ */
+export function formatDay(date: DateLike): string {
+  return date && dayjs.utc(date).valueOf() % 86_400_000 === 0 ? dayjs.utc(date).format(getDatesFormat()) : formatDate(date);
+}
+
+/**
  * Formats standalone time value (e.g. "13:45:00") using format from customization settings.
  */
 export function formatTime(time: string | null | undefined): string {

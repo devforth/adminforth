@@ -12,6 +12,7 @@
         iconOnly
         class="text-text-secondary hover:text-text-strong"
         variant="secondary"
+        :aria-label="$t('Actions')"
       >
         <IconEllipsis aria-hidden="true" />
       </Button>

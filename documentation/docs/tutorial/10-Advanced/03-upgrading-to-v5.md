@@ -204,7 +204,7 @@ The default theme keeps the colors of v4, except for these elements:
 
 | Element | Theme | v4 | v5 |
 |---|---|---|---|
-| Text of the sidebar announcement | both | gray `#3f3f46`, hard to read on blue | `--on-primary` at 80%: white in the light theme, black in the dark one |
+| Text of the sidebar announcement | both | white in the light theme, black in the dark one (gray before 4.30.6) | the same colors at 80% |
 | Lists in rendered markdown | dark | `#18181b`, almost invisible | light, readable |
 | Page size select under a list | dark | bluish: `#1f2937`, text `#9ca3af`, border `#4b5563` | neutral: `#151517`, text `#f4f4f5`, border `#3a3a41` |
 | Text of secondary buttons | dark | white at 80% | `#f4f4f5` |

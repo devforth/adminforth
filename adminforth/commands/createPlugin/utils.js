@@ -8,8 +8,9 @@ import { Listr } from 'listr2';
 import { fileURLToPath } from 'url';
 import { execa } from 'execa';
 import Handlebars from 'handlebars';
-import { resolveAdminforthVersionRange } from '../cli.js';
+import { getVersion, resolveAdminforthVersionRange } from '../cli.js';
 import { checkNodeVersion } from '../nodeVersion.js';
+import { toPascalCase } from '../utils.js';
 
 export function parseArgumentsIntoOptions(rawArgs) {
   const args = arg(
@@ -104,12 +105,13 @@ async function writeTemplateFiles(dirname, cwd, options) {
     {
       src: "package.json.hbs",
       dest: "package.json",
-      data: { pluginName, adminforthVersion },
+      data: { pluginName, adminforthVersion, cliVersion: getVersion() },
     },
     {
       src: "index.ts.hbs",
       dest: "index.ts",
-      data: {},
+      // a class name can't start with a digit or repeat the imported base class
+      data: { pluginName: toPascalCase(pluginName).replace(/^\d|^AdminForthPlugin$/, 'My$&') },
     },
     {
       src: ".gitignore.hbs",

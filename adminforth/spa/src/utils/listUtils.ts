@@ -95,19 +95,22 @@ export async function startBulkAction(actionId: string, resource: AdminForthReso
     }
   });
   bulkActionLoadingStates.value[actionId] = false;
-  if (data?.ok) {
-    checkboxes.value = [];
-    await getListInner();
-
-    if (data.successMessage) {
-      alert({
-        message: data.successMessage,
-        variant: 'success'
-      });
-    }
-
+  if (!data) {
+    return; // the request failed, callAdminForthApi showed the error
   }
-  if (data?.error) {
+  if (data.ok) {
+    checkboxes.value = [];
+  }
+  // after an error too: some of the records may be processed. getList unchecks the ones which are gone
+  await getListInner();
+
+  if (data.successMessage) {
+    alert({
+      message: data.successMessage,
+      variant: 'success'
+    });
+  }
+  if (data.error) {
     showErrorTost(data.error);
   }
 }

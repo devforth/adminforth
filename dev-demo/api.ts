@@ -6,7 +6,7 @@ import TwoFactorsAuthPlugin from "../plugins/adminforth-two-factors-auth/index.j
 import { levelDbAdapter, resourceAdapter, ramAdapter, s3StorageAdapter } from './utils.js';
 let isLifecycleSetupDone = false;
 if (!isLifecycleSetupDone) {
-  s3StorageAdapter.setupLifecycle();
+  s3StorageAdapter?.setupLifecycle();
   isLifecycleSetupDone = true;
 }
 

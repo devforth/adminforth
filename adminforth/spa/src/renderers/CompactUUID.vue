@@ -22,7 +22,8 @@ const { t } = useI18n();
 const { alert } = useAdminforth();
 const visualValue = computed(() => {
   // if lenght is more then 8, show only first 4 and last 4 characters, ... in the middle
-  const val = props.record[props.column.name];
+  const value = props.record[props.column.name];
+  const val = typeof value === 'number' ? String(value) : value;
   if (val && val.length > 8) {
     return `${val.substr(0, 4)}...${val.substr(val.length - 4)}`;
   }
@@ -36,7 +37,7 @@ const id = ref();
 function copyToCB() {
   navigator.clipboard.writeText(props.record[props.column.name]);
   alert({
-    message: t('ID copied to clipboard'),
+    message: props.column.primaryKey ? t('ID copied to clipboard') : t('Copied to clipboard'),
     variant: 'success',
   })
 }

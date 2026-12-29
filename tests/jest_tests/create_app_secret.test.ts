@@ -28,9 +28,7 @@ const { writeTemplateFiles } = await (async () => {
 const options = {
   appName: 'secret-demo',
   dbUrl: 'sqlite://.db.sqlite',
-  dbUrlProd: 'sqlite:///code/db/.db.sqlite',
   prismaDbUrl: null,
-  prismaDbUrlProd: null,
   provider: 'sqlite',
   nodeMajor: 22,
   sqliteFile: '.db.sqlite',

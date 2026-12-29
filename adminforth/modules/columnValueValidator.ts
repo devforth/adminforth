@@ -77,8 +77,8 @@ export async function runColumnValidators(
   for (const val of column.validation ?? []) {
     if (val.validator) {
       const result = await val.validator(value, record, adminforth);
-      if (typeof result === 'object' && result.isValid === false) {
-        return { isValid: false, message: result.message };
+      if (result === false || (typeof result === 'object' && result?.isValid === false)) {
+        return { isValid: false, message: result ? result.message : val.message };
       }
     }
   }

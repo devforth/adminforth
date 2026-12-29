@@ -110,8 +110,8 @@ export interface AdminUser {
    * Same for all requests done with one login, changes on next login.
    * Use it to track or revoke individual sessions, e.g. in {@link AdminForthConfig.auth.beforeLogout} hook.
    *
-   * Not defined for sessions which were issued before session ids were introduced, and for
-   * external users ({@link AdminUser.isExternalUser}).
+   * Not defined for sessions which were issued before session ids were introduced, for users of the
+   * MCP plugin and of chat surfaces of the agent plugin, and for external users ({@link AdminUser.isExternalUser}).
    */
   sessionId?: string,
 
@@ -480,7 +480,7 @@ export interface AdminForthResourceInputCommon {
        * 
        * defaultSort: {
        *   columnName: 'created_at',
-       *   direction: AdminForthSortDirections.ASC, 
+       *   direction: AdminForthSortDirections.asc, 
        * }
        * ```
        * 
@@ -852,12 +852,12 @@ export interface AdminForthResourceColumnInputCommon {
    * Defines whether column is array and what type of items it contains.
    * AdminForth will use this information to render proper input fields in the admin panel with control buttons to add and remove items.
    * If enabled, requires column type to be JSON.
-   * Cannot be used with masked columns, columns with foreignResource or primary key columns.
+   * Cannot be used with masked columns, primary key columns or a polymorphic foreignResource.
    */
   isArray?: {
     enabled: boolean,
     /**
-     * Type of items in array. Cannot be JSON or RICHTEXT.
+     * Type of items in array. Cannot be JSON.
      */
     itemType: AdminForthDataTypes,
     /**
@@ -937,7 +937,7 @@ export interface AdminForthResourceColumnInputCommon {
    * Example: if you want to show field only in create and edit pages, set it to
    * 
    * ```ts
-   * showIn: { create: true, edit: true }
+   * showIn: { all: false, create: true, edit: true }
    * ```
    * 
    * If you wish show only in list view, set it to:
@@ -987,7 +987,7 @@ export interface AdminForthResourceColumnInputCommon {
   /**
    * Whether AdminForth will request user to enter unique value during creating or editing record.
    * This option causes AdminForth to make a request to database to check if value is unique. 
-   * (Constraints are not used, so for large-tables performance make sure you have unique index in database if you set this option to true)
+   * (The check and the write are separate, so two requests at the same time can both pass: create a unique index in database, large tables also need it for performance)
    */
   isUnique?: boolean,
 

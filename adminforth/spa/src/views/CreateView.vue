@@ -5,14 +5,14 @@
       v-for="c in coreStore?.resourceOptions?.pageInjections?.create?.beforeBreadcrumbs as AdminForthComponentDeclaration[] || []"
       :is="getCustomComponent(formatComponent(c))"
       :meta="(c as AdminForthComponentDeclarationFull).meta"
-      :record="coreStore.record"
+      :record="{}"
       :resource="coreStore.resource"
       :adminUser="coreStore.adminUser"
     />
 
     <BreadcrumbsWithButtons>
       <!-- save and cancle -->
-      <Button @click="() => {cancelButtonClicked = true; $router.back()}"
+      <Button @click="() => {cancelButtonClicked = true; goBackOrToList()}"
         class="af-cancel-button h-8.5 px-3"
         variant="secondary"
       >
@@ -39,7 +39,7 @@
       v-for="c in coreStore?.resourceOptions?.pageInjections?.create?.afterBreadcrumbs as AdminForthComponentDeclaration[] || []"
       :is="getCustomComponent(formatComponent(c))"
       :meta="(c as AdminForthComponentDeclarationFull).meta"
-      :record="coreStore.record"
+      :record="{}"
       :resource="coreStore.resource"
       :adminUser="coreStore.adminUser"
     />
@@ -64,7 +64,7 @@
       v-for="c in coreStore?.resourceOptions?.pageInjections?.create?.bottom as AdminForthComponentDeclaration[] || []"
       :is="getCustomComponent(formatComponent(c))"
       :meta="(c as AdminForthComponentDeclarationFull).meta"
-      :record="coreStore.record"
+      :record="{}"
       :resource="coreStore.resource"
       :adminUser="coreStore.adminUser"
     />
@@ -80,6 +80,7 @@ import ResourceForm from '@/components/ResourceForm.vue';
 import SingleSkeletLoader from '@/components/SingleSkeletLoader.vue';
 import { useCoreStore } from '@/stores/core';
 import { callAdminForthApi, getCustomComponent,checkAcessByAllowedActions, compareOldAndNewRecord, onBeforeRouteLeaveCreateEditViewGuard, leaveGuardActiveClass, formatComponent, atob_function } from '@/utils';
+import { goBackOrToList } from '@/utils/navigation';
 import { IconSave } from '@iconify-prerendered/vue-lucide';
 import { onMounted, onBeforeMount, onBeforeUnmount, ref  } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -138,7 +139,10 @@ function onBeforeUnload(event: BeforeUnloadEvent) {
 
 window.addEventListener('beforeunload', onBeforeUnload);
 
+let isUnmounted = false;
+
 onBeforeUnmount(() => {
+  isUnmounted = true;
   window.removeEventListener('beforeunload', onBeforeUnload);
 });
 
@@ -154,13 +158,12 @@ onBeforeMount(() => {
 });
 
 onMounted(async () => {
-  useLeaveGuard.value = coreStore.resource?.options?.dontShowWarningAboutUnsavedChanges !== true;
-
   loading.value = true;
   await coreStore.fetchResourceFull({
     resourceId: route.params.resourceId as string,
     forceFetch: true
   });
+  useLeaveGuard.value = coreStore.resource?.options?.dontShowWarningAboutUnsavedChanges !== true;
   initialValues.value = (coreStore.resource?.columns || []).reduce<Record<string, unknown>>((acc, column) => {
     if (column.suggestOnCreate !== undefined) {
       acc[column.name] = column.suggestOnCreate;
@@ -179,6 +182,9 @@ onMounted(async () => {
 });
 
 async function saveRecord() {
+  const formPath = route.path;
+  const { resourceId } = route.params;
+  const isFormOpen = () => !isUnmounted && route.path === formPath;
   const interceptorsResult = await saveRecordPreparations(
     'create', 
     validatingMode, 
@@ -191,7 +197,18 @@ async function saveRecord() {
     coreStore, 
     route
   );
+  if (!interceptorsResult) return;
 
+  if (!interceptorsResult.ok) {
+    saving.value = false;
+    if (interceptorsResult.error) showErrorTost(interceptorsResult.error);
+    return;
+  }
+  if (!isFormOpen() && (useLeaveGuard.value || route.params.resourceId !== resourceId)) {
+    saving.value = false;
+    showErrorTost(t('Your changes will not be saved'));
+    return;
+  }
   const interceptorConfirmationResult = (interceptorsResult.extra as Record<string, any>)?.confirmationResult;
   const response = await callAdminForthApi({
     method: 'POST',
@@ -209,9 +226,9 @@ async function saveRecord() {
   } else {
     saving.value = false;
     wasSaveSuccessful.value = true;
-    if (route.query.returnTo) {
+    if (isFormOpen() && route.query.returnTo) {
       router.push(<string>route.query.returnTo);
-    } else {
+    } else if (isFormOpen()) {
       router.push({ 
         name: 'resource-show', 
         params: { 
@@ -219,6 +236,8 @@ async function saveRecord() {
           primaryKey: response.redirectToRecordId || response.newRecordId
         } 
       });
+    }
+    if (response?.ok || (isFormOpen() ? !route.query.returnTo : response?.redirectToRecordId)) {
       alert({
         message: t('Record created successfully!'),
         variant: 'success'

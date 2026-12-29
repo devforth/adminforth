@@ -304,7 +304,11 @@ export async function promptForMissingOptions(options) {
 }
 
 function parseConnectionString(dbUrl) {
-  return new ConnectionString(dbUrl);
+  const connectionString = new ConnectionString(dbUrl);
+  // the library drops the colon of a Windows drive letter
+  if (/^sqlite:\/\/\/?[a-z]:\//i.test(dbUrl))
+    connectionString.toString = () => dbUrl.replace('sqlite:///', 'sqlite://');
+  return connectionString;
 }
 
 function isPrismaMigrationDbUrl(dbUrl) {
@@ -337,21 +341,7 @@ function generateDbUrlForPrisma(connectionString) {
   if (!PRISMA_MIGRATION_DB_PROTOCOLS.includes(connectionString.protocol))
     return null;
   if (connectionString.protocol.startsWith('sqlite'))
-    return `file:${connectionString.host}`;
-  return connectionString.toString();
-}
-
-function generateDbUrlForPrismaProd(connectionString) {
-  if (!PRISMA_MIGRATION_DB_PROTOCOLS.includes(connectionString.protocol))
-    return null;
-  if (connectionString.protocol.startsWith('sqlite'))
-    return `file:/code/db/${connectionString.host}`;
-  return connectionString.toString();
-}
-
-function generateDbUrlForAfProd(connectionString) {
-  if (connectionString.protocol.startsWith('sqlite'))
-    return `sqlite:////code/db/${connectionString.host}`;
+    return connectionString.toString().replace('sqlite://', 'file:');
   return connectionString.toString();
 }
 
@@ -421,11 +411,9 @@ async function scaffoldProject(ctx, options, cwd) {
   await fse.ensureDir(projectDir);
 
   const connectionString = parseConnectionString(options.db);
-  const connectionStringProd = generateDbUrlForAfProd(connectionString);
 
   const provider = detectDbProvider(connectionString.protocol);
   const prismaDbUrl = generateDbUrlForPrisma(connectionString);
-  const prismaDbUrlProd = generateDbUrlForPrismaProd(connectionString);
 
 
   ctx.skipPrismaSetup = !options.includePrismaMigrations || !prismaDbUrl;
@@ -448,12 +436,10 @@ async function scaffoldProject(ctx, options, cwd) {
   // Write templated files
   await writeTemplateFiles(dirname, projectDir, options.useNpm, options.includePrismaMigrations, {
     dbUrl: connectionString.toString(),
-    dbUrlProd: connectionStringProd,
     prismaDbUrl,
-    prismaDbUrlProd,
     appName,
     provider,
-    sqliteFile: connectionString.protocol.startsWith('sqlite') ? connectionString.host : null,
+    sqliteFile: connectionString.protocol.startsWith('sqlite') ? connectionString.toString().replace('sqlite://', '') : null,
   });
 
   return projectDir;  // Return the new directory path
@@ -477,12 +463,12 @@ function getPackageManagerTemplateData(useNpm) {
 export async function writeTemplateFiles(dirname, cwd, useNpm, includePrismaMigrations, options) {
   const {
     dbUrl, prismaDbUrl, appName, provider,
-    dbUrlProd, prismaDbUrlProd, sqliteFile
+    sqliteFile
    } = options;
   const packageManagerTemplateData = getPackageManagerTemplateData(useNpm);
   const adminforthVersion = await resolveAdminforthVersionRange();
   const resolvedPrismaDbUrl = includePrismaMigrations ? prismaDbUrl : null;
-  const resolvedPrismaDbUrlProd = includePrismaMigrations ? prismaDbUrlProd : null;
+  const isSqlite = provider === 'sqlite';
   const connectorProvider = providerToConnectorName(provider);
 
   // Build a list of files to generate
@@ -515,7 +501,7 @@ export async function writeTemplateFiles(dirname, cwd, useNpm, includePrismaMigr
     {
       src: '.env.prod.hbs',
       dest: '.env.prod',
-      data: { prismaDbUrlProd: resolvedPrismaDbUrlProd, dbUrlProd },
+      data: { prismaDbUrl: resolvedPrismaDbUrl, isSqlite },
     },
     {
       src: 'readme.md.hbs',
@@ -524,7 +510,7 @@ export async function writeTemplateFiles(dirname, cwd, useNpm, includePrismaMigr
         dbUrl,
         prismaDbUrl: resolvedPrismaDbUrl,
         appName,
-        sqliteFile,
+        isSqlite,
         // whenever Prisma migrations will not manage the schema (same rule as skipPrismaSetup in scaffoldProject),
         // the user has to create the adminuser table themselves
         adminUserTableInstructions: (!includePrismaMigrations || !prismaDbUrl) ? generateAdminUserTableInstructions(provider) : null,
@@ -677,23 +663,12 @@ export async function writeTemplateFiles(dirname, cwd, useNpm, includePrismaMigr
   }
 }
 
-async function installDependenciesPnpm(ctx, cwd) {
-  const isWindows = process.platform === 'win32';
-
-  const nodeBinary = process.execPath; 
-  const pnpmPath = path.join(path.dirname(nodeBinary), isWindows ? 'pnpm.cmd' : 'pnpm');
-  const customDir = ctx.customDir;
-  if (isWindows) {
-    const res = await Promise.all([
-      execAsync(`pnpm install`, { cwd, env: { PATH: process.env.PATH } }),
-      execAsync(`pnpm install`, { cwd: customDir, env: { PATH: process.env.PATH } }),
-    ]);
-  } else {
-    const res = await Promise.all([
-      execAsync(`${nodeBinary} ${pnpmPath} install`, { cwd, env: { PATH: process.env.PATH } }),
-      execAsync(`${nodeBinary} ${pnpmPath} install`, { cwd: customDir, env: { PATH: process.env.PATH } }),
-    ]);
-  }
+export async function installDependenciesPnpm(ctx, cwd) {
+  // pnpm 12 is a native executable, so node cannot run it
+  await Promise.all([
+    execAsync(`pnpm install`, { cwd, env: { PATH: process.env.PATH } }),
+    execAsync(`pnpm install`, { cwd: ctx.customDir, env: { PATH: process.env.PATH } }),
+  ]);
 }
 
 async function installDependenciesNpm(ctx, cwd) {
@@ -709,8 +684,8 @@ async function installDependenciesNpm(ctx, cwd) {
     ]);
   } else {
     const res = await Promise.all([
-      execAsync(`${nodeBinary} ${npmPath} install`, { cwd, env: { PATH: process.env.PATH } }),
-      execAsync(`${nodeBinary} ${npmPath} install`, { cwd: customDir, env: { PATH: process.env.PATH } }),
+      execAsync(`"${nodeBinary}" "${npmPath}" install`, { cwd, env: { PATH: process.env.PATH } }),
+      execAsync(`"${nodeBinary}" "${npmPath}" install`, { cwd: customDir, env: { PATH: process.env.PATH } }),
     ]);
   }
 }

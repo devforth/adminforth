@@ -101,20 +101,30 @@ hooks: {
 ...
   list: {
     beforeDatasourceRequest: async ({ query }: { query: any }) => {
-      query.filters = query.filters.map((filter: any) => {
-        // replace apartment_type filter with complex one
-        if (filter.field === 'apartment_type') {
-          if (filter.value === 'luxury') {
-            return Filters.OR(Filters.GTE('square_meter', 80), Filters.GTE('price', 100000));
-          }
-
-          // filter for "base" apartment as default
-          return Filters.AND(Filters.LT('square_meter', 80), Filters.LT('price', 100000));
+      let error = "";
+      const replaceTypeFilter = (filter: any): any => {
+        // requests of the API and of agents can put the filter into AND / OR groups
+        if (filter.subFilters) {
+          return { ...filter, subFilters: filter.subFilters.map(replaceTypeFilter) };
+        }
+        if (filter.field !== 'apartment_type') {
+          return filter;
+        }
+        // they can also use other operators, for example "ne" or "in"
+        if (filter.operator !== 'eq') {
+          error = 'Apartment type can be filtered only with "eq"';
         }
 
-        return filter;
-      });
-      return { ok: true, error: "" };
+        // replace apartment_type filter with complex one
+        if (filter.value === 'luxury') {
+          return Filters.OR(Filters.GTE('square_meter', 80), Filters.GTE('price', 100000));
+        }
+
+        // filter for "base" apartment as default
+        return Filters.AND(Filters.LT('square_meter', 80), Filters.LT('price', 100000));
+      };
+      query.filters = query.filters.map(replaceTypeFilter);
+      return { ok: !error, error };
     },
     ...
   },
@@ -145,32 +155,29 @@ columns: [
 ]
 ```
 
-This way, when admin selects, for example, "Luxury" option for "Apartment Type" filter, it will be replace with a more complex "or" filter.
+This way, when admin selects, for example, "Luxury" option for "Apartment Type" filter, it will be replaced with a more complex "or" filter.
 
 ### Custom SQL queries with `insecureRawSQL`
 
 Rarely the set of Filters supported by AdminForth is not enough for your needs.
 In this case you can use `insecureRawSQL` to write your own part of where clause.
 
-However the vital concern that the SQL passed to DB as is, so if you substitute any user inputs it will not be escaped and can lead to SQL injection. To mitigate the issue we recommend using `sqlstring` package which will escape the inputs for you.
-
-```bash
-pnpm i sqlstring
-```
-
-Then you can use it like this:
+The SQL is passed to the DB as is, nothing in it is escaped. Put a value from a request, like `filter.value`, into the SQL only after you have checked that it is one of the values you know:
 
 ```ts title='./resources/apartments.ts'
-import sqlstring from 'sqlstring';
+const knownValues = ['new', 'used'];
 ...
 
   beforeDatasourceRequest: async ({ query }: { query: any }) => {
-    query.filters = query.filters.map((filter: any) => {
-      // replace apartment_type filter with complex one
+    const filters = query.filters ?? [];
+    if (filters.some((f: any) => f.field === 'some_json_b_field' && (f.operator !== 'eq' || !knownValues.includes(f.value)))) {
+      return { ok: false, error: 'This filter value is not supported' };
+    }
+    query.filters = filters.map((filter: any) => {
       if (filter.field === 'some_json_b_field') {
         return {
-          // check if some_json_b_field->'$.some_field' is equal to filter.value
-          insecureRawSQL: `some_json_b_field->>'$.some_field' = ${sqlstring.escape(filter.value)}`,
+          // check if some_field inside of some_json_b_field is equal to filter.value
+          insecureRawSQL: `some_json_b_field->>'some_field' = '${filter.value}'`,
         }
       }
 
@@ -180,7 +187,17 @@ import sqlstring from 'sqlstring';
   }
 ```
 
-This example will allow to search for some nested field in JSONB column, however you can use any SQL query here.
+This example will allow to search for some nested field in JSONB column, however you can use any SQL query here. Put a condition with `OR` into parentheses, because it is joined with the other filters by `AND`.
+
+The hook above accepts only the operator `eq`. The filter panel sends `eq` for a text filter only when the column has `filterOptions: { substringSearch: false }`, otherwise it sends `ilike`.
+
+If users may search for any text, do not build SQL from it. Run your own query with bound parameters, collect the ids and pass them with `Filters.IN('id', ids)`. When nothing is found, pass `{ insecureRawSQL: '1 = 0' }` instead, because `Filters.IN` does not accept an empty list for number columns.
+
+JSON syntax differs between databases:
+
+- PostgreSQL: `column->>'some_field'`. The result is always text, so cast it before you compare it with a number: `(column->>'age')::int < 18`.
+- SQLite: `column->>'some_field'`.
+- MySQL: `column->>'$.some_field'`.
 
 
 ### Custom Mongo queries with `insecureRawNoSQL`
@@ -195,16 +212,18 @@ Example — filter by nested field using dot-notation:
 ...
 hooks: {
   list: {
-    beforeDatasourceRequest: async ({ query, body }: { query: any, body: any }) => {
-      // Add raw Mongo filter: meta.is_active must equal body.is_active
+    beforeDatasourceRequest: async ({ query }: { query: any }) => {
+      // Add raw Mongo filter: meta.is_active must be true
       query.filters.push({
-        insecureRawNoSQL: { 'meta.is_active': body.is_active },
+        insecureRawNoSQL: { 'meta.is_active': true },
       });
       return { ok: true, error: '' };
     },
   },
 },
 ```
+
+The hook gets the request body as `extra.body`. Check the type of a value from it before you use it in the filter, for example `extra.body.is_active === true`.
 
 You can combine it with other AdminForth filters using AND/OR:
 

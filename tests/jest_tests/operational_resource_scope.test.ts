@@ -260,6 +260,29 @@ describe('OperationalResource access tiers', () => {
     expect(scoped.calls).toMatchObject({ acl: 1, beforeList: 1, afterList: 1 });
   });
 
+  it('respects a record removed or replaced by a show hook, but not one added to an empty response', async () => {
+    const { resource } = setup();
+    const scoped = resource.asUser({} as any);
+    const useHook = (hook: (response: any[]) => void) => {
+      resource.resourceConfig.hooks.show = {
+        afterDatasourceResponse: [async ({ response }) => {
+          hook(response);
+          return { ok: true };
+        }],
+      } as any;
+    };
+    expect(await scoped.get([])).toEqual({ id: 1, name: 'John' });
+
+    useHook((response) => { response.length = 0; });
+    expect(await scoped.get([])).toBeNull();
+
+    useHook((response) => { response[0] = { id: 1, name: 'J.' }; });
+    expect(await scoped.get([])).toEqual({ id: 1, name: 'J.' });
+
+    useHook((response) => { response.push({ id: 'total' }); });
+    expect(await scoped.get([{ field: 'id', operator: 'eq', value: 2 }] as any)).toBeNull();
+  });
+
   it('normalizes scoped hook filters to arrays for list, aggregate, and count', async () => {
     const { resource } = setup();
     const hookFiltersSeen: any[] = [];
@@ -317,7 +340,7 @@ describe('OperationalResource access tiers', () => {
 
     await expect(resource.asUser({} as any, { meta: { allowed: true }, record }).delete(1))
       .resolves.toBe(true);
-    expect(aclRecord.name).toBe('Old name');
+    expect(aclRecord.name).toBe('Earlier snapshot');
     expect(seenWrites.delete).toEqual({ record, cascadeChildren: true });
   });
 
@@ -334,9 +357,9 @@ describe('OperationalResource access tiers', () => {
       .update(1, { name: 'Jane' });
 
     expect(updated).toMatchObject({ ok: true });
-    expect(aclRecord.name).toBe('Old name');
+    expect(aclRecord.name).toBe('Earlier snapshot');
     expect(seenWrites.update.oldRecord).toEqual({ id: 1, name: 'Earlier snapshot' });
-    expect(calls).toMatchObject({ connectorGetByPk: 1, updateExecutor: 1, beforeList: 1 });
+    expect(calls).toMatchObject({ connectorGetByPk: 0, updateExecutor: 1, beforeList: 1 });
   });
 
   it('row-scopes updates and deletes before mutating the target record', async () => {
@@ -503,7 +526,7 @@ describe('OperationalResource access tiers', () => {
       response: {},
     });
 
-    expect(restResult).toMatchObject({ ok: true, newRecordId: 1 });
+    expect(restResult).toMatchObject({ ok: true, newRecordId: '1' });
     expect(requestRecord.resource_id).toBe('target');
     expect(createChecks).toBe(1);
 

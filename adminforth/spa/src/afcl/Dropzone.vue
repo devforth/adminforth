@@ -185,6 +185,7 @@ function doEmit(filesIn: FileList) {
     
     validFiles.push(file);
   });
+  if (!validFiles.length) return;
 
   if (!multiple) {
     storedFiles.value = validFiles.slice(0, 1);

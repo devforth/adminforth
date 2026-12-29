@@ -30,17 +30,39 @@ pnpm add @adminforth/connector-mysql
 
 Options of the [mysql2](https://sidorares.github.io/node-mysql2/docs) pool can be passed as query parameters of the datasource URL, for example `connectionLimit` (10 by default). `timezone` is always `Z`, because the connector stores and reads dates in UTC.
 
+Before AdminForth 2.58.2 (May 2026) `DATETIME` and `TIMESTAMP` values were saved in the local time of the Node.js process. If yours did not run in UTC, dates that it saved before that update are shown shifted by its UTC offset. Correct them once, after a backup:
+
+```sql
+-- must return 10:00:00. NULL means that MySQL has no time zone tables, load them first with mysql_tzinfo_to_sql (mariadb-tzinfo-to-sql on MariaDB)
+SELECT CONVERT_TZ('2026-01-01 12:00:00', 'Europe/Kyiv', 'UTC');
+
+UPDATE orders
+SET created_at = CONVERT_TZ(created_at, 'Europe/Kyiv', 'UTC'),
+    updated_at = CONVERT_TZ(updated_at, 'Europe/Kyiv', 'UTC')
+WHERE id <= 1500; -- the last record saved before the update
+```
+
+Leave out records that were edited after the update, and columns that MySQL fills itself, for example with `DEFAULT CURRENT_TIMESTAMP`. If such a column also has `ON UPDATE CURRENT_TIMESTAMP`, set it to its own value in the same query (`changed_at = changed_at`), otherwise MySQL replaces it with the current time. Use the name of the time zone and not a fixed offset like `+02:00`, which is wrong for a part of the year with summer time.
+
 Each pooled connection keeps at most 100 prepared statements (`maxPreparedStatements`). The connector prepares one statement per distinct SQL text, and every page offset, sort or filter shape of a list is a distinct text. Without a limit they pile up until the MySQL server refuses new ones for every app on it (`max_prepared_stmt_count`, 16382 by default). To change the limit, set it in the URL:
 
 ```
 mysql://user:password@host:3306/database?maxPreparedStatements=500
 ```
 
-MySQL 8+ authenticates with `caching_sha2_password`, which over a connection without TLS needs the server's RSA public key. mysql2 does not fetch it by default and fails with `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`. In production connect over TLS; for a local database without TLS, allow fetching the key in the URL:
+MySQL 8+ authenticates with `caching_sha2_password`, which over a connection without TLS needs the server's RSA public key. mysql2 fetches it only with `allowPublicKeyRetrieval=true` in the URL and otherwise fails with `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`. The connector sets this option itself for `localhost`, `127.0.0.1` and `[::1]`. Connect to a database on another machine over TLS (`%7B%7D` is an encoded `{}`):
 
 ```
-mysql://user:password@localhost:3306/database?allowPublicKeyRetrieval=true
+mysql://user:password@db.example.com:3306/database?ssl=%7B%7D
 ```
+
+Node.js must trust the certificate of the server. For the one that MySQL creates for itself, copy `ca.pem` from the data directory of MySQL and start the app with `NODE_EXTRA_CA_CERTS=/path/to/ca.pem`. For a database on a private network without TLS, such as a service of the same Docker Compose project, allow fetching the key in the URL:
+
+```
+mysql://user:password@db:3306/database?allowPublicKeyRetrieval=true
+```
+
+Without one of the two the connector logs a warning at start if `caching_sha2_password` is the default of the server: MySQL remembers a login only until a restart or `FLUSH PRIVILEGES`, so the app can work at first and lose the database later. Users with `mysql_native_password` are not affected and can turn the warning off with `allowPublicKeyRetrieval=false`.
 
 ### Clickhouse
 ```bash
@@ -49,13 +71,31 @@ pnpm add @adminforth/connector-clickhouse
 
 ### Mongo
 ```bash
-pnpm add @adminforth/connector-congo
+pnpm add @adminforth/connector-mongo
 ```
 
-### Qdrant
-```bash
-pnpm add @adminforth/connector-qdrant
+MongoDB has no table schema, so AdminForth can not discover the types. Set `type` on every column that is not `virtual`, also when an example in these docs leaves it out.
+
+```ts title="./resources/apartments.ts"
+import { AdminForthDataTypes } from 'adminforth';
+
+...
+columns: [
+  ...
+  { name: 'title', type: AdminForthDataTypes.STRING },
+  { name: 'price', type: AdminForthDataTypes.FLOAT },
+  { name: 'created_at', type: AdminForthDataTypes.DATETIME },
+],
 ```
+
+Without a type the log shows `Type is not defined for column ...`, and with `NODE_ENV=production` the app exits at start.
+
+### DuckDB
+```bash
+pnpm add @adminforth/connector-duckdb
+```
+
+The datasource URL is `duckdb://` and the path of the file, for example `duckdb://./analytics.duckdb`. A file that does not exist is created. DuckDB lets only one process open the file, so run one instance of the app and close other programs that use it. `create-app` does not offer DuckDB, add it as a data source of an existing app.
 
 ## How peer dependency loading works
 
@@ -111,11 +151,15 @@ Notes:
 
 * `pkValues` is a map of primary key column name to value already casted with `setFieldValue`, and it works for
   single primary key resources too, so the same code path serves both cases.
+* `recordId` often is text, also for a numeric key. If your data source compares values by type, take the value from
+  `this.getPrimaryKeyValues(resource, recordId)`: a number for a numeric key, exact text for a decimal and for an
+  integer past 2^53.
 * Optional `deleteMany({ resource, recordIds })` should build `OR` of per-record `AND` conditions for composite
   keys, e.g. `WHERE (a = $1 AND b = $2) OR (a = $3 AND b = $4)`. Use `this.getPrimaryKeyValues(resource, recordId)`
   to split each record id.
 * `discoverFields` should mark every column of table primary key with `primaryKey: true` (in Postgres these are
   columns of the `PRIMARY KEY` constraint), otherwise users have to set it manually in resource config.
 
-If connector does not set `supportsCompositePrimaryKey`, AdminForth throws on startup when it meets a resource
-with composite primary key, instead of silently updating or deleting wrong rows.
+If connector does not set `supportsCompositePrimaryKey`, AdminForth logs an error on startup when it meets a resource
+with composite primary key, but the app starts. Records of such resource can be listed, shown and created, but every
+update and delete in the admin panel and the Data API fails with an error, instead of silently changing wrong rows.

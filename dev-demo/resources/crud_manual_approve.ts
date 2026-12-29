@@ -110,6 +110,7 @@ export default {
       // approve/reject request, so it is the actual approval permission
       show: allowedForSuperAdmin,
       filter: allowedForSuperAdmin,
+      list: allowedForSuperAdmin,
     },
   },
   // cast for the same reason as in adminuser.ts: the plugin repo has its own

@@ -83,7 +83,6 @@ CLI options:
 > - MongoDB — `mongodb://localhost:27017/dbname`
 > - Clickhouse — `clickhouse://localhost:8123/dbname`
 > - MySQL — `mysql://user:password@localhost:3306/dbname`
-> - Qdrant - `qdrant://localhost:6333`
 
 ### Understand the generated Project Structure
 
@@ -228,7 +227,7 @@ After the resource file is generated, extend it with display and validation sett
 - Apply fillOnCreate to automatically populate fields during creation (e.g., generated IDs or timestamps).
 - Add minLength and maxLength to string fields to enforce input constraints.
 - Use enum to limit fields to predefined values and render them as dropdowns in the UI.
-- Configure allowedActions to control which operations are available for the resource (editing, deleting, viewing, and filtering).
+- Configure allowedActions to control which operations are available for the resource (editing, deleting and viewing) and whether the Filter button is shown.
 
 To properly apply these changes, refer to the example below and adjust the configuration according to your settings
 
@@ -300,6 +299,8 @@ export default {
     },
     {
       name: 'price',
+      //diff-add
+      type: AdminForthDataTypes.DECIMAL,
       showIn: {
         all:true,
       },
@@ -312,6 +313,8 @@ export default {
     },
     {
       name: 'square_meter',
+      //diff-add
+      type: AdminForthDataTypes.FLOAT,
       //diff-add
       label: 'Square',
       //diff-add
@@ -326,6 +329,8 @@ export default {
     },
     {
       name: 'number_of_rooms',
+      //diff-add
+      type: AdminForthDataTypes.INTEGER,
       //diff-add
       allowMinMaxQuery: true,
       showIn: {
@@ -349,6 +354,8 @@ export default {
     {
       name: 'description',
       //diff-add
+      type: AdminForthDataTypes.TEXT,
+      //diff-add
       sortable: false,
       showIn: {
         //diff-remove
@@ -359,6 +366,8 @@ export default {
     },
     {
       name: 'country',
+      //diff-add
+      type: AdminForthDataTypes.STRING,
       showIn: {
         all:true,
       },
@@ -434,6 +443,8 @@ export default {
     {
       name: 'listed',
       //diff-add
+      type: AdminForthDataTypes.BOOLEAN,
+      //diff-add
       required: true,  // will be required on create/edit
       showIn: {
         all:true,
@@ -441,6 +452,8 @@ export default {
     },
     {
       name: 'realtor_id',
+      //diff-add
+      type: AdminForthDataTypes.STRING,
       //diff-add
       foreignResource: {
         //diff-add

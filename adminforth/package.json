@@ -27,8 +27,7 @@
   },
   "files": [
     "dist/**/*",
-    "commands/**/*",
-    "scripts/**/*"
+    "commands/**/*"
   ],
   "bin": {
     "adminforth": "./commands/cli.js"
@@ -43,8 +42,6 @@
     "--comment-prepareDist": "-rl allows supply the spa without symlinks which allows to not include source code in the package",
     "prepareDist": "cp -rL spa dist/",
     "docs": "typedoc",
-    "--comment_postinstall": "postinstall executed after package installed in other project package and when we do pnpm i in the package",
-    "postinstall": "node scripts/postinstall.js",
     "type-check-spa": "cd spa && pnpm i && pnpm exec vue-tsc --build --force --pretty"
   },
   "release": {

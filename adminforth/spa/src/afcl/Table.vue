@@ -182,7 +182,8 @@
   const dataResult = ref<{data: {[key: string]: any}[], total: number}>({data: [], total: 0});
   const isAtLeastOneLoading = ref<boolean[]>([false]);
   const currentSortField = ref<string | undefined>(props.defaultSortField);
-  const currentSortDirection = ref<'asc' | 'desc'>(props.defaultSortDirection ?? 'asc');
+  const firstSortDirection = props.defaultSortDirection ?? 'asc'; // the prop itself may follow the current direction
+  const currentSortDirection = ref<'asc' | 'desc'>(firstSortDirection);
   const oldAbortController = ref<AbortController | null>(null);
 
   const blockPagination = computed(() => (isLoading.value || props.isLoading) && props.blockPaginationOnLoading);
@@ -201,6 +202,8 @@
   watch([currentPage, () => props.data], async () => {
     refresh();
   });
+
+  watch(() => props.pageSize, refreshTable);
 
   watch(() => currentPage.value, () => {
     rowHeights.value = !rowRefs.value ? [] : rowRefs.value.map((el: HTMLElement) => el.offsetHeight);
@@ -302,6 +305,7 @@
       const sorted = sortArrayData(props.data, currentSortField.value, currentSortDirection.value);
       dataResult.value = { data: sorted.slice(start, end), total };
     }
+    if (dataResult.value?.total > 0) currentPage.value = Math.min(currentPage.value, totalPages.value); // an empty result keeps the page: the data can be on its way
   }
 
   function refreshTable() {
@@ -324,7 +328,7 @@ function onHeaderClick(col:{fieldName:string; sortable?:boolean}) {
     currentSortDirection.value = props.defaultSortDirection ?? 'asc';
   } else {
     currentSortDirection.value =
-      currentSortDirection.value === 'asc' ? 'desc' :
+      currentSortDirection.value === firstSortDirection ? (currentSortDirection.value === 'asc' ? 'desc' : 'asc') :
       currentSortField.value ? (currentSortField.value = undefined, props.defaultSortDirection ?? 'asc') :
       'asc';
   }

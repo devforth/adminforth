@@ -250,7 +250,7 @@ pnpm uninstall -g adminforth
 Then, in the root of the project, run once:
 
 ```
-cd adminforth/adminforth
+cd adminforth
 pnpm build
 pnpm link
 ```

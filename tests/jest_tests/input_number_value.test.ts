@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { numberInputValue } from '../../adminforth/spa/src/afcl/inputValue';
+import { numberInputValue, relatedIdValue } from '../../adminforth/spa/src/afcl/inputValue';
 
 describe('afcl Input number value', () => {
   it.each([[''], ['   ']])('reports an emptied field as no value, not zero (%p)', (raw) => {
@@ -17,6 +17,13 @@ describe('afcl Input number value', () => {
     expect(numberInputValue('42')).toBe(42);
     expect(numberInputValue('-3.5')).toBe(-3.5);
   });
+});
+
+it('the id of a related record is a number unless a number would round it', () => {
+  expect(relatedIdValue('42')).toBe(42);
+  expect(relatedIdValue('9007199254740991')).toBe(9007199254740991);
+  expect(relatedIdValue('9007199254740993')).toBe('9007199254740993');
+  expect(relatedIdValue('-1445091238455869441')).toBe('-1445091238455869441');
 });
 
 it('the component routes its number branch through the helper', async () => {

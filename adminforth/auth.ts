@@ -96,7 +96,7 @@ class AdminForthAuth implements IAdminForthAuth {
        headersLower['x-host'] ||
        null;
     }
-    if (!(Address4.isValid(ip) || Address6.isValid(ip)) || isIpPrivate(ip)) {
+    if (!(Address4.isValid(ip) || Address6.isValid(ip)) || /[%/]/.test(ip) || isIpPrivate(ip)) {
       // no usable address in the headers, so the client is connected directly
       ip = peerIp;
     }
@@ -269,6 +269,7 @@ class AdminForthAuth implements IAdminForthAuth {
         return null;
       }
       decoded.dbUser = dbUser;
+      decoded.username = dbUser[this.adminforth.config.auth.usernameField]?.toString() || decoded.username;
     }
     
     return decoded;
@@ -281,7 +282,7 @@ class AdminForthAuth implements IAdminForthAuth {
   }
 
   static async verifyPassword(password, hashedPassword) {
-    const [salt, hash] = hashedPassword.split(':');
+    const [salt, hash] = (hashedPassword || ':').split(':');
     const newHash = await calcPasswordHash(password, salt);
     return newHash === hash;
   }

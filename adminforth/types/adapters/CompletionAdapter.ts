@@ -41,6 +41,8 @@ export type CompletionAdapterLangChainAgentPurpose =
 export type CompletionAdapterLangChainAgentSpec = {
   model: unknown;
   middleware?: unknown[];
+  /** Set by models that accept new tools in the middle of a conversation: returns the message that adds the tool. */
+  midConversationToolMessage?: (tool: never) => unknown;
 };
 
 export interface CompletionAdapter {
@@ -63,6 +65,7 @@ export interface CompletionAdapter {
     used_tokens?: {
       input_uncached: number;
       input_cached: number;
+      input_cache_write?: number;
       output: number;
     };
   }>;

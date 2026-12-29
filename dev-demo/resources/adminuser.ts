@@ -36,7 +36,7 @@ async function sendChangeToApproval({
   }
 
   const pkColumnName = resource.columns.find((c: AdminForthResourceColumn) => c.primaryKey)?.name || 'id';
-  const data = recordId ? { [pkColumnName]: recordId } : record;
+  const data = recordId != null ? { [pkColumnName]: recordId } : record;
 
   const result = await crudApprovePlugin.createApprovalRequest({
     resource,
@@ -78,6 +78,7 @@ export default {
     allowedActions: {
       edit: allowedForSuperAdmin,
       delete: allowedForSuperAdmin,
+      create: allowedForSuperAdmin,
     },
   },
   columns: [
@@ -276,7 +277,7 @@ export default {
     edit: {
       beforeSave: async (args: any) => {
         const { oldRecord, updates, adminUser }: { oldRecord: any, updates: any, adminUser: AdminUser } = args;
-        logger.info('Updating user', updates);
+        logger.info({ fields: Object.keys(updates) }, 'Updating user');
         if (oldRecord.id === adminUser.dbUser.id && updates.role) {
           return { ok: false, error: 'You cannot change your own role' };
         }

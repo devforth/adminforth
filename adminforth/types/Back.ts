@@ -244,7 +244,7 @@ export interface IExpressHttpServer extends IHttpServer {
    *   description: 'Returns current user profile',
   *   response: z.object({ user: z.unknown() }),
    * }, admin.express.authorize((req, res) => {
-   *   res.json({ user: req.adminUser });
+   *   res.json({ user: { pk: req.adminUser.pk, username: req.adminUser.username } });
    * })));
    * ```
    */
@@ -487,6 +487,12 @@ export interface IAdminForthDataSourceConnectorBase extends IAdminForthDataSourc
    */
   getPrimaryKeyFilters?(resource: AdminForthResource, recordId: any): IAdminForthSingleFilter[];
 
+  /**
+   * Throws when the resource has a composite primary key and the connector can't handle it.
+   * Optional for the same reason as {@link getPrimaryKeys}.
+   */
+  assertCompositePrimaryKeySupported?(resource: AdminForthResource): void;
+
   getData({ resource, limit, offset, sort, filters, columns }: {
     resource: AdminForthResource,
     limit: number,
@@ -600,7 +606,7 @@ export interface IAdminForthRestAPI {
    * Called by login endpoint to process login callbacks. Also might be called by plugins, to prevent action if user is not allowed to login.
    * For example signup or login via google might want to check if user is allowed to login by calling this method.
    * @param adminUser - plugin/af pases current adminUser
-   * @param toReturn - this is an object which will get status of login process. If at least one callback returns error or redirectTo, login process will be stopped (future callbacks will not be called).
+   * @param toReturn - this is an object which will get status of login process. If a callback returns error, allowedLogin: false or redirectTo without allowedLogin: true, login process will be stopped (future callbacks will not be called).
    * @param response - http response object
    * @param sessionDuration - duration of session in format "1s", "1m", "1h", or "1d" (e.g., "30d" for 30 days)
    */
@@ -1156,7 +1162,7 @@ export type AfterEditSaveFunction = (params: {
 /**
  * Allow to get user data before login confirmation, will triger when user try to login.
  */
-export type BeforeLoginConfirmationFunction = (params?: { 
+export type BeforeLoginConfirmationFunction = (params: { 
     /**
    * Admin user performing the action.
    */
@@ -1307,7 +1313,7 @@ export type AfterSessionCreatedFunction = (params: {
 /**
  * Allow to make extra authorization
  */
-export type AdminUserAuthorizeFunction = ((params?: { 
+export type AdminUserAuthorizeFunction = ((params: { 
     /**
    * Admin user performing the action.
    */
@@ -1616,7 +1622,7 @@ export interface AdminForthActionInput {
   allowed?: boolean | ((params: {
     adminUser: AdminUser;
     standardAllowedActions: AllowedActions;
-  }) => boolean | Promise<boolean>);
+  }) => boolean | string | Promise<boolean | string>);
   url?: string | ((params: { adminUser: AdminUser; resource: AdminForthResource; recordId: string, record: any }) => string);
   bulkHandler?: (params: {
       adminforth: IAdminForth;
@@ -1643,6 +1649,8 @@ export interface AdminForthActionInput {
       ok: boolean;
       error?: string;
       message?: string;
+      successMessage?: string | null;
+      redirectUrl?: string | null;
   }>;
   icon?: string;
   id?: string;
@@ -1810,6 +1818,7 @@ export interface AdminForthInputConfig {
       /**
        * Function or functions  which will be called before user try to login.
        * Each function will resive User object as an argument
+       * If several functions return `redirectTo` with `allowedLogin: true`, the page of the first one is used.
        */
       beforeLoginConfirmation?: BeforeLoginConfirmationFunction | Array<BeforeLoginConfirmationFunction>,
 
@@ -1821,7 +1830,7 @@ export interface AdminForthInputConfig {
        *
        * ```ts
        * beforeLogout: async ({ adminUser, adminforth }) => {
-       *   await revokeExternalSession(adminUser.pk);
+       *   if (adminUser) await revokeExternalSession(adminUser.pk);
        * },
        * ```
        */
@@ -1836,7 +1845,7 @@ export interface AdminForthInputConfig {
        * ```ts
        * afterSessionCreated: async ({ pk, sessionId, expiresInSeconds, extra, adminforth }) => {
        *   await sessions.set(`${pk}:${sessionId}`, JSON.stringify({
-       *     ip: adminforth.auth.getClientIp(extra.headers),
+       *     ip: extra && adminforth.auth.getClientIp(extra.headers),
        *   }), expiresInSeconds);
        * },
        * ```
@@ -2682,6 +2691,7 @@ export interface IWebSocketClient {
 export interface IWebSocketBroker {
   /**
    * `data` is the message, or a function which builds it for each receiving user, a null result skips the user.
+   * Both functions get null for a client that is not signed in.
    * Resolves to the number of connections the message was sent to.
    */
   publish: (topic: string, data: any, filterUsers?: (adminUser: AdminUser) => Promise<boolean>) => Promise<number>;

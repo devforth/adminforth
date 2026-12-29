@@ -67,6 +67,9 @@ audit log entry written after a user changed a record. `adminUser` is optional;
 when it is set, hooks receive it as the user the write is done on behalf of.
 It has only `create`, `update` and `delete`: read hooks scope and shape data for
 a user, so a system read is a plain read with the bare methods.
+A save hook can also stop a system write. On a resource protected by the CRUD
+approve plugin such a write waits for a reviewer or is refused, see
+[Writes from your own code](/docs/tutorial/Plugins/CRUDApprove/#writes-from-your-own-code).
 
 The bare methods are plain data access for internal bookkeeping: no permission
 checks, no column access rules, no hooks. Writes are still normalized; the
@@ -78,8 +81,10 @@ connector remains responsible for its own constraints.
 
 A denied or failed operation is always visible. `get`, `list`, `count`,
 `aggregate` and `delete` throw, since their return value carries no room for an
-error; `create` and `update` resolve to `{ ok: false, error }`. `delete` returns
-`false` when the record simply did not exist:
+error; `create` and `update` of `asUser()` and `asSystem()` resolve to
+`{ ok: false, error }`. An error of the database itself, for example a duplicate
+primary key, is thrown by every method. `delete` returns `false` when the record
+simply did not exist:
 
 ```ts
 const { ok, error } = await users.asUser(adminUser, { meta }).update(id, updates);
@@ -91,6 +96,9 @@ try {
   // ACL denial, cascade failure, or a hook rejection
 }
 ```
+
+The bare `update` does not check that the record exists: it answers `{ ok: true }`
+for an unknown id too. Take `asSystem()` when you need to know.
 
 When the caller has already loaded the record, pass it so it is not loaded
 again. Permission callbacks and save hooks receive it; `asUser()` still checks
@@ -135,8 +143,7 @@ Get user with name 'John' and role not 'SuperAdmin'
 
 ```ts
 const user = await admin.resource('adminuser').get(
-  Filters.EQ('name', 'John'), 
-  Filters.NEQ('role', 'SuperAdmin')
+  [Filters.EQ('name', 'John'), Filters.NEQ('role', 'SuperAdmin')]
 );
 ```
 
@@ -165,13 +172,13 @@ const users = await admin.resource('adminuser').list(
 Get 10 oldest users (with highest age):
 
 ```ts
-const users = await admin.resource('adminuser').list([], 10, 0, Sorts.ASC('age'));
+const users = await admin.resource('adminuser').list([], 10, 0, Sorts.DESC('age'));
 ```
 
 Get next page of oldest users:
 
 ```ts
-const users = await admin.resource('adminuser').list([], 10, 10, Sorts.ASC('age'));
+const users = await admin.resource('adminuser').list([], 10, 10, Sorts.DESC('age'));
 ```
 
 Get 10 schools, sort by rating first, then oldest by founded year:
@@ -196,18 +203,19 @@ const users = await admin.resource('adminuser').list(
 );
 ```
 
+> ☝️ On Postgres, MySQL, MongoDB, ClickHouse and DuckDB the value of a `DECIMAL` column is text, for example `'10.50'`, so that no digits are lost. Write `Number(record.price)` before you calculate with it, otherwise `+` joins the texts. A sum from `aggregate` can be text for such a column too.
+
 ## Using a raw SQL in queries.
 
 Rarely you might want to add condition for some exotic SQL but still want to keep the rest of API.
 Technically it happened that AdminForth allows you to do this also
 
 ```js
-const minUgcAge = 18;
 const usersWithNoUgcAccess = await admin.resource('adminuser').list(
   [
     Filters.NEQ('role', 'Admin'), 
     {
-       insecureRawSQL: `(user_meta->>'age') < ${sqlstring.escape(minUgcAge)}`
+       insecureRawSQL: `(user_meta->>'age')::int < 18`
     }
 
   ], 15, 0, Sorts.DESC('createdAt')
@@ -219,12 +227,14 @@ This will produce next SQL query:
 SELECT *
 FROM "adminuser"
 WHERE "role" != 'Admin'
-  AND (user_meta->>'age') < 18
+  AND (user_meta->>'age')::int < 18
 ORDER BY "createdAt" DESC
 LIMIT 15 OFFSET 0;
 ```
 
 Finds users with age less then 18 from meta field which should be a JSONB field in Postgress.
+
+> ☝️ The SQL is passed to the database as is, nothing in it is escaped. Read [how to use a value from a request safely](./03-virtualColumns.md#custom-sql-queries-with-insecurerawsql) before you put any variable into it.
 
 ## Create a new item in database
 
@@ -236,7 +246,7 @@ Signature:
 }): Promise<any>
 ```
 
-Returns value representing created item with all fields, including fields which were populated with `fillOnCreate`.
+Returns `{ ok, createdRecord, error }`. `createdRecord` is the created item with all fields, including fields which were populated with `fillOnCreate`. A duplicate value in a column with `isUnique` gives `ok: false` and the text in `error`.
 
 Create a new school:
 

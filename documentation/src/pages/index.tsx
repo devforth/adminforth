@@ -257,6 +257,7 @@ const PLUGIN_GROUPS: PluginGroup[] = [
       {name: 'Rich editor', slug: 'rich-editor', description: 'Quill WYSIWYG on any text column'},
       {name: 'Markdown', slug: 'markdown', description: 'Author and preview Markdown, stored as Markdown'},
       {name: 'JSON form', slug: 'json-form', description: 'A real form for a JSON column, generated from your schema', standard: 'JSON Schema'},
+      {name: 'JSON editor', slug: 'json-editor', description: 'Key-value rows for a JSON column, with a fixed set of keys if you want'},
       {name: 'Uploads', slug: 'upload', description: 'S3, S3-compatible or local storage under your own keys', standard: 'S3 API'},
       {name: 'List in-place edit', slug: 'list-in-place-edit', description: 'Edit cells where you read them'},
       {name: 'Clone row', slug: 'clone-row', description: 'Duplicate a record into a prefilled form'},

@@ -131,7 +131,7 @@
       </div>
     </div>
     <AcceptModal />
-    <ToastStack :style="{ right: `${appPaddingRight}px` }" />
+    <Teleport to="body"><ToastStack :style="{ right: `${appPaddingRight}px` }" /></Teleport>
 
 
     <div v-if="sideBarOpen"
@@ -163,7 +163,7 @@
     animation: blink 2s ease-in-out infinite;
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 639.98px) {
     .af-content-wrapper {
       margin-left: 0 !important;
       max-width: 100% !important;
@@ -300,7 +300,9 @@ const title = computed(() => {
     firstParam = null;
   }
   const resourceTitle = coreStore.resourceById[route.params?.resourceId as string]?.label || (firstParam ? humanizeSnake(firstParam as string) : null);
-  return `${coreStore.config?.title || coreStore.config?.brandName || 'Adminforth'} | ${ resourceTitle || route.meta.title || ' '}`;
+  // the route of a custom page is named by its path, which is also its title when the config has none
+  const configTitle = firstParam && String(route.name).startsWith('/') && route.name !== `/${route.meta.title}` ? `${route.meta.title} | ` : '';
+  return `${coreStore.config?.title || coreStore.config?.brandName || 'Adminforth'} | ${configTitle}${ resourceTitle || route.meta.title || ' '}`;
 });
 
 const appPaddingRight = ref(0);
@@ -371,6 +373,7 @@ onBeforeMount(()=>{
 watch(() => coreStore.config?.singleTheme, (singleTheme) => {
   if (singleTheme) {
     theme.value = singleTheme;
+    coreStore.theme = singleTheme;
     window.localStorage.setItem(lsKey('theme'), singleTheme);
     document.documentElement.classList.toggle('dark', theme.value === 'dark');
   }

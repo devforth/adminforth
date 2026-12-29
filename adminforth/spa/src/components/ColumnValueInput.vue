@@ -1,5 +1,5 @@
 <template>
-  <div class="flex" :class="{ 'opacity-50' : column.editReadonly && source === 'edit' }">
+  <div class="flex" :class="{ 'opacity-50' : column.editReadonly && source === 'edit', '[&_:is(textarea,[type=number])]:[-webkit-text-security:disc]': column.masked && !unmasked[column.name] && !column.components?.[source]?.file }">
     <component
       v-if="column?.components?.[props.source]?.file"
       :is="getCustomComponent(column.components[props.source])"
@@ -20,7 +20,7 @@
       ref="input"
       :key="`select-${column.name}-${source}-${column.foreignResource?.name || column.foreignResource?.table || ''}`"
       class="w-full min-w-24 max-w-xs"
-      :options="formatSelectOptions(columnOptions[column.name] || [], column)"
+      :options="selectOptions"
       :searchDisabled="!column.foreignResource.searchableFields"
       @scroll-near-end="loadMoreOptions && loadMoreOptions(column.name)"
       @search="(searchTerm) => {
@@ -29,7 +29,7 @@
         }
       }"
       teleportToBody
-      :placeholder = "columnOptions[column.name]?.length ?$t('Select...'): $t('There are no options available')"
+      :placeholder = "selectOptions.length ?$t('Select...'): $t('There are no options available')"
       :modelValue="value"
       :readonly="(column.editReadonly && source === 'edit') || readonly"
       @update:modelValue="$emit('update:modelValue', $event)"
@@ -46,7 +46,7 @@
       v-else-if="column.enum"
       ref="input"
       class="w-full min-w-24 max-w-xs"
-      :options="formatSelectOptions(column.enum, column)"
+      :options="selectOptions"
       teleportToBody
       :modelValue="value"
       :readonly="(column.editReadonly && source === 'edit') || readonly"
@@ -86,7 +86,7 @@
       :type="type || column.type"
       :modelValue="value"
       auto-hide
-      @update:modelValue="$emit('update:modelValue', $event)"
+      @update:modelValue="$emit('update:modelValue', $event ?? null)"
       :readonly="(column.editReadonly && source === 'edit') || readonly"
     />
     <Input
@@ -101,6 +101,7 @@
       :suffix="column.inputSuffix"
       :modelValue="value == null ? null : value.toString().replace(/(\.[0-9]*[1-9])0+$|\.0+$/, '$1')"
       @update:modelValue="(val: string | number | null | undefined) => $emit('update:modelValue', val == null || (typeof val === 'number' && Number.isNaN(val)) ? '' : String(val))"
+      :readonly="(column.editReadonly && source === 'edit') || readonly"
     />
     <Input
       v-else-if="(type || column.type) === 'float'"
@@ -130,8 +131,9 @@
       v-else-if="['json'].includes(type || column.type)"
       class="max-w-2xl"
       :placeholder="$t('Text')"
-      :modelValue="value"
+      :modelValue="value && typeof value === 'object' ? JSON.stringify(value, null, 2) : value"
       @update:modelValue="$emit('update:modelValue', $event)"
+      :readonly="(column.editReadonly && source === 'edit') || readonly"
     />
     <Input
       v-else
@@ -180,7 +182,7 @@
   import Input from '@/afcl/Input.vue';
   import Spinner from '@/afcl/Spinner.vue';
   import Textarea from '@/afcl/Textarea.vue';
-  import { ref, inject } from 'vue';
+  import { computed, ref, inject } from 'vue';
   import { getCustomComponent } from '@/utils';
   import { useI18n } from 'vue-i18n';
   import { useCoreStore } from '@/stores/core';
@@ -227,14 +229,18 @@ const input = ref<HTMLInputElement | null>(null);
   };
 
   const formatSelectOptions = (options: any, column: any) => {
-    const optionsToReturn = options;
+    const optionsToReturn = [...options];
     if (!column.required[props.mode] && !column.isArray?.enabled) {
       if (!optionsToReturn.some((option: any) => option.value === null)) {
-        optionsToReturn.push({ label: t('Unset'), value: null });
+        // the server sends 'Unset' when the config has no unsetLabel, this word is translated here
+        optionsToReturn[column.foreignResource ? 'unshift' : 'push']({ label: [undefined, 'Unset'].includes(column.foreignResource?.unsetLabel) ? t('Unset') : column.foreignResource.unsetLabel, value: null });
       }
     }
     return optionsToReturn;
   };
+
+  // Select resets the typed search text when it gets a new array
+  const selectOptions = computed(() => formatSelectOptions((props.column.foreignResource ? props.columnOptions[props.column.name] : props.column.enum) || [], props.column));
 
   function onFocusHandler(event:FocusEvent, column:any, source:string, ) {
     const focusedInput = event.target as HTMLInputElement; 

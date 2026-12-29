@@ -49,10 +49,10 @@ const OPERATION_ACCESS = {
 
 type GuardedOperation = keyof typeof OPERATION_ACCESS;
 
-function hookFilters(
+export function hookFilters(
   filter: IAdminForthSingleFilter | IAdminForthAndOrFilter | Array<IAdminForthSingleFilter | IAdminForthAndOrFilter> | undefined,
 ): Array<IAdminForthSingleFilter | IAdminForthAndOrFilter> {
-  if (!filter) {
+  if (!filter || (filter as IAdminForthAndOrFilter).subFilters?.length === 0) {
     return [];
   }
   // hooks push the row scope into query.filters, so they get a copy rather than the caller's array
@@ -224,7 +224,7 @@ export default class UserScopedResource implements IScopedOperationalResource {
       await stripReadForbiddenColumns(this.columnCtx(ActionCheckSource.ShowRequest), record);
     }
     await this.runReadHooks('show', 'afterDatasourceResponse', query, records);
-    return record;
+    return record && (records[0] ?? null);
   }
 
   async list(

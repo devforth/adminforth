@@ -4,7 +4,8 @@
   
       class="af-filters-sidebar fixed right-0 z-50 p-5 overflow-y-auto transition-transform bg-surface w-88 max-w-full border-l border-border shadow-popover"
 
-      :class="show ? 'top-0 translate-x-0' : 'translate-x-full'"
+      :class="show ? 'top-0 translate-x-0' : 'translate-x-full shadow-none!'"
+      :inert="!show"
       tabindex="-1" aria-labelledby="drawer-navigation-label"
       :style="{ height: `calc(100dvh ` }"
   >
@@ -65,8 +66,8 @@
                     onSearchInput[c.name](searchTerm);
                   }
                 }"
-                @update:modelValue="onFilterInput[c.name]({ column: c, operator: c.filterOptions?.multiselect ? AFFO.IN : AFFO.EQ, value: c.filterOptions?.multiselect ? ($event.length ? $event : undefined) : $event || undefined })"
-                :modelValue="filtersStore.filters.find(f => f.field === c.name && f.operator === (c.filterOptions?.multiselect ? AFFO.IN : AFFO.EQ))?.value || (c.filterOptions?.multiselect ? [] : '')"
+                @update:modelValue="onFilterInput[c.name]({ column: c, operator: c.filterOptions?.multiselect ? AFFO.IN : AFFO.EQ, value: c.filterOptions?.multiselect ? ($event.length ? $event : undefined) : $event })"
+                :modelValue="filtersStore.filters.find(f => f.field === c.name && f.operator === (c.filterOptions?.multiselect ? AFFO.IN : AFFO.EQ))?.value ?? (c.filterOptions?.multiselect ? [] : '')"
               >
                 <template #extra-item v-if="columnLoadingState[c.name]?.loading">
                   <div class="text-center text-text-faint py-2 flex items-center justify-center gap-2">
@@ -96,8 +97,8 @@
                 class="w-full"
                 v-else-if="c.enum"
                 :options="c.enum"
-                @update:modelValue="onFilterInput[c.name]({ column: c, operator: c.filterOptions?.multiselect ? AFFO.IN : AFFO.EQ, value: c.filterOptions?.multiselect ? ($event.length ? $event : undefined) : $event || undefined })"
-                :modelValue="filtersStore.filters.find(f => f.field === c.name && f.operator === (c.filterOptions?.multiselect ? AFFO.IN : AFFO.EQ))?.value || (c.filterOptions?.multiselect ? [] : '')"
+                @update:modelValue="onFilterInput[c.name]({ column: c, operator: c.filterOptions?.multiselect ? AFFO.IN : AFFO.EQ, value: c.filterOptions?.multiselect ? ($event.length ? $event : undefined) : $event })"
+                :modelValue="filtersStore.filters.find(f => f.field === c.name && f.operator === (c.filterOptions?.multiselect ? AFFO.IN : AFFO.EQ))?.value ?? (c.filterOptions?.multiselect ? [] : '')"
               />
 
               <Input
@@ -165,7 +166,7 @@
 </template>
 
 <script setup lang="ts">
-import { watch, computed, ref, reactive } from 'vue';
+import { watch, computed, ref, reactive, onBeforeUnmount } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CustomDateRangePicker from '@/components/CustomDateRangePicker.vue';
 import { loadMoreForeignOptions, searchForeignOptions, createSearchInputHandlers, formatComponent } from '@/utils';
@@ -217,7 +218,7 @@ watch(() => props.columns, async (newColumns) => {
   if (!newColumns) return;
   
   for (const column of newColumns) {
-    if (column.foreignResource) {
+    if (column.foreignResource && column.showIn?.filter) {
       if (!columnOptions.value[column.name]) {
         columnOptions.value[column.name] = [];
         columnLoadingState[column.name] = { loading: false, hasMore: true };
@@ -249,7 +250,7 @@ async function searchOptions(columnName: string, searchTerm: string) {
     columnName,
     searchTerm,
     columns: props.columns,
-    resourceId: router.currentRoute.value.params.resourceId as string,
+    resourceId: props.resourceId ?? router.currentRoute.value.params.resourceId as string,
     columnOptions,
     columnLoadingState,
     columnOffsets,
@@ -266,6 +267,7 @@ watch(() => props.show, (show) => {
     document.body.classList.remove('overflow-hidden');
   }
 });
+onBeforeUnmount(() => document.body.classList.remove('overflow-hidden'));
 
 // filters is a array of objects
 // {
@@ -305,7 +307,7 @@ const updateRange = (column: AdminForthResourceColumnCommon) => {
 
 function rangeChangeHandler(value: number | null, column: AdminForthResourceColumnCommon, operator: 'gte' | 'lte') {
   if (!rangeState[column.name]) {
-    rangeState[column.name] = { gte: null, lte: null };
+    rangeState[column.name] = { gte: getFilterItem({ column, operator: AFFO.GTE }) as number, lte: getFilterItem({ column, operator: AFFO.LTE }) as number };
   }
   rangeState[column.name][operator] = value;
   updateRange(column);

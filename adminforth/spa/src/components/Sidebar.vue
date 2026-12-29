@@ -489,7 +489,7 @@ watch(() => props.forceIconOnly, (force) => {
 }, { immediate: true })
 
 watch(() => props.sideBarOpen, (isOpen) => {
-  if (isMobile.value) {
+  if (isMobile.value || !isOpen) {
     if (isOpen) {
       // Lock body scroll
       document.body.style.overflow = 'hidden';

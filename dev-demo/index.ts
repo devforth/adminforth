@@ -88,8 +88,6 @@ export const admin = new AdminForth({
     title: "dev-demo",
     favicon: '@@/assets/favicon.png',
     brandLogo: '@@/assets/logo.svg',
-    datesFormat: 'DD MMM',
-    timeFormat: 'HH:mm a',
     showBrandNameInSidebar: true,
     showBrandLogoInSidebar: true,
     emptyFieldPlaceholder: '-',
@@ -331,7 +329,7 @@ if (fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
               },
             }]);
           } catch (error) {
-            logger.error('Error adding task to the last job:', error);
+            logger.error({ err: error }, 'Error adding task to the last job');
             res.status(500).json({ error: 'Error adding task to the last job' });
             return;
           }
@@ -368,7 +366,7 @@ if (fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
             await backgroundJobsPlugin.deleteTasksFromExistingJob(lastJobId, req.body.taskIndex);
 
           } catch (error) {
-            logger.error('Error deleting task from the last job:', error);
+            logger.error({ err: error }, 'Error deleting task from the last job');
             res.status(500).json({ error: 'Error deleting task from the last job' });
             return;
           }

@@ -10,6 +10,15 @@ on:
       - 'adminforth/spa/src/afcl/**'
       - 'adminforth/spa/src/theme.css'
       - '.github/workflows/deploy_documentation.yaml'
+  # docs of plugins live in their repositories, a push there does not start this workflow
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+# the deploy pushes with --force, two of them must not run at once
+concurrency:
+  group: deploy-documentation
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -38,6 +47,12 @@ jobs:
           git config --global user.name "${{ github.actor }}"
           git config --global user.email "${{ github.actor }}@users.noreply.github.com"
 
+      # the list of plugins is the one that dev-demo uses
+      - name: Clone plugins
+        run: |
+          yq '.vars.PLUGINS[]' ../dev-demo/Taskfile.yaml \
+          | xargs -P 10 -I{} git clone -q --depth 1 https://github.com/devforth/{}.git ../plugins/{}
+
       # adminforth itself is needed too: the API pages are generated from its types, AFCL previews from its SPA
       - name: Install dependencies
         run: |
@@ -49,3 +64,12 @@ jobs:
           GIT_USER: ${{ github.actor }}
           GIT_PASS: ${{ secrets.DOCUSAURUS_DEPLOY_KEY }}
         run: pnpm run build && pnpm run deploy
+
+      - name: Notify developers channel about a failure
+        if: failure()
+        env:
+          DEVELOPERS_SLACK_WEBHOOK: ${{ secrets.DEVELOPERS_SLACK_WEBHOOK }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          jq -n --arg text "Docs deploy failed, the site keeps the previous version. <$RUN_URL|Build log>" '{text: $text}' \
+          | curl -sS --fail-with-body -H 'Content-Type: application/json' --data @- "$DEVELOPERS_SLACK_WEBHOOK"

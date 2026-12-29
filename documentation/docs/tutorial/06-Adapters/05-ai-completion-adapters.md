@@ -8,7 +8,7 @@ Used for AI-powered text completion.
 
 [CompletionAdapter source class](https://github.com/devforth/adminforth/blob/917d897c866975a4aee29273377f2c07cb6ddf81/adminforth/types/adapters/CompletionAdapter.ts#L16)
 
-Feel free to fork and implement other models, including Anthropic, Google Gemini, or any other AI model that supports text completion.
+There are ready adapters for [OpenAI](#openai-responses-completion-adapter), [Google Gemini](#google-gemini-completion-adapter) and [Anthropic](#anthropic-messages-completion-adapter). Feel free to fork one of them and implement any other AI model that supports text completion.
 
 ## Common `complete()` signature
 
@@ -147,12 +147,9 @@ new CompletionAdapterOpenAIResponses({
 }),
 ```
 
-If `useCompletionApi` is omitted, the adapter keeps the current default behavior:
+If `useCompletionApi` is omitted, the adapter uses the `responses` API, also with a custom `baseUrl`. A provider without this API needs `useCompletionApi: true`, otherwise every request fails.
 
-- official OpenAI uses the `responses` API
-- custom `baseUrl` providers use the Chat Completions API. 
-
-This is because many OpenAI-compatible providers do not yet support the `responses` API or support it unstably (for example OVH AI Endpoints still - Apr 2026 does not fully support the `responses`, so `useCompletionApi: false` may work unstably there, though you can re-test it by manually enabling it by setting `useCompletionApi: true` and checking if it works).
+Many OpenAI-compatible providers do not yet support the `responses` API or support it unstably (for example OVH AI Endpoints still - Apr 2026 does not fully support the `responses`, so it may work unstably there, though you can re-test it by setting `useCompletionApi: false` and checking if it works).
 Any 3rd-party API providers might have next reasones of pure `responses` API compatibility:
 
 1) If they use vLLM open-source software under the hood they might have outdated version
@@ -169,6 +166,8 @@ We recommend you to try responses API first by setting `false` in `useCompletion
 pnpm add @adminforth/completion-adapter-google-gemini
 ```
 
+> If pnpm stops with `ERR_PNPM_IGNORED_BUILDS`, set `protobufjs: false` under `allowBuilds` in `pnpm-workspace.yaml` and run `pnpm install` again. The package works without its install script. New apps made with `create-app` already have this line.
+
 Integrates AdminForth with Google Gemini models to provide AI-powered completion and conversational features.
 
 ```ts
@@ -184,6 +183,27 @@ new CompletionAdapterGoogleGemini({
 ```
 
 You can specify any Gemini model you need. The default is `gemini-3.8-flash`.
+
+## Anthropic Messages Completion Adapter
+
+```bash
+pnpm add @adminforth/completion-adapter-anthropic-messages
+```
+
+Integrates AdminForth with Claude models through the Anthropic Messages API.
+
+```ts
+import CompletionAdapterAnthropicMessages from '@adminforth/completion-adapter-anthropic-messages';
+
+new CompletionAdapterAnthropicMessages({
+  anthropicApiKey: process.env.ANTHROPIC_API_KEY as string,
+  model: 'claude-sonnet-5-5',
+}),
+```
+
+You can specify any Claude model you need. The default is `claude-sonnet-5-5`.
+
+Do not set `temperature`, `top_p` or `top_k` in `extraRequestBodyParameters` of this adapter: the Anthropic API answers such requests with an error 400.
 
 ## Adding extra request body params
 

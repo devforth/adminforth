@@ -6,6 +6,8 @@ export default {
   moduleNameMapper: {
     // ESM syntax in a CommonJS-declared package; jest cannot load it
     '^country-flag-svg$': '<rootDir>/stubs/country-flag-svg.cjs',
+    // the alias of the SPA sources
+    '^@/(.*)$': '<rootDir>/../../adminforth/spa/src/$1',
   },
   extensionsToTreatAsEsm: ['.ts'],
   resolver: './resolver.cjs',

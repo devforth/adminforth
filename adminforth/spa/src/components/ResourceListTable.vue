@@ -155,6 +155,7 @@
                   variant="ghost"
                   size="sm"
                   iconOnly
+                  :aria-label="$t('Show item')"
                 >
                   <IconEye class="af-show-icon"/>
                 </LinkButton>
@@ -176,6 +177,7 @@
                   variant="ghost"
                   size="sm"
                   iconOnly
+                  :aria-label="$t('Edit item')"
                 >
                   <IconPencil class="af-edit-icon"/>
                 </LinkButton>
@@ -190,6 +192,7 @@
                   variant="ghost"
                   size="sm"
                   iconOnly
+                  :aria-label="$t('Delete item')"
                 >
                   <IconTrash2 class="af-delete-icon"/>
                 </Button>
@@ -203,7 +206,7 @@
                   v-for="c in customActionsInjection"
                   :is="getCustomComponent(c)" 
                   :meta="c.meta"
-                  :resource="coreStore.resource" 
+                  :resource="resource"
                   :adminUser="coreStore.adminUser"
                   :record="row"
                   :updateRecords="()=>emits('update:records', true)"
@@ -228,8 +231,9 @@
                         type="button"
                         variant="ghost"
                         size="sm"
-                        iconOnly
+                        :iconOnly="!!action.icon"
                         :disabled="!!actionLoadingStates[`${action.id}_${row._primaryKeyValue}`]"
+                        :aria-label="action.name"
                       >
                         <component
                           v-if="action.icon && !actionLoadingStates[`${action.id}_${row._primaryKeyValue}`]"
@@ -240,6 +244,7 @@
                           class="w-4 h-4 text-surface-fill fill-text-secondary"
                         />
                         <span v-if="actionLoadingStates[`${action.id}_${row._primaryKeyValue}`]" class="sr-only">Loading...</span>
+                        <template v-if="!action.icon">{{ action.name }}</template>
                       </Button>
                     </component>
 
@@ -275,10 +280,10 @@
   totalRows in v-if is used to not hide page input during loading when user puts cursor into it and edit directly (rows gets null there during edit)
   hidden pagination keeps its room, e.g. the bar of checked rows covers it
   -->
-  <div class="af-pagination-container flex flex-row items-center mt-4 xs:flex-row xs:justify-between xs:items-center gap-3" :class="{ invisible: hidePagination }">
+  <div class="af-pagination-container flex flex-row flex-wrap items-center mt-4 xs:flex-row xs:justify-between xs:items-center gap-3" :class="{ invisible: hidePagination }">
     
     <!-- one hairline frame around 26px buttons split by lighter dividers, the current page is an inset field -->
-    <div class="af-pagination-buttons-container af-button-shadow inline-flex overflow-hidden rounded-default border border-border-control bg-surface *:not-first:border-s *:not-first:border-border-control/60"
+    <div class="af-pagination-buttons-container af-button-shadow inline-flex shrink-0 overflow-hidden rounded-default border border-border-control bg-surface *:not-first:border-s *:not-first:border-border-control/60"
       v-if="(rows || totalRows) && totalRows >= pageSize && totalRows > 0"
     >
       <!-- Buttons -->
@@ -359,7 +364,7 @@
         </span> 
       </template>
     </span>
-    <div v-if="totalRows > 0 && resource?.options?.listPageSizeOptions?.length" 
+    <div v-if="totalRows > 0 && pageSizeOptions?.length" 
       class="flex items-center gap-2 ml-auto" > 
       <span class="text-[13px] text-text-muted whitespace-nowrap">
         {{ $t('Rows per page') }} 
@@ -446,7 +451,7 @@ const props = withDefaults(defineProps<{
 
 //select between all rows or rows, that should be rendered in virtual scroll
 const rowsToRender = computed(() => {
-  if (!props.isVirtualScrollEnabled) {
+  if (!props.isVirtualScrollEnabled || !props.rows) {
     return props.rows || [];
   } else {
     return visibleRows.value;
@@ -591,13 +596,13 @@ const descArr = computed(() => sort.value.filter((s: any) => s.direction === 'de
 
 
 function onSortButtonClick(event: any, field: string) {
-  // if ctrl key is pressed, add to sort otherwise sort by this field
+  // if ctrl (or cmd on macOS) is pressed, add to sort otherwise sort by this field
   // in any case if field is already in sort, toggle direction
   
   const sortIndex = sort.value.findIndex((s: any) => s.field === field);
   if (sortIndex === -1) {
     // field is not in sort, add it
-    if (event.ctrlKey) {
+    if (event.ctrlKey || event.metaKey) {
       sort.value = [...sort.value,{field, direction: 'asc'}];
     } else {
       sort.value = [{field, direction: 'asc'}];
@@ -616,9 +621,11 @@ function onSortButtonClick(event: any, field: string) {
 const clickTarget = ref(null);
 
 async function onClick(e: any, row: any) {
+  if (e.composedPath().some((el: any) => el.matches?.('a[href]:not([href^="#"], [href^="javascript:"]), .afcl-json-viewer-copy, .afcl-json-viewer-toggle, .afcl-json-viewer-preview'))) return;
   if(clickTarget.value === e.target) return;
   clickTarget.value = e.target;
   await new Promise((resolve) => setTimeout(resolve, 100));
+  setTimeout(() => clickTarget.value = null, 500);
   if (window.getSelection()?.toString()) return;
   else {
     if (row._clickUrl === null) {
@@ -683,7 +690,7 @@ async function deleteRecord(row: any) {
         method: 'POST',
         body: {
           resourceId: props.resource?.resourceId,
-          primaryKey: row._primaryKeyValue,
+          primaryKey: String(row._primaryKeyValue),
         }
       });
       if (!res.error){

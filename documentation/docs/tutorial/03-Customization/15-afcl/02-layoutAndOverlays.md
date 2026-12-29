@@ -731,8 +731,8 @@ function save() {
 ```ts
   closeByClickOutside?: boolean  // Close on click outside of modal (default is true)
   closeByEsc?: boolean // Close on Esc button click (default is true)
-  beforeCloseFunction?: (() => void | Promise<void>) | null // Callback, that will be executed before open
-  beforeOpenFunction?: (() => void | Promise<void>) | null // Callback, that will be executed before close
+  beforeCloseFunction?: (() => void | Promise<void>) | null // Callback, that will be executed before close
+  beforeOpenFunction?: (() => void | Promise<void>) | null // Callback, that will be executed before open
   askForCloseConfirmation?: boolean // Show extra popup to confirm close ( to avoid close by accident)
   closeConfirmationText?: string // Text that will be shown on close confirmation popup
   removeFromDomOnClose?: boolean // Remove modal from DOM on close ( default is false )

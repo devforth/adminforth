@@ -48,7 +48,7 @@ const utils = await (async () => {
     console.log = log;
   }
 })();
-const { promptForMissingOptions } = utils as any;
+const { promptForMissingOptions, prepareWorkflow } = utils as any;
 
 const tmpDirs: string[] = [];
 async function tmpDir() {
@@ -86,6 +86,19 @@ describe('create-app Prisma migrations default', () => {
     expect(resolved.existingDb).toBe(false);
     expect(prismaQuestion()?.default).toBe(true);
     expect(resolved.includePrismaMigrations).toBe(true);
+  });
+
+  it('keeps the drive letter of a Windows path in the database address', async () => {
+    const cwd = await tmpDir();
+    jest.spyOn(process, 'cwd').mockReturnValue(cwd);
+    // the npm install after the scaffolding is not needed here, so the run may stop there
+    const run = prepareWorkflow({ appName: 'x', db: 'sqlite://C:/data/app.sqlite', useNpm: true, includePrismaMigrations: true });
+    run.tasks = run.tasks.slice(0, 2);
+    await run.run();
+
+    const env = await fs.readFile(path.join(cwd, 'x', '.env.local'), 'utf8');
+    expect(env).toContain('\nDATABASE_URL=sqlite://C:/data/app.sqlite');
+    expect(env).toContain('PRISMA_DATABASE_URL=file:C:/data/app.sqlite');
   });
 
   it('does not offer Prisma by default when the database could not be inspected', async () => {

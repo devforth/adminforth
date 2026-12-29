@@ -30,7 +30,7 @@ new AdminForthAdapterS3Storage({
 }),
 ```
 
-The option is available since `@adminforth/storage-adapter-amazon-s3` 1.3.0. Before turning it on, update `@adminforth/bulk-ai-flow`, `@adminforth/markdown`, `@adminforth/rich-editor` and `@adminforth/oauth`: their older versions send the type reported by the browser, and the upload fails when it differs from the one picked by the extension. Your own code that uploads files to the URL from the [upload plugin API](../09-Plugins/05-1-upload-api.md) has to send the `contentType` returned with the URL as well. While the option is off, the adapter logs a warning on start. It will be on by default in the next major version.
+The option is available since `@adminforth/storage-adapter-amazon-s3` 1.3.0. Before turning it on, update `@adminforth/bulk-ai-flow`, `@adminforth/markdown`, `@adminforth/rich-editor` and `@adminforth/oauth`: their older versions send the type reported by the browser, and the upload fails when it differs from the one picked by the extension. Your own code that uploads files to the URL from the [upload plugin API](/docs/tutorial/Plugins/05-1-upload-api/) has to send the `contentType` returned with the URL as well. While the option is off, the adapter logs a warning on start. It will be on by default in the next major version.
 
 ## S3 compatible adapter
 ```bash
@@ -89,6 +89,8 @@ This adapter requires key/value adapter. For example, we will be using levelDb a
 pnpm add @adminforth/key-value-adapter-leveldb
 ```
 
+> If pnpm stops with `ERR_PNPM_IGNORED_BUILDS`, set `classic-level: false` under `allowBuilds` in `pnpm-workspace.yaml` and run `pnpm install` again. The package works without its install script. New apps made with `create-app` already have this line.
+
 1) Go to the [Cloudflare dashboard](https://dash.cloudflare.com/) and create new bucket. Get bucket URL.
 2) Get R2 Access key id and Secret access key
 3) Add in the .env file: 
@@ -113,7 +115,7 @@ R2_BUCKET_REGION=auto
     cleanupKeyValueAdapter: new LevelDBKeyValueAdapter({
       // ensure /stores/ folder is a persisted/backed up point, if you running in docker ensure ensure you mount /stores/ as volume
       dbPath: process.env.NODE_ENV === 'production' ? '/stores/cloudflare_r2_storage_keys' : './cloudflare_r2_storage_keys',
-    });,
+    }),
     forcePathStyle: true,
     cleanupCheckInterval: '30m',
     cleanupGracePeriod: '5d'
@@ -158,5 +160,7 @@ R2_BUCKET_REGION=auto
 ```bash
 pnpm add @adminforth/storage-adapter-local
 ```
+
+> If pnpm stops with `ERR_PNPM_IGNORED_BUILDS`, set `classic-level: false` under `allowBuilds` in `pnpm-workspace.yaml` and run `pnpm install` again. The package works without its install script. New apps made with `create-app` already have this line.
 
 Stores files locally on the server filesystem. It is suitable for development or small self-hosted setups, but cloud storage is generally a better production option for reliability and scalability.

@@ -12,7 +12,7 @@ export const useToastStore = defineStore('toast', () => {
     watch(route, () => {
         // on route change clear all toasts older then 5 seconds
         const now = +new Date();
-        toasts.value = toasts.value.filter((t) => t?.timeout === 'unlimited' || now - t.createdAt < 5000);
+        toasts.value.filter((t) => t.timeout !== 'unlimited' && now - t.createdAt >= 5000).forEach((t) => resolveToast(t.id));
     });
 
     const addToast = (toast: { 

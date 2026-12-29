@@ -7,7 +7,7 @@ import { updateResourceConfig, injectLoginComponent, injectGlobalComponent, upda
 
 function sanitizeLabel(input){
   return input
-    .replace(/[^a-zA-Z0-9\s]/g, '')
+    .replace(/[^\p{L}\p{Mn}\p{Mc}0-9\s]|\p{VS}/gu, '')
     .split(' ')
     .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()) 
     .join('');
@@ -189,7 +189,7 @@ async function handleCrudPageInjectionCreation(config, resources) {
     message: 'Where exactly do you want to inject the component?',
     choices: [
       { name: '⬆️ Before Breadcrumbs', value: 'beforeBreadcrumbs' },
-      { name: '➡️ Before Action Buttons', value: 'beforeActionButtons' },
+      ...(crudType === 'list' ? [{ name: '➡️ Before Action Buttons', value: 'beforeActionButtons' }] : []),
       { name: '⬇️ After Breadcrumbs', value: 'afterBreadcrumbs' },
       { name: '📄 After Page', value: 'bottom' },
       { name: '⋯ threeDotsDropdownItems', value: 'threeDotsDropdownItems' },

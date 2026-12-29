@@ -22,7 +22,7 @@ You can use it to build your AdminForth application in Docker container.
 
 ## Building the image
 
-> Make sure that you have database url in your .env.prod file
+> For SQLite the database url is already in your `.env.prod` file. For any other database pass it to the container as an environment variable, because `.env.prod` is committed and the url contains a password.
 
 Now you can build your image:
 
@@ -43,7 +43,7 @@ docker run -p 3500:3500 \
   myadminapp
 ```
 
-> `-v $(pwd)/db:/code/db` is needed only if you are using SQLite database.
+> `-v $(pwd)/db:/code/db` is needed only if you are using SQLite database. For other databases replace it with `-e DATABASE_URL="$DATABASE_URL"`, and add `-e PRISMA_DATABASE_URL="$PRISMA_DATABASE_URL"` if you use Prisma migrations.
 > Pay attention, that ADMINFORTH_SECRET environment should be in deployed app as well
 
 Now open your browser and go to `http://localhost:3500` to see your AdminForth application running in Docker container.
@@ -184,7 +184,7 @@ should do the following:
 //diff-remove
 const ADMIN_BASE_URL = '';
 //diff-add
-const ADMIN_BASE_URL = '/admin/';
+const ADMIN_BASE_URL = '/admin';
 
 export const admin = new AdminForth({
   baseUrl: ADMIN_BASE_URL,
@@ -200,7 +200,7 @@ export const admin = new AdminForth({
 //diff-remove
       - "traefik.http.routers.adminforth.rule=PathPrefix(`/`)"
 //diff-add
-      - "traefik.http.routers.adminforth.rule=PathPrefix(`/admin/`)"
+      - "traefik.http.routers.adminforth.rule=PathPrefix(`/admin`)"
 ```
 
 Redeploy compose.

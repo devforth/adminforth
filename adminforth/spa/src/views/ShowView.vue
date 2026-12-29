@@ -392,6 +392,7 @@ const otherColumns = computed(() => {
 });
 
 async function deleteRecord() {
+  const route = router.currentRoute.value; // the page can change while the dialog is open
   const data = await confirm({
     title: t('Are you sure you want to delete this item?'),
     message: t(`This process is irreversible.`),

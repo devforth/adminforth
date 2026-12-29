@@ -224,6 +224,8 @@ export class RAMLock {
       if (lock.queue.length > 0) {
         const next = lock.queue.shift();
         next();
+      } else {
+        this.locks.delete(key);
       }
     }
   }
@@ -323,7 +325,8 @@ export async function cascadeChildrenDelete(
       throw new Error(`Hook ${hookName} must return { ok: boolean, error?: string | null }`);
     }
     if (hookResponse.ok === false && !hookResponse.error) {
-      return { error: hookResponse.error ?? 'Operation aborted by hook' };
+      // the forms treat 'Operation aborted by hook' as a quiet stop, an empty text is a refusal
+      return { error: hookResponse.error == null ? 'Operation aborted by hook' : 'Operation refused by hook' };
     }
     if (hookResponse.error) {
       return { error: hookResponse.error };

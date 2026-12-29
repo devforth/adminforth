@@ -45,6 +45,7 @@
         class="afcl-input-password-toggle"
         :aria-label="revealed ? $t('Hide password') : $t('Show password')"
         @click="revealed = !revealed"
+        @keydown.enter.stop
       >
         <IconEyeOff v-if="revealed" aria-hidden="true" />
         <IconEye v-else aria-hidden="true" />

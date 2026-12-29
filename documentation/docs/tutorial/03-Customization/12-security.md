@@ -24,7 +24,7 @@ new AdminForth({
   auth: {
     rememberMeDuration: '7d' // '7d' for 7 days, '24h' for 24 hours, '30m' for 30 minutes, etc.
   }
-}
+})
 ```
 
 In this case users who will check "Remember me" checkbox will be logged in for 7 days instead of 24 hours.
@@ -33,6 +33,8 @@ In this case users who will check "Remember me" checkbox will be logged in for 7
 ## Login rate limits
 
 AdminForth rate-limits login attempts by client IP using `auth.rateLimit`. Password login, OAuth login, and passkey login use the same configured limits, but each login method has its own independent rate-limit bucket.
+
+The attempts are counted in the memory of each process, and the count starts again after a restart. If you run several instances of the app, divide the numbers by the count of instances or set the limit in your reverse proxy.
 
 By default AdminForth uses:
 
@@ -96,7 +98,7 @@ Also you can add custom rules. For example to prevent popular words:
   ],
 ```
 
-All rules defined in password column will be also delivered to [password reset plugin](../09-Plugins/07-email-password-reset.md) if you are using it to ensure that password reset will also respect same rules.
+All rules defined in password column will be also delivered to [password reset plugin](/docs/tutorial/Plugins/email-password-reset/) if you are using it to ensure that password reset will also respect same rules.
 
 ## Normalizing identity columns
 
@@ -189,7 +191,7 @@ new AdminForth({
   auth: {
     clientIpHeader: 'CF-Connecting-IP'
   }
-}
+})
 ```
 
 3) Adittionally ensure that your server is only accepting requests from CDN IP addresses (& ranges) and block all other IPs. For Cloudflare this info is here: https://www.cloudflare.com/ips/ . You can set it in firewall e.g. in AWS security group, or in software firewall like UFW. There is even a script which you can use in cron https://github.com/Paul-Reed/cloudflare-ufw (just in case if list of IPs will change in future).
@@ -387,7 +389,7 @@ export const admin = new AdminForth({
       async ({ pk, sessionId, expiresInSeconds, adminforth, extra }) => {
         await sessionsStore.set(
           `${pk}:${sessionId}`,
-          JSON.stringify({ ip: adminforth.auth.getClientIp(extra.headers), loggedInAt: new Date().toISOString() }),
+          JSON.stringify({ ip: extra && adminforth.auth.getClientIp(extra.headers), loggedInAt: new Date().toISOString() }),
           expiresInSeconds,
         );
       }
@@ -395,7 +397,8 @@ export const admin = new AdminForth({
 
     adminUserAuthorize: [
       async ({ adminUser }) => {
-        if (await sessionsStore.get(`${adminUser.pk}:${adminUser.sessionId}`)) {
+        // agents that use an MCP secret and users of a chat bot have no session
+        if (!adminUser.sessionId || await sessionsStore.get(`${adminUser.pk}:${adminUser.sessionId}`)) {
           return { allowed: true };
         }
         return { allowed: false, error: "Session was revoked" };
@@ -409,7 +412,9 @@ export const admin = new AdminForth({
 ```
 
 `sessionId` is the same value which is put into auth JWT, so it is available as `adminUser.sessionId` on every request
-done with this session.
+done with this session. Requests without a login in the browser have no `adminUser.sessionId`: agents connected with the
+[MCP plugin](/docs/tutorial/Plugins/mcp/) and users who write to a chat bot of the [agent plugin](/docs/tutorial/Plugins/agent/).
+Let them pass here and stop them in another place: revoke the agent in **Settings › MCP**, delete the connected account of a chat user.
 
 Error thrown from the hook is not caught and aborts response of the login request, so login fails loudly when the session
 can't be stored.
@@ -426,7 +431,8 @@ export const admin = new AdminForth({
   auth: {
     beforeLogout: [
       async ({ adminUser, adminforth, extra }) => {
-        await revokeExternalSession(adminUser.sessionId);
+        // null when the session had already expired
+        if (adminUser) await revokeExternalSession(adminUser.sessionId);
       }
     ]
   }

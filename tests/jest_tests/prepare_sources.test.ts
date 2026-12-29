@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import CodeInjector from '../../adminforth/modules/codeInjector';
@@ -16,6 +16,7 @@ const createInjector = (customization = {}, resources = []) => new CodeInjector(
   getMenuWithContributions: async () => [
     { path: '/home', homepage: true, icon: 'lucide-lab:avocado' },
     { path: '/users', icon: 'flowbite:user-solid' },
+    { path: '/sales-2026-q1', label: 'Sales', component: '@@/Sales.vue' },
   ],
 } as any);
 
@@ -66,4 +67,20 @@ it('makes Tailwind generate the classes of listCssClass', async () => {
   await createInjector({}, [{ options: { actions: [], bulkActions: [] }, columns: [{ listCssClass: 'max-w-[123px] before:content-["→"]' }, {}] }]).prepareSources();
   // Tailwind does not unescape \" in inline sources, so the quotes around a class must differ from the ones in it
   expect(readIndexCss()).toContain(`@source inline("max-w-[123px]");\n@source inline('before:content-["→"]');`);
+});
+
+it('changes the sources hash when a file is only renamed, the bundle knows assets by name', async () => {
+  const folder = path.join(spaBuildDir, 'hash');
+  mkdirSync(folder);
+  writeFileSync(path.join(folder, 'logo-old.png'), 'logo');
+  const before = await injector.computeSourcesHash(folder);
+  renameSync(path.join(folder, 'logo-old.png'), path.join(folder, 'logo-new.png'));
+
+  expect(await injector.computeSourcesHash(folder)).not.toBe(before);
+});
+
+it('uses the label of a menu page as the title of the browser tab', async () => {
+  await injector.prepareSources();
+  const router = readFileSync(path.join(spaBuildDir, 'spa_tmp', 'src', 'router', 'index.ts'), 'utf-8');
+  expect(router).toMatch(/name: '\/sales-2026-q1',[^}]*meta: {"title":"Sales"}/);
 });

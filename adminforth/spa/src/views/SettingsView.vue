@@ -83,6 +83,7 @@ onMounted(async () => {
 async function loadMenu() {
   await initRouter();
   await coreStore.fetchMenuAndResource();
+  if (coreStore.adminUser) coreStore.fetchMenuBadges(); // not awaited: a slow badge must not delay the page
 }
 
 function slugifyString(str: string): string {

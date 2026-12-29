@@ -6,12 +6,13 @@ function setup({ visibleCount, action }: { visibleCount: number, action: any }) 
   const resource = {
     resourceId: 'items',
     dataSource: 'main',
-    columns: [{ name: 'id', primaryKey: true }],
-    options: { allowedActions: {}, actions: [{ id: 'act', name: 'Act', ...action }] },
+    columns: [{ name: 'id', primaryKey: true, showIn: {} }],
+    options: { allowedActions: {}, bulkActions: [], pageInjections: {}, actions: [{ id: 'act', name: 'Act', ...action }] },
   };
   const adminforth = {
     config: { auth: { rateLimit: [] }, resources: [resource] },
     activatedPlugins: [],
+    statuses: { dbDiscover: 'done' },
     connectors: {
       main: {
         getRecordByPrimaryKey: async (_resource: any, id: string) => ({ id, secret: 'hidden' }),
@@ -50,6 +51,16 @@ it('answers a url action with where to go, without the record which holds backen
   expect(action.url).toHaveBeenCalledWith(expect.objectContaining({ record: { id: 'item-1', secret: 'hidden' } }));
 });
 
+it('answers with an error when the action has only a bulkHandler', async () => {
+  const action = { bulkHandler: jest.fn(async () => ({ ok: true })) };
+  const call = setup({ visibleCount: 1, action });
+
+  const result = await call('/start_custom_action', { resourceId: 'items', actionId: 'act', recordId: 'item-1' });
+
+  expect(result.error).toContain('start_custom_bulk_action');
+  expect(action.bulkHandler).not.toHaveBeenCalled();
+});
+
 it('runs no bulk action when one of the records is outside the user scope', async () => {
   const action = { bulkHandler: jest.fn(async () => ({ ok: true })) };
   const call = setup({ visibleCount: 1, action });
@@ -68,4 +79,42 @@ it('runs a bulk action on records the user can list', async () => {
 
   expect(result).toMatchObject({ ok: true });
   expect(action.bulkHandler).toHaveBeenCalledWith(expect.objectContaining({ recordIds: ['item-1', 'item-2'] }));
+});
+
+it('refuses an action when allowed answers with a text', async () => {
+  const action = { allowed: async () => 'Only superadmins can', action: jest.fn(), bulkHandler: jest.fn() };
+  const call = setup({ visibleCount: 1, action });
+
+  expect(await call('/start_custom_action', { resourceId: 'items', actionId: 'act', recordId: 'item-1' })).toEqual({ error: 'Only superadmins can' });
+  expect(await call('/start_custom_bulk_action', { resourceId: 'items', actionId: 'act', recordIds: ['item-1'] })).toEqual({ error: 'Only superadmins can' });
+  expect(action.action).not.toHaveBeenCalled();
+  expect(action.bulkHandler).not.toHaveBeenCalled();
+  expect((await call('/get_resource', { resourceId: 'items' })).resource.options.actions[0].allowed).toBe(false);
+});
+
+it('takes a boolean as allowed', async () => {
+  const action = { allowed: false, action: jest.fn(), bulkHandler: jest.fn() };
+  const call = setup({ visibleCount: 1, action });
+
+  expect(await call('/start_custom_action', { resourceId: 'items', actionId: 'act', recordId: 'item-1' })).toEqual({ error: 'Action "{actionId}" not allowed' });
+  expect(await call('/start_custom_bulk_action', { resourceId: 'items', actionId: 'act', recordIds: ['item-1'] })).toEqual({ error: 'Action "{actionId}" not allowed' });
+  expect(action.action).not.toHaveBeenCalled();
+  expect(action.bulkHandler).not.toHaveBeenCalled();
+});
+
+it('answers a failed action with an error', async () => {
+  const call = setup({ visibleCount: 1, action: { action: async () => ({ ok: false, message: 'Card is expired' }) } });
+
+  const result = await call('/start_custom_action', { resourceId: 'items', actionId: 'act', recordId: 'item-1' });
+
+  expect(result).toMatchObject({ ok: false, error: 'Card is expired' });
+});
+
+it('takes no internal adminforth_ marks from the request', async () => {
+  const action = { action: jest.fn(async () => ({ ok: true })) };
+  const call = setup({ visibleCount: 1, action });
+
+  await call('/start_custom_action', { resourceId: 'items', actionId: 'act', recordId: 'item-1', extra: { adminforth_mark: true, mine: 1 } });
+
+  expect(action.action).toHaveBeenCalledWith(expect.objectContaining({ extra: { mine: 1, cookies: [], headers: {} } }));
 });

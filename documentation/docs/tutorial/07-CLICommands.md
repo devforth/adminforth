@@ -87,7 +87,7 @@ pnpx adminforth create-plugin [--plugin-name <name>]
 
 **Options:**
 
-- **`--plugin-name`**: The name of your new plugin. This becomes the folder name and is used in generated files. If not provided, you'll be prompted.
+- **`--plugin-name`**: The name of your new plugin. It is used in the generated files. If not provided, you'll be prompted.
 
 **Example:**
 
@@ -97,7 +97,7 @@ pnpx adminforth create-plugin --plugin-name my-awesome-plugin
 
 **Result:**
 
-Creates a folder with all the necessary files for your plugin and instructions for linking it into an AdminForth project.
+Writes all the necessary files for your plugin into the current folder, so run the command in a new empty folder, and prints instructions for linking the plugin into an AdminForth project.
 
 
 

@@ -24,6 +24,13 @@ logger.warn("This is warn log");
 logger.error("This is error log");
 ```
 
+To log data together with the text, pass an object as the first argument. Data after the text, as in `console.log`, is not printed. Do not log passwords and tokens:
+
+```ts
+logger.info({ fields: Object.keys(updates) }, 'Updating user');
+logger.error({ err: error }, 'Error saving');
+```
+
 Depending on the active log level, some messages will be filtered out.
 
 

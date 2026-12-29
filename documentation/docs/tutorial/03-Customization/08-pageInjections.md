@@ -44,10 +44,10 @@ Now create file `ApartsPie.vue` in the `custom` folder of your project:
               dataPointSelection: function (event, chartContext, config) {
                 if (config.selectedDataPoints[0].length) {
                   const selectedRoomsCount = data[config.dataPointIndex].rooms;
-                  adminforth.list.setFilter({field: 'number_of_rooms', operator: 'eq', value: selectedRoomsCount});
+                  list.setFilter({field: 'number_of_rooms', operator: 'eq', value: selectedRoomsCount});
                 } else {
                   // clear filter
-                  adminforth.list.setFilter({field: 'number_of_rooms', operator: 'eq', value: undefined});
+                  list.setFilter({field: 'number_of_rooms', operator: 'eq', value: undefined});
                 }
               }
             }
@@ -80,7 +80,7 @@ Now create file `ApartsPie.vue` in the `custom` folder of your project:
   
   const data: Ref<any[]> = ref([]);
 
-  const { alert } = useAdminforth(); 
+  const { alert, list } = useAdminforth(); 
 
   const COLORS = ["#4E79A7", "#F28E2B", "#E15759", "#76B7B2", "#59A14F"]
   const rooms = computed(() => {
@@ -159,7 +159,7 @@ import * as z from 'zod';
 
 Install and import Zod before using this pattern: `pnpm add zod` or `npm install zod`, then `import * as z from 'zod';`. `admin.express.withSchema(...)` will convert the Zod schema to OpenAPI for you.
 
-> ☝️ Please note that we are using [Frontend API](/docs/api/FrontendAPI/interfaces/FrontendAPIInterface/) `adminforth.list.setFilter({field: 'number_of_rooms', operator: 'eq', value: selectedRoomsCount});` to set filter when we are located on apartments list page
+> ☝️ Please note that we are using [Frontend API](/docs/api/FrontendAPI/interfaces/FrontendAPIInterface/) `list.setFilter({field: 'number_of_rooms', operator: 'eq', value: selectedRoomsCount});` to set filter when we are located on apartments list page
 
 > ☝️ The outer `admin.express.withSchema(...)` wrapper makes this custom Express route appear in `/api/v1/openapi.json` and `/api-docs`.
 
@@ -238,7 +238,7 @@ Now create file `CustomLoginHeader.vue` in the `custom` folder of your project:
 ### Reacting to rejected login attempts
 
 Components injected into `underInputs` and `underLoginButton` get a `failedLoginAttempts` prop, which is incremented every time
-the login endpoint answers with an error. Use it when your injection has to be refreshed for the next attempt, e.g. a captcha widget
+the login endpoint answers with an error or the user presses Enter in the password field while an injection keeps the login button disabled. Use it when your injection has to be refreshed for the next attempt, e.g. a captcha widget
 has to issue a new token. Such injections can also disable the login button until they are ready, by emitting `update:disableLoginButton`:
 
 ```html title="./custom/CustomLoginFooter.vue"
@@ -301,6 +301,12 @@ provides a ready-made integration.
 `beforeLoginConfirmation` and `afterSessionCreated` also receive the login request body through
 `extra.body`. These parameters belong to the login request; AdminForth does not automatically use
 them to look up users or store them in the session.
+
+When a user confirms a second factor, for example with the [Two-Factor Authentication plugin](/docs/tutorial/Plugins/two-factors-auth/),
+`afterSessionCreated` runs after that step and gets the body of its request, without your parameters.
+Read them in `beforeLoginConfirmation`, which gets the login request also for these users, and store
+them there if you need them later. The login is not complete at that moment. After a direct sign-in
+with a passkey `extra.body` is empty in both hooks.
 
 ### Replacing the login page
 
@@ -668,7 +674,7 @@ pnpm i @iconify-prerendered/vue-mdi
 Supported forms:
 - Single component: `pageInjections.list.tableRowReplace = '@@/MyRowRenderer.vue'`
 - Object form with meta: `pageInjections.list.tableRowReplace = { file: '@@/MyRowRenderer.vue', meta: { /* optional */ } }`
-- If an array is provided, the first element is used.
+- An array may contain only one element, with more AdminForth does not start.
 
 Example configuration:
 

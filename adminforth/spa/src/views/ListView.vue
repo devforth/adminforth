@@ -303,7 +303,7 @@ async function refreshExistingList(pk?: any) {
     throw new Error('Resource not loaded yet');
   }
   let pks;
-  if (pk && !currentData.some(r => r._primaryKeyValue === pk)) {
+  if (pk && !currentData.some(r => String(r._primaryKeyValue) === String(pk))) {
     return {error: `Primary key ${pk} not found in current data`};
   }
 
@@ -312,6 +312,7 @@ async function refreshExistingList(pk?: any) {
   } else {
     pks = currentData.map(r => r._primaryKeyValue);
   }
+  if (!pks.length) return {};
     
   const data = await callAdminForthApi({
     path: '/get_resource_data',
@@ -347,7 +348,8 @@ async function refreshExistingList(pk?: any) {
       ? (row._primaryKeyValue ?? encodeRecordId(coreStore.resource!, row))
       : row[coreStore.resource!.columns.find(c => c.primaryKey)!.name];
 
-    const existingRow = currentData.find(r => r._primaryKeyValue === rowPk);
+    // a primary key which is also a foreign key comes as { label, pk }, see getList
+    const existingRow = currentData.find(r => r._primaryKeyValue === (rowPk?.pk ?? rowPk));
     if (existingRow) {
       Object.assign(existingRow, row);
     }
@@ -401,6 +403,7 @@ async function getListInner() {
   }
   rows.value = result.rows;
   totalRows.value = result.totalRows ?? 0;
+  if (totalRows.value) page.value = Math.min(page.value, Math.ceil(totalRows.value / pageSize.value));
   return result.error ? { error: result.error } : {};
 }
 
@@ -410,7 +413,7 @@ class SortQuerySerializer {
     }
     static deserialize(str: string) {
         return str.split(',').map(s => {
-            const [field, direction] = s.split('__');
+            const [, field, direction] = s.match(/^(.+)__(.+)$/) ?? [];
             return { field, direction };
         });
     }
@@ -420,6 +423,7 @@ class SortQuerySerializer {
 function filtersToQuery(filters: FilterParams[]) {
   const query: Record<string, string | undefined> = {};
   filters.forEach(f => {
+    if (['isEmpty', 'isNotEmpty'].includes(f.operator)) query[`filter__${f.field}__${f.operator}`] = 'true';
     if (f.value !== undefined && f.value !== null && f.value !== '') {
       query[`filter__${f.field}__${f.operator}`] = JSON.stringify(f.value);
     }
@@ -428,6 +432,7 @@ function filtersToQuery(filters: FilterParams[]) {
 }
 
 let listAutorefresher: any = null;
+let isUnmounted = false;
 
 function clearAutoRefresher() {
   if (listAutorefresher) {
@@ -441,6 +446,10 @@ async function init() {
   await coreStore.fetchResourceFull({
     resourceId: route.params.resourceId as string
   });
+  // the user can leave the list before the answer, the address and the filters then belong to another page
+  if (isUnmounted || !coreStore.resource) {
+    return;
+  }
 
   // defaults go through the URL like any other filters; awaited so later setQuery calls merge with them
   const defaultFilters = coreStore.resource!.options?.defaultFilters;
@@ -455,7 +464,7 @@ async function init() {
 
   // try to init filters from query params
   const filters = Object.keys(route.query).filter(k => k.startsWith('filter__')).map(k => {
-    const [_, field, operator] = k.split('__');
+    const [, field, operator] = k.match(/^filter__(.+)__(.+)$/) ?? [];
     return {
       field,
       operator: operator as AdminForthFilterOperators,
@@ -553,6 +562,7 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
+  isUnmounted = true;
   clearAutoRefresher();
 });
 

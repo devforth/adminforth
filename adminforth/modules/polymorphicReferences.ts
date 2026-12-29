@@ -16,7 +16,7 @@ export async function resolvePolymorphicReferences(
 
     let discriminator: string | null | undefined = oldRecord ? null : undefined;
     if (record[column.name] === null) {
-      record[foreignResource.polymorphicOn] = foreignResource.polymorphicResources.find((target) => target.resourceId === null).whenValue;
+      record[foreignResource.polymorphicOn] = foreignResource.polymorphicResources.find((target) => target.resourceId === null)?.whenValue ?? null;
       continue;
     }
     if (record[column.name]) {

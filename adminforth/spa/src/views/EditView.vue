@@ -11,7 +11,7 @@
 
     <BreadcrumbsWithButtons>
       <!-- save and cancle -->
-      <Button @click="() => {cancelButtonClicked = true; $router.back()}"
+      <Button @click="() => {cancelButtonClicked = true; goBackOrToList()}"
         class="h-8.5 px-3"
         variant="secondary"
       >
@@ -78,6 +78,7 @@ import ResourceForm from '@/components/ResourceForm.vue';
 import SingleSkeletLoader from '@/components/SingleSkeletLoader.vue';
 import { useCoreStore } from '@/stores/core';
 import { callAdminForthApi, getCustomComponent,checkAcessByAllowedActions, compareOldAndNewRecord, generateMessageHtmlForRecordChange, leaveGuardActiveClass, onBeforeRouteLeaveCreateEditViewGuard } from '@/utils';
+import { goBackOrToList } from '@/utils/navigation';
 import { IconSave } from '@iconify-prerendered/vue-lucide';
 import { computed, onMounted, onBeforeMount, ref, type Ref, nextTick, watch, onBeforeUnmount } from 'vue';
 import { useRoute, useRouter, onBeforeRouteLeave } from 'vue-router';
@@ -129,7 +130,10 @@ function checkIfWeCanLeavePage() {
 
 window.addEventListener('beforeunload', onBeforeUnload);
 
+let isUnmounted = false;
+
 onBeforeUnmount(() => {
+  isUnmounted = true;
   window.removeEventListener('beforeunload', onBeforeUnload);
 });
 
@@ -164,12 +168,12 @@ onBeforeMount(() => {
 });
 
 onMounted(async () => {
-  useLeaveGuard.value = coreStore.resource?.options?.dontShowWarningAboutUnsavedChanges !== true;
   loading.value = true;
 
   await coreStore.fetchResourceFull({
     resourceId: route.params.resourceId as string 
   });
+  useLeaveGuard.value = coreStore.resource?.options?.dontShowWarningAboutUnsavedChanges !== true;
 
   await coreStore.fetchRecord({
     resourceId: route.params.resourceId as string,
@@ -185,7 +189,9 @@ onMounted(async () => {
 });
 
 async function saveRecord() {
-
+  const formPath = route.path;
+  const { resourceId, primaryKey } = route.params;
+  const isFormOpen = () => !isUnmounted && route.path === formPath;
   const interceptorsResult = await saveRecordPreparations(
     'edit', 
     validatingMode, 
@@ -198,10 +204,16 @@ async function saveRecord() {
     coreStore, 
     route
   );
+  if (!interceptorsResult) return;
 
   if (!interceptorsResult.ok) {
     saving.value = false;
     if (interceptorsResult.error) showErrorTost(interceptorsResult.error);
+    return;
+  }
+  if (!isFormOpen() && (useLeaveGuard.value || route.params.resourceId !== resourceId || route.params.primaryKey !== primaryKey)) {
+    saving.value = false;
+    showErrorTost(t('Your changes will not be saved'));
     return;
   }
   const interceptorConfirmationResult = interceptorsResult.extra?.confirmationResult;
@@ -220,11 +232,12 @@ async function saveRecord() {
     if (!coreStore.resource) return;
       const column = coreStore.resource.columns.find((c) => c.name === key);
 
-    if (column?.foreignResource) {
-      columnIsUpdated = record.value[key] !== coreStore.record[key]?.pk;
+    // the form shows null in a list column as an empty list
+    if (column?.foreignResource || column?.isArray?.enabled) {
+      columnIsUpdated = JSON.stringify(record.value[key] ?? []) !== JSON.stringify(editableRecord.value[key] ?? []);
     }
 
-    if (columnIsUpdated) {
+    if (columnIsUpdated && !column?.editReadonly) {
       updates[key] = record.value[key];
     }
   }
@@ -254,7 +267,9 @@ async function saveRecord() {
       variant: 'success',
       timeout: 10
     });
-    router.push({ name: 'resource-show', params: { resourceId: route.params.resourceId, primaryKey: resp.recordId } });
+    if (isFormOpen()) {
+      router.push({ name: 'resource-show', params: { resourceId: route.params.resourceId, primaryKey: resp.recordId } });
+    }
   }
   saving.value = false;
 }

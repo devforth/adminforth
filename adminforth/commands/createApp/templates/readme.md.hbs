@@ -41,10 +41,11 @@ Start the server:
 
 Open `schema.prisma` and change schema as needed: add new tables, columns, etc (See [Prisma schema reference](https://www.prisma.io/docs/reference/tools-and-interfaces/prisma-schema)).
 
-Run the following command to generate a new migration and apply it instantly in local database:
+Run the following commands to generate a new migration and apply it in local database:
 
 ```bash
 {{packageManagerRun}} makemigration{{packageManagerScriptArgSeparator}}--name <name_of_changes>
+{{packageManagerRun}} migrate:local
 ```
 
 Your colleagues will need to pull the changes and run `{{packageManagerRun}} migrate:local` to apply the migration in their local database.
@@ -59,8 +60,16 @@ You have Dockerfile ready for production deployment. You can test the build with
 # On Windows without openssl: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 export ADMINFORTH_SECRET="$(openssl rand -hex 32)"
 
+{{#unless isSqlite}}
+# Address of the production database
+export DATABASE_URL="..."
+{{#if prismaDbUrl}}
+export PRISMA_DATABASE_URL="$DATABASE_URL"
+{{/if}}
+
+{{/unless}}
 docker build -t {{appName}}-image .
-docker run -p 3500:3500 -e ADMINFORTH_SECRET="$ADMINFORTH_SECRET" {{#if sqliteFile}}-v $(pwd)/db:/code/db {{/if}}{{appName}}-image
+docker run -p 3500:3500 -e ADMINFORTH_SECRET="$ADMINFORTH_SECRET" {{#if isSqlite}}-v $(pwd)/db:/code/db {{else}}-e DATABASE_URL="$DATABASE_URL" {{#if prismaDbUrl}}-e PRISMA_DATABASE_URL="$PRISMA_DATABASE_URL" {{/if}}{{/if}}{{appName}}-image
 ```
 
 To set non-sensitive environment variables in production, use `.env.prod` file.

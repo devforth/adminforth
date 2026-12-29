@@ -94,6 +94,8 @@ class FrontendAPI implements FrontendAPIInterface {
     for (const fn of list) {
       try {
         const res = await fn(params);
+        // on the create page an answer without a boolean ok does not stop the save
+        if (params.action === 'create' && typeof res?.ok !== 'boolean') continue;
         if (typeof res !== 'object' || typeof res.ok !== 'boolean') {
           return { ok: false, error: 'Invalid interceptor return value' };
         }
@@ -178,7 +180,7 @@ class FrontendAPI implements FrontendAPIInterface {
           filters[existingFilterIndex] = filter;
         }
         this.filtersStore.setFilters(filters);
-      } else {
+      } else if (filter.value !== undefined || !('value' in filter) || ['isEmpty', 'isNotEmpty'].includes(filter.operator)) {
         this.filtersStore.setFilter(filter);
       }
     }

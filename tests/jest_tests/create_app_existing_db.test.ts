@@ -61,9 +61,7 @@ const tmpDirs: string[] = [];
 const postgresOptions = {
   appName: 'existing-db-demo',
   dbUrl: 'postgresql://user:password@localhost:5432/dbname',
-  dbUrlProd: 'postgresql://user:password@localhost:5432/dbname',
   prismaDbUrl: 'postgresql://user:password@localhost:5432/dbname',
-  prismaDbUrlProd: 'postgresql://user:password@localhost:5432/dbname',
   provider: 'postgresql',
   nodeMajor: 22,
   sqliteFile: null,
@@ -72,9 +70,7 @@ const postgresOptions = {
 const mongoOptions = {
   ...postgresOptions,
   dbUrl: 'mongodb://localhost:27017/dbname',
-  dbUrlProd: 'mongodb://localhost:27017/dbname',
   prismaDbUrl: null,
-  prismaDbUrlProd: null,
   provider: 'mongodb',
 };
 
@@ -84,10 +80,23 @@ async function tmpDir(): Promise<string> {
   return dir;
 }
 
-async function scaffoldReadme(includePrismaMigrations: boolean, options = postgresOptions): Promise<string> {
+const sqliteOptions = {
+  ...postgresOptions,
+  dbUrl: 'sqlite://.db.sqlite',
+  prismaDbUrl: 'file:.db.sqlite',
+  provider: 'sqlite',
+  sqliteFile: '.db.sqlite',
+};
+
+async function scaffold(includePrismaMigrations: boolean, options: typeof postgresOptions | typeof mongoOptions | typeof sqliteOptions) {
   const cwd = await tmpDir();
   await writeTemplateFiles(createAppDir, cwd, false, includePrismaMigrations, options);
-  return fs.readFile(path.join(cwd, 'README.md'), 'utf-8');
+  const [readme, envProd] = await Promise.all(['README.md', '.env.prod'].map((file) => fs.readFile(path.join(cwd, file), 'utf-8')));
+  return { envProd, dockerRun: readme.split('\n').find((line) => line.startsWith('docker run'))!, readme };
+}
+
+async function scaffoldReadme(includePrismaMigrations: boolean, options: typeof postgresOptions | typeof mongoOptions = postgresOptions): Promise<string> {
+  return (await scaffold(includePrismaMigrations, options)).readme;
 }
 
 function spyLog() {
@@ -130,6 +139,36 @@ describe('adminuser table instructions when Prisma will not manage the schema', 
     expect(generateFinalInstructionsPnpm(false, options)).not.toContain(ADMINUSER_DDL);
     expect(generateFinalInstructionsPnpm(true, { appName: 'x', db: mongoOptions.dbUrl })).not.toContain(ADMINUSER_DDL);
   });
+});
+
+describe('create-app production database address', () => {
+  it('points a SQLite project at the file in the mounted folder', async () => {
+    const { envProd, dockerRun } = await scaffold(true, sqliteOptions);
+
+    expect(envProd).toMatch(/^DATABASE_URL=sqlite:\/\/db\/db\.sqlite$/m);
+    expect(envProd).toMatch(/^PRISMA_DATABASE_URL=file:\.\/db\/db\.sqlite$/m);
+    expect(dockerRun).toContain('-v $(pwd)/db:/code/db');
+    expect(dockerRun).not.toContain('DATABASE_URL');
+  }, SCAFFOLD_TIMEOUT_MS);
+
+  it('leaves the address of a database server to the environment, .env.prod is committed', async () => {
+    const { envProd, dockerRun } = await scaffold(true, postgresOptions);
+
+    expect(envProd).not.toMatch(/^(PRISMA_)?DATABASE_URL=/m);
+    expect(envProd).not.toContain('user:password');
+    expect(envProd).toContain('PRISMA_DATABASE_URL');
+    expect(dockerRun).toContain('-e DATABASE_URL="$DATABASE_URL"');
+    expect(dockerRun).toContain('-e PRISMA_DATABASE_URL="$PRISMA_DATABASE_URL"');
+    expect(dockerRun).not.toContain('/code/db');
+  }, SCAFFOLD_TIMEOUT_MS);
+
+  it('does not ask for the Prisma address when the project has no Prisma migrations', async () => {
+    const { envProd, dockerRun } = await scaffold(false, mongoOptions);
+
+    expect(envProd).not.toMatch(/^DATABASE_URL=/m);
+    expect(dockerRun).toContain('-e DATABASE_URL="$DATABASE_URL"');
+    expect(envProd + dockerRun).not.toContain('PRISMA_DATABASE_URL');
+  }, SCAFFOLD_TIMEOUT_MS);
 });
 
 describe('create-app database inspection', () => {

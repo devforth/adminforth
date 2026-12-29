@@ -73,6 +73,7 @@ import { computed, onMounted, reactive, ref, watch, provide, type Ref } from 'vu
 import { useRouter, useRoute } from 'vue-router';
 import { useCoreStore } from "@/stores/core";
 import GroupsTable from '@/components/GroupsTable.vue';
+import { relatedIdValue } from '@/afcl/inputValue';
 import { useI18n } from 'vue-i18n';
 import { type AdminForthResourceColumnCommon, type AdminForthResourceFrontend } from '@/types/Common';
 import { Mutex } from 'async-mutex';
@@ -161,7 +162,7 @@ const columnError = (column: AdminForthResourceColumnCommon) => {
       return currentValues.value[column.name] && currentValues.value[column.name].reduce((error: any, item: any) => {
         if (column.isArray) {
           return error || validateValue(column.isArray.itemType, item, column) ||
-            (item === null || (!item || item.toString() === '') ? t('Array cannot contain empty items') : null);
+            ((!item && item !== 0 && item !== false) || item.toString() === '' ? t('Array cannot contain empty items') : null);
         } else {
           return error; 
         }
@@ -192,14 +193,11 @@ const validateValue = (type: string, value: any, column: AdminForthResourceColum
       return t('This field must be longer than {minLength} characters', { minLength: column.minLength });
     }
   }
-  if (['integer', 'decimal', 'float'].includes(type)) {
-    if (column.minValue !== undefined 
-      && value !== null 
-      && value < column.minValue
-    ) {
+  if (['integer', 'decimal', 'float'].includes(type) && value !== null && value !== '') {
+    if (column.minValue != null && value < column.minValue) {
       return t('This field must be greater than {minValue}', { minValue: column.minValue });
     }
-    if (column.maxValue !== undefined && value > column.maxValue) {
+    if (column.maxValue != null && value > column.maxValue) {
       return t('This field must be less than {maxValue}', { maxValue: column.maxValue });
     }
   }
@@ -225,28 +223,28 @@ const setCurrentValue = (key: any, value: any, index = null) => {
     } else {
       if (['integer', 'float'].includes(col.isArray.itemType)) {
         if (value || value === 0) {
-          currentValues.value[key][index] = +value;
+          currentValues.value[key][index] = col.foreignResource && col.isArray.itemType === 'integer' ? relatedIdValue(value) : +value;
         } else {
           currentValues.value[key][index] = null;
         }
       } else {
         currentValues.value[key][index] = value;
       }
-      if (col?.isArray && ['text', 'richtext', 'string', 'decimal'].includes(col.isArray.itemType) && col.enforceLowerCase) {
+      if (col?.isArray && ['text', 'richtext', 'string', 'decimal'].includes(col.isArray.itemType) && col.enforceLowerCase && typeof value === 'string') {
         currentValues.value[key][index] = currentValues.value[key][index].toLowerCase();
       }
     }
   } else {
     if (col?.type && ['integer', 'float'].includes(col.type)) {
       if (value || value === 0) {
-        currentValues.value[key] = +value;
+        currentValues.value[key] = col.foreignResource && col.type === 'integer' ? relatedIdValue(value) : +value;
       } else {
         currentValues.value[key] = null;
       }
     } else {
       currentValues.value[key] = value;
     }
-    if (col?.type && ['text', 'richtext', 'string', 'decimal'].includes(col?.type) && col.enforceLowerCase) {
+    if (col?.type && ['text', 'richtext', 'string', 'decimal'].includes(col?.type) && col.enforceLowerCase && typeof value === 'string') {
       currentValues.value[key] = currentValues.value[key].toLowerCase();
     }
   }
@@ -256,7 +254,7 @@ const setCurrentValue = (key: any, value: any, index = null) => {
   // json fields should transform to object
   const up = {...currentValues.value};
   props.resource.columns.forEach((column) => {
-    if (column.type === 'json' && !column.isArray?.enabled && up[column.name]) {
+    if (column.type === 'json' && !column.isArray?.enabled && typeof up[column.name] === 'string') {
       try {
         up[column.name] = JSON.parse(up[column.name]);
       } catch (e) {
@@ -280,8 +278,7 @@ watch(() => props.resource.columns, async (newColumns) => {
         
         await loadMoreOptions(column.name);
 
-        const currentFkValue = props.record?.[column.name];
-        if (currentFkValue != null && currentFkValue !== '') {
+        for (const currentFkValue of [props.record?.[column.name]].flat().filter((v) => v != null && v !== '')) {
           const inOptions = columnOptions.value[column.name]?.some((opt: any) => opt.value == currentFkValue);
           if (!inOptions) {
             const result = await callAdminForthApi({
@@ -289,9 +286,8 @@ watch(() => props.resource.columns, async (newColumns) => {
               path: '/get_resource_foreign_data',
               body: { resourceId: router.currentRoute.value.params.resourceId, column: column.name, limit: 1, offset: 0, currentValue: currentFkValue },
             });
-            if (result?.items?.length) {
-              columnOptions.value[column.name].unshift(...result.items);
-            }
+            // the target record can be deleted, then the select shows the stored id
+            columnOptions.value[column.name].unshift(...(result?.items?.length ? result.items : [{ value: currentFkValue, label: String(currentFkValue) }]));
           }
         }
       }
@@ -373,7 +369,7 @@ function checkIfColumnHasError(column: AdminForthResourceColumnCommon) {
 }
 
 const checkIfAnyColumnHasErrors = () => {
-  return Object.keys(columnsWithErrors.value).length > 0 ? false : true;
+  return !editableColumns.value?.some(column => columnsWithErrors.value[column.name]);
 }
 
 const debouncedValidation = debounce(async (columns: AdminForthResourceColumnCommon[]) => {
@@ -436,7 +432,7 @@ const getOtherColumns = () => {
   return editableColumns.value.filter(col => !groupedColumnNames.has(col.name));
 };
 
-const otherColumns = getOtherColumns();
+const otherColumns = computed(getOtherColumns);
 
 const onSearchInput = computed(() => {
   return createSearchInputHandlers(

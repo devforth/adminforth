@@ -49,7 +49,7 @@ export default class ConfigValidator implements IConfigValidator {
 
   private static readonly LOGIN_INJECTION_KEYS = ['underInputs', 'underLoginButton', 'panelHeader'];
   private static readonly GLOBAL_INJECTION_KEYS = ['userMenu', 'header', 'sidebar', 'sidebarTop', 'everyPageBottom'];
-  private static readonly PAGE_INJECTION_KEYS = ['beforeBreadcrumbs', 'beforeActionButtons', 'afterBreadcrumbs', 'bottom', 'threeDotsDropdownItems', 'customActionIcons', 'customActionIconsThreeDotsMenuItems'];
+  private static readonly PAGE_INJECTION_KEYS = ['beforeBreadcrumbs', 'beforeActionButtons', 'afterBreadcrumbs', 'bottom', 'threeDotsDropdownItems', 'customActionIcons', 'customActionIconsThreeDotsMenuItems', 'tableBodyStart'];
 
   constructor(private adminforth: IAdminForth, private inputConfig: AdminForthInputConfig) {
     this.adminforth = adminforth;
@@ -58,7 +58,7 @@ export default class ConfigValidator implements IConfigValidator {
   
   validateAndListifyInjection(obj, key, errors) {
     if (key.includes('tableRowReplace')) {
-      if (obj[key].length > 1) {
+      if (Array.isArray(obj[key]) && obj[key].length > 1) {
         throw new Error(`tableRowReplace injection supports only one element, but received ${obj[key].length}.`);
       }
     }
@@ -278,7 +278,8 @@ export default class ConfigValidator implements IConfigValidator {
       dangerous: true,
       allowed: async ({ resource, adminUser, allowedActions }) => { return allowedActions.delete },
       action: async ({ selectedIds, adminUser, extra }) => {
-        let error = null;
+        const errors = new Set<string>();
+        let deletedCount = 0;
 
         await Promise.all(
           selectedIds.map(async (recordId) => {
@@ -293,16 +294,16 @@ export default class ConfigValidator implements IConfigValidator {
               if (!deleted) {
                 throw new Error(`Record with ${recordId} not found`);
               }
+              deletedCount++;
             } catch (e) {
-              if (!error) {
-                error = (e as Error).message;
-              }
+              errors.add((e as Error).message);
             }
           })
         );
 
-        if (error) {
-          return { error, ok: false };
+        if (errors.size) {
+          const error = [...errors].join('; ');
+          return { ok: false, error: selectedIds.length > 1 ? `Deleted ${deletedCount} of ${selectedIds.length}. Errors: ${error}` : error };
         }
         return { ok: true, successMessage: `${selectedIds.length} item${selectedIds.length > 1 ? 's' : ''} deleted` };
       }
@@ -393,8 +394,8 @@ export default class ConfigValidator implements IConfigValidator {
       }
   
       // Generate ID if not present
-      if (!action.id) {
-        action.id = md5hash(action.name);
+      if (!action.id && action.name) {
+        action.id = md5hash(actions.some((other) => other.id === md5hash(action.name)) ? `${action.name}-${actions.indexOf(action)}` : action.name);
       }
 
       const defaultListValue = !!(action.action || action.url);
@@ -522,7 +523,7 @@ export default class ConfigValidator implements IConfigValidator {
               errors.push(`Resource "${res.resourceId}" column "${col.name}" has multiselectFilter in filterOptions that is not boolean`);
             }
 
-            if (!col.enum && !col.foreignResource && col.type !== AdminForthDataTypes.BOOLEAN) {
+            if (!col.enum && !col.foreignResource && ![AdminForthDataTypes.BOOLEAN, undefined].includes(col.type)) {
               errors.push(`Resource "${res.resourceId}" column "${col.name}" multiselectFilter in filterOptions should be set only for enum, foreign resource or boolean columns`);
             }
           } else if (col.enum || col.foreignResource) {
@@ -609,19 +610,19 @@ export default class ConfigValidator implements IConfigValidator {
             errors.push(`Resource "${res.resourceId}" column "${col.name}" suggestOnCreate value does not match type of a column`);
           }
 
-          if (typeof inCol.suggestOnCreate === 'number' && ![AdminForthDataTypes.INTEGER, AdminForthDataTypes.FLOAT, AdminForthDataTypes.DECIMAL].includes(inCol.type)) {
+          if (typeof inCol.suggestOnCreate === 'number' && ![AdminForthDataTypes.INTEGER, AdminForthDataTypes.FLOAT, AdminForthDataTypes.DECIMAL, undefined].includes(inCol.type)) {
             errors.push(`Resource "${res.resourceId}" column "${col.name}" suggestOnCreate value does not match type of a column`);
           }
 
-          if (typeof inCol.suggestOnCreate === 'boolean' && inCol.type !== AdminForthDataTypes.BOOLEAN) {
+          if (typeof inCol.suggestOnCreate === 'boolean' && ![AdminForthDataTypes.BOOLEAN, undefined].includes(inCol.type)) {
             errors.push(`Resource "${res.resourceId}" column "${col.name}" suggestOnCreate value does not match type of a column`);
           }
 
-          if (inCol.enum && !inCol.enum.map((ei) => ei.value).includes(inCol.suggestOnCreate)) {
+          if (inCol.enum && !(inCol.isArray?.enabled && Array.isArray(inCol.suggestOnCreate) ? inCol.suggestOnCreate : [inCol.suggestOnCreate]).every((value) => inCol.enum.map((ei) => ei.value).includes(value))) {
             errors.push(`Resource "${res.resourceId}" column "${col.name}" suggestOnCreate value is not in enum`);
           }
 
-          if (typeof inCol.suggestOnCreate === 'object' && inCol.type !== AdminForthDataTypes.JSON) {
+          if (typeof inCol.suggestOnCreate === 'object' && ![AdminForthDataTypes.JSON, undefined].includes(inCol.type)) {
             errors.push(`Resource "${res.resourceId}" column "${col.name}" suggestOnCreate value does not match type of a column`);
           }
 
@@ -634,7 +635,7 @@ export default class ConfigValidator implements IConfigValidator {
           if (col.foreignResource.onDelete && (col.foreignResource.onDelete !== 'cascade' && col.foreignResource.onDelete !== 'setNull')){
               errors.push (`Resource "${res.resourceId}" column "${col.name}" has wrong delete strategy, you can use 'setNull' or 'cascade'`);
           }
-          if (col.foreignResource.onDelete === 'setNull' && col.required) {
+          if (col.foreignResource.onDelete === 'setNull' && (col.required?.create || col.required?.edit)) {
             errors.push(`Resource "${res.resourceId}" column "${col.name}" cannot use onDelete 'setNull' because column is required (non-nullable).`);
           }
           if (!col.foreignResource.resourceId) {
@@ -833,7 +834,7 @@ export default class ConfigValidator implements IConfigValidator {
           const fieldEntries = Object.entries(predicate).filter(([key]) => !key.startsWith('$'));
           if (fieldEntries.length > 0) {
         fieldEntries.forEach(([field, condition]) => {
-          if (typeof condition !== 'object') {
+          if (condition === null || typeof condition !== 'object') {
             return;
           }
           const relatedColumn = res.columns.find((c) => c.name === field);
@@ -956,7 +957,7 @@ export default class ConfigValidator implements IConfigValidator {
             res.hooks[hookName].beforeDatasourceRequest = [];
           }
         } else {
-          res.hooks[hookName].beforeDatasourceRequest = bdr;
+          res.hooks[hookName].beforeDatasourceRequest = [...bdr];
         }
 
         res.hooks[hookName].afterDatasourceResponse = [];
@@ -970,7 +971,7 @@ export default class ConfigValidator implements IConfigValidator {
             res.hooks[hookName].afterDatasourceResponse = [];
           }
         } else {
-          res.hooks[hookName].afterDatasourceResponse = adr;
+          res.hooks[hookName].afterDatasourceResponse = [...adr];
         }
       }
       for (const hookName of ['create', 'edit', 'delete']) {
@@ -985,7 +986,7 @@ export default class ConfigValidator implements IConfigValidator {
             res.hooks[hookName].beforeSave = [];
           }
         } else {
-          res.hooks[hookName].beforeSave = bs;
+          res.hooks[hookName].beforeSave = [...bs];
         }
 
         res.hooks[hookName].afterSave = [];
@@ -998,7 +999,7 @@ export default class ConfigValidator implements IConfigValidator {
             res.hooks[hookName].afterSave = [];
           }
         } else {
-          res.hooks[hookName].afterSave = as;
+          res.hooks[hookName].afterSave = [...as];
         }
       }
 
@@ -1109,7 +1110,9 @@ export default class ConfigValidator implements IConfigValidator {
       new URL(newConfig.baseUrl);
       errors.push(`⛔️ This url is absolute path: ${newConfig.baseUrl}, you have to use relative paths`);
     } catch {
-
+      if (newConfig.baseUrl && !newConfig.baseUrl.startsWith('/')) {
+        warnings.push(`baseUrl "${newConfig.baseUrl}" does not start with a slash, so the admin panel and its API answer 404. Use "/${newConfig.baseUrl.replace(/^[./]+|\/+$/g, '')}" everywhere you use this address`);
+      }
     }
 
     if (!newConfig.baseUrl.endsWith('/')) {
@@ -1183,7 +1186,7 @@ export default class ConfigValidator implements IConfigValidator {
         }
       });
     };
-    browseMenu(newConfig.menu);
+    browseMenu(newConfig.menu ?? []);
 
     // AUTH checks
 
@@ -1345,6 +1348,12 @@ export default class ConfigValidator implements IConfigValidator {
       // a backendOnly function is rejected too: it can hide the key only for some users
       if (column.primaryKey && column.backendOnly) {
         throw new Error(`Resource "${resource.resourceId}" column "${column.name}" is a primary key and cannot be backendOnly`);
+      }
+
+      // the type may come from the database, so the check above could not see it
+      const inputType = column.isArray?.enabled ? column.isArray.itemType : column.type;
+      if ((column.inputPrefix || column.inputSuffix) && [AdminForthDataTypes.TEXT, AdminForthDataTypes.BOOLEAN, AdminForthDataTypes.DATETIME, AdminForthDataTypes.DATE, AdminForthDataTypes.TIME, AdminForthDataTypes.JSON].includes(inputType)) {
+        afLogger.warn(`Resource "${resource.resourceId}" column "${column.name}" has input${column.inputPrefix ? 'Prefix' : 'Suffix'} but the form does not show it for this column type: ${inputType}`);
       }
 
       // if db/user says column is required in boolean, expand

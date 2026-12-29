@@ -13,6 +13,7 @@ import { onBeforeRouteLeave } from 'vue-router';
 import { reconnect } from '@/websocket';
 import { ADMINFORTH_CLIENT_ID_HEADER, getAdminForthClientId } from './clientId';
 import { sessionSurvives401 } from './session';
+import { goBackOrToList } from './navigation';
 
 
 
@@ -121,6 +122,7 @@ export async function redirectToLogin() {
   const { next, autologin } = buildLoginRedirectQuery();
 
   if (autologin && await tryAutologin(autologin)) {
+    if (currentPath === '/login') await router.replace(router.currentRoute.value.query.next?.toString() || '/');
     return;
   }
 
@@ -131,6 +133,8 @@ export async function redirectToLogin() {
   }
   
   const currentQuery = router.currentRoute.value.query;
+
+  if (currentPath === '/login' && currentQuery.next) query.next = currentQuery.next as string;
 
   if (START_OAUTH_QUERY_PARAM in currentQuery) {
     query[START_OAUTH_QUERY_PARAM] = (currentQuery[START_OAUTH_QUERY_PARAM] as string) ?? '';
@@ -282,7 +286,7 @@ export function checkAcessByAllowedActions(allowedActions:any, action:any ) {
   }
   if(allowedActions[action] === false) {
     console.warn(`Action ${action} is not allowed`);
-    router.back();
+    goBackOrToList();
   }
 }
 
@@ -653,7 +657,7 @@ export function compareOldAndNewRecord(oldRecord: Record<string, any>, newRecord
 
       const column = coreStore.resource?.columns.find((c) => c.name === key);
       if (column?.foreignResource) {
-        if (newRecord[key] === oldRecord[key]?.pk) {
+        if (newValue === (column.isArray?.enabled ? JSON.stringify(oldRecord[key]?.map?.((r: any) => r?.pk)) : oldRecord[key]?.pk)) {
           // console.log(`Value for key ${key} is considered equal (foreign key)`)
           continue;
         }
@@ -806,7 +810,7 @@ export async function executeCustomAction({
       body: {
         resourceId,
         actionId,
-        recordId,
+        recordId: String(recordId),
         extra: extra || {},
       }
     });
@@ -898,7 +902,7 @@ export async function executeCustomBulkAction({
         body: {
           resourceId,
           actionId,
-          recordIds,
+          recordIds: recordIds.map(String),
           extra: extra || {},
         }
       });
@@ -907,6 +911,7 @@ export async function executeCustomBulkAction({
         if (onSuccess) {
           await onSuccess([result]);
         }
+        if (result.error) onError?.(result.error);
         return { ok: true, results: [result] };
       }
 
@@ -929,7 +934,7 @@ export async function executeCustomBulkAction({
           body: {
             resourceId,
             actionId,
-            recordId,
+            recordId: String(recordId),
             extra: extra || {},
           }
         })

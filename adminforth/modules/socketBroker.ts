@@ -36,7 +36,8 @@ export default class SocketBroker implements IWebSocketBroker {
   async checkDeadClients() {
     const now = Date.now();
     for (const client of this.clients.values()) {
-      if (now - client.lastPing > 30_000) {
+      // a browser runs the ping timer of a hidden tab only once a minute
+      if (now - client.lastPing > 90_000) {
         client.close();
         this.clients.delete(client.id);
       }
@@ -138,7 +139,7 @@ export default class SocketBroker implements IWebSocketBroker {
       if (payload.type === 'subscribe') {
         if (topic.length > MAX_TOPIC_LENGTH
           || (!client.topics.has(topic) && !pendingSubscriptions.has(topic) && client.topics.size + pendingSubscriptions.size >= MAX_TOPICS_PER_CLIENT)) {
-          client.close();
+          client.send(JSON.stringify({ type: 'error', message: 'Topic is too long or client has too many topics' }));
           return;
         }
         // Only the latest subscribe intent may commit after asynchronous authorization.
@@ -204,6 +205,7 @@ export default class SocketBroker implements IWebSocketBroker {
 
   /**
    * @param data the message, or a function which builds it for each receiving user, a null result skips the user
+   * @param filterUsers returns true for the users who get the message, its argument is null for a client that is not signed in
    */
   async publish(topic: string, data: any, filterUsers?: (adminUser: AdminUser) => Promise<boolean>): Promise<number> {
     // checkDeadClients drops a dead client from `clients` at once, but from topics only after its close completes
@@ -241,6 +243,8 @@ export default class SocketBroker implements IWebSocketBroker {
         afLogger.trace(`Sending data to socket ${topic} ${clientMessage}`);
         client.send(clientMessage);
         sent++;
+      }).catch((e) => {
+        afLogger.error(`Error in publish to websocket topic ${topic}, client ${client.id} is skipped: ${e}`);
       }))
     );
     return sent;
