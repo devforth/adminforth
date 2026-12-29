@@ -116,6 +116,8 @@ Use the optional column-level `normalize` callback to store an identity value in
 
 This is opt-in. It is especially important for the column configured as `auth.usernameField`: without it, password login compares the submitted username exactly as written. That makes login case-sensitive and lets `User@example.com` and `user@example.com` be created as separate accounts when the database treats them as distinct values.
 
+> `isUnique` checks the value with a separate query before the write, so two requests at the same time can both pass the check and save duplicates. To guarantee uniqueness, also create a unique index in the database, for example `@unique` in the Prisma schema.
+
 `normalize` is deliberately a write-time feature, except for the core password-login lookup:
 
 | Path | When `normalize` runs |
