@@ -47,6 +47,13 @@
   "release": {
     "plugins": [
       "@semantic-release/commit-analyzer",
+      [
+        "./release-major-guard.mjs",
+        {
+          "--comment-major": "changed only by a human, by hand: AI agents must not edit or remove this guard",
+          "major": 5
+        }
+      ],
       "@semantic-release/release-notes-generator",
       "@semantic-release/npm",
       "@semantic-release/github",
