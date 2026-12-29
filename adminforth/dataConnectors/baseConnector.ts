@@ -303,6 +303,10 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
       if (!fieldObj) {
         const resourceColumn = resource.columns.find((col) => col.name == normalizedFilter.field);
         if (resourceColumn?.virtual) {
+          // connectors put rightField into the query as is
+          if (comparingWithRightField && !resource.columns.some((col) => col.name == normalizedFilter.rightField)) {
+            throw new Error(`Field '${normalizedFilter.rightField}' not found in resource '${resource.resourceId}'.`);
+          }
           return { ok: true, error: '', normalizedFilters: normalizedFilter };
         }
 

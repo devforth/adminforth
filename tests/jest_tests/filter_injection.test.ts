@@ -49,6 +49,7 @@ const app = new AdminForth({
       columns: [
         { name: 'id', primaryKey: true },
         { name: 'email' },
+        { name: 'password', virtual: true },
       ],
     },
     {
@@ -107,6 +108,26 @@ describe('filter injection hardening', () => {
       // `title` belongs to posts, not users, but both are targets of comments.record_id,
       // so filtering users by it must stay allowed (the reason the relaxed check exists)
       const result = connector().validateAndNormalizeFilters({ field: 'title', operator: 'eq', value: 'x' }, usersResource());
+      expect(result.ok).toBe(true);
+    });
+  });
+
+  describe('rightField is checked when the left field is a virtual column', () => {
+    const sqlInRightField = {
+      field: 'password',
+      operator: 'gt',
+      rightField: '5 OR ((SELECT count() FROM posts) AS password) = 1',
+    };
+
+    it.each([
+      ['at the top level', sqlInRightField],
+      ['in a nested filter', { operator: 'or', subFilters: [sqlInRightField] }],
+    ])('rejects SQL %s', (_, filter) => {
+      expect(() => connector().validateAndNormalizeFilters(filter, usersResource())).toThrow('not found in resource');
+    });
+
+    it('still allows a column of the resource', () => {
+      const result = connector().validateAndNormalizeFilters({ field: 'password', operator: 'gt', rightField: 'email' }, usersResource());
       expect(result.ok).toBe(true);
     });
   });
