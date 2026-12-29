@@ -394,6 +394,10 @@ function Hero(): JSX.Element {
           <p className={styles.forBusiness}>
             Running a business, not a dev team? <Link to="/business/">AdminForth for business &rarr;</Link>
           </p>
+          <p className={styles.forBusiness}>
+            Built by <Link to="https://devforth.io/">DevForth</Link>. We also{' '}
+            <Link to="https://devforth.io/contact-us/">build and maintain admin panels for companies</Link>.
+          </p>
         </div>
         <PanelPreview />
       </div>
