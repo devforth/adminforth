@@ -9,6 +9,8 @@ You will learn how to set up a new project using the `adminforth create-app` com
 
 > 👆 For setup example without CLI check out [Hello World without CLI](./01-helloWorld.md)
 
+> ⬆️ Have an app on AdminForth v4? See [Upgrading to v5](./10-Advanced/03-upgrading-to-v5.md)
+
 ## Prerequisites
 
 AdminForth supports **Node.js 22.12+, 24, and 26**. Node.js 20 and 21 are no longer supported. We recommend Node.js 24 LTS:

@@ -177,6 +177,10 @@ pnpm dev
 
 Please follow [getting started](https://adminforth.dev/docs/tutorial/gettingStarted/) for the full guide.
 
+## Upgrading from v4 to v5
+
+AdminForth 5 has breaking changes: the theme moved to a CSS file, the SPA is built with Tailwind CSS 4, and APIs deprecated in v4 are removed. Follow the [migration guide](https://adminforth.dev/docs/tutorial/Advanced/upgrading-to-v5/), it includes a prompt for your coding agent. Update `adminforth` and every `@adminforth/*` plugin at the same time.
+
 # For AdminForth developers
 
 > Follow this section only if you want to make changes to the AdminForth framework or develop a plugin.
