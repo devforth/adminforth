@@ -1,5 +1,5 @@
 ---
-description: "How to upgrade an AdminForth app to v5: the theme in a CSS file, Tailwind CSS 4, the browsers it needs, what to change in custom components, and the removed CRUD methods, DatePicker props, protectAgainstXSS import and icon packs."
+description: "How to upgrade an AdminForth app to v5: the theme in a CSS file, Tailwind CSS 4, the browsers it needs, what to change in custom components, the new rules of filters, and the removed CRUD methods, DatePicker props, protectAgainstXSS import and icon packs."
 sidebar_class_name: hidden-sidebar
 ---
 
@@ -9,6 +9,7 @@ This is the migration guide from AdminForth v4 to v5. What changed:
 
 - [Theme colors and the login background](#theme-in-css) are set in a CSS file, not in `index.ts`.
 - [Tailwind CSS 4](#tailwind-css-4) builds the SPA, so some classes and `<style>` blocks need changes.
+- [Filters](#strict-filters) follow the same rules on every database, so some of them find other records.
 - APIs deprecated in v4 are removed: [CRUD methods](#removed-crud-methods), [`DatePicker` props](#removed-datepicker-props) and the old [`protectAgainstXSS` import](#protectagainstxss-import).
 - Only [Lucide icons](#icon-packs) are installed with AdminForth, other icon packs and [Flowbite](#flowbite) are not.
 
@@ -46,6 +47,9 @@ grep -rnE --exclude-dir=node_modules --include="*.vue" --include="*.css" --inclu
 
 # removed methods, props and import
 grep -rnE --exclude-dir=node_modules --include="*.ts" --include="*.vue" "(create|update|delete)ResourceRecord|cascadeChildrenDelete|<DatePicker|protectAgainstXSS" .
+
+# filters which can find other records: "Strict filters"
+grep -rnE --exclude-dir=node_modules --include="*.ts" "Filters\.(NOT_IN|IN|I?LIKE|OR)\(|Operators\.(NIN|IN|I?LIKE|OR)|operator: *['\"](nin|in|i?like|or)|insecureRawSQL" .
 
 # icon packs which are no longer installed: "Icon packs"
 grep -rnE --exclude-dir=node_modules --include="*.ts" --include="*.vue" "vue-(flowbite|heroicons|humbleicons)" .
@@ -321,6 +325,24 @@ Make the selector narrower, or put the rule into the `base` layer, where Tailwin
   }
 }
 ```
+
+## Strict filters
+
+`strictFilters` of a data source is on by default now: the same filter finds the same records on every database. AdminForth reports no error for a filter which finds other records than in v4, so check your filters before the upgrade, first of all those which limit access. The most common differences on SQL databases:
+
+| Filter | v4 | v5 |
+|---|---|---|
+| `Filters.NOT_IN('status', ['hidden'])` | skips records without a status | finds them too |
+| `Filters.LIKE('name', '5%')` | `%` and `_` are wildcards | searches the text `5%` |
+| `Filters.LIKE('name', 'a')` on SQLite and MySQL | finds `A` too | finds only `a`, use `Filters.ILIKE` |
+| `Filters.IN` on a list column | can find a part of an item, `5` finds `15` | compares whole items |
+| `Filters.OR()` without filters | finds all records | finds nothing |
+
+All rules are in [Filter operators](/docs/tutorial/Customization/dataApi/#filter-operators).
+
+1. Update every `@adminforth/connector-*` package to its latest version. With a connector which does not support strict filters the app stops on start with an error.
+2. Still on AdminForth 4.31 or later, open the pages of your admin panel and change the filters from the warnings `Filter on resource ... will find other records` in the log. In v5 you see these warnings only with `strictFilters: false`.
+3. If you need more time, set [`strictFilters: false`](/docs/tutorial/Customization/dataApi/#keep-the-filters-of-v4) on the data source. The Qdrant connector and [your own connectors](/docs/tutorial/connectors/#strict-filters-in-connectors) without the support need it too. The option will be removed in v6.
 
 ## Removed CRUD methods
 

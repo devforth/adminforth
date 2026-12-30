@@ -16,8 +16,8 @@ importers:
         version: 30.5.2(@types/node@25.5.0)(supports-color@8.1.1)
     devDependencies:
       '@adminforth/connector-sqlite':
-        specifier: ^1.0.9
-        version: 1.0.9(adminforth@..+adminforth)
+        specifier: ^1.1.0
+        version: 1.1.0(adminforth@..+adminforth)
       '@types/jest':
         specifier: ^30.0.0
         version: 30.0.0
@@ -39,11 +39,11 @@ importers:
 
 packages:
 
-  '@adminforth/connector-sqlite@1.0.9':
-    resolution: {integrity: sha512-L1nsUsbuUsWjFaawi2O7vIGv9tQja02/tmXO040cIywrGUb29IM1JmpsBHNxmVhnqxyshiU6JIizLA+GooBI0g==}
+  '@adminforth/connector-sqlite@1.1.0':
+    resolution: {integrity: sha512-XXfLTvz77VaqceloPKOsVvWdmcJe1pD0ZSEfWlWrFXCQQfy3t9U55u9JIZLNbD0VdNd4GK9C0FQ/AlXEFCdmeA==}
     engines: {node: '>=22'}
     peerDependencies:
-      adminforth: ^4.7.3
+      adminforth: ^4.30.1
 
   '@babel/code-frame@7.29.0':
     resolution: {integrity: sha512-9NhCeYjq9+3uxgdtp20LSiJXJvN0FeCtNGpJxuMFZ1Kv3cWUNb6DOhJwUvcVCzKGR66cw4njwM6hrJLqgOwbcw==}
@@ -691,8 +691,8 @@ packages:
     engines: {node: '>=6.0.0'}
     hasBin: true
 
-  better-sqlite3@13.0.3:
-    resolution: {integrity: sha512-RbOBxmLBG8uvFUc15X9+9SFemKcQ0WBuISBVkpuiaUB2qblC8UWlHEjdWVoZ8AdhSwmoEgsiXKfopX0CQxaACQ==}
+  better-sqlite3@13.2.0:
+    resolution: {integrity: sha512-Z8Q/9x/uNyKxA1v4FNodyItRVRw1TeKBrmj32JhxhR0ceNcBY+wMobt/Bv7M7TzwPAXjnZRtNaEsATnUZSKWZQ==}
     engines: {node: '>=22'}
 
   brace-expansion@2.0.2:
@@ -1676,10 +1676,10 @@ packages:
 
 snapshots:
 
-  '@adminforth/connector-sqlite@1.0.9(adminforth@..+adminforth)':
+  '@adminforth/connector-sqlite@1.1.0(adminforth@..+adminforth)':
     dependencies:
       adminforth: link:../../adminforth
-      better-sqlite3: 13.0.3
+      better-sqlite3: 13.2.0
       dayjs: 1.11.23
 
   '@babel/code-frame@7.29.0':
@@ -2408,7 +2408,7 @@ snapshots:
 
   baseline-browser-mapping@2.10.9: {}
 
-  better-sqlite3@13.0.3:
+  better-sqlite3@13.2.0:
     dependencies:
       node-addon-api: 8.9.2
 

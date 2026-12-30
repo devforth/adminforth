@@ -151,7 +151,7 @@ describe('warnings without strictFilters', () => {
   it('has one line for each resource, column and kind of filter', () => {
     warningsOf('postgres', 'once', Filters.NOT_IN('name', ['a']), Filters.NOT_IN('name', ['b']), Filters.LIKE('name', '5%'), Filters.LIKE('name', '6%'));
     expect(logs).toEqual([
-      expect.stringMatching(/^Filter on resource 'once', column 'name' will find other records in AdminForth v5, where strictFilters is on by default: NOT_IN .*Filters\.IS_NOT_EMPTY\('name'\)/),
+      expect.stringMatching(/^Filter on resource 'once', column 'name' will find other records in AdminForth v6, where strictFilters can not be turned off: NOT_IN .*Filters\.IS_NOT_EMPTY\('name'\)/),
       expect.stringContaining('%, _ and'),
     ]);
     expect(warningsOf('postgres', 'second', Filters.NOT_IN('name', ['a']))).toHaveLength(3);

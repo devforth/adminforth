@@ -35,7 +35,7 @@ async function discover(columns: any[]) {
   const admin = new AdminForth({
     baseUrl: '',
     databaseConnectors: { sortingkey: SortingKeyConnector },
-    dataSources: [{ id: 'events', url: 'sortingkey://events' }],
+    dataSources: [{ id: 'events', url: 'sortingkey://events', strictFilters: false }],
     resources: [{ resourceId: 'transactions', table: 'transactions', dataSource: 'events', columns }],
     menu: [{ label: 'Transactions', resourceId: 'transactions' }],
   });

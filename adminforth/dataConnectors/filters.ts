@@ -159,7 +159,7 @@ function outsideBrackets(sql: string): string {
  */
 export function warnAboutStrictFilters(group: IAdminForthAndOrFilter, normalized: FilterNode[], resource: AdminForthResource, databaseType?: string) {
   const warn = (text: string, column?: string) => {
-    const message = `Filter on resource '${resource.resourceId}'${column ? `, column '${column}'` : ''} will find other records in AdminForth v5, where strictFilters is on by default: ${text}`;
+    const message = `Filter on resource '${resource.resourceId}'${column ? `, column '${column}'` : ''} will find other records in AdminForth v6, where strictFilters can not be turned off: ${text}`;
     if (!warned.has(message)) {
       warned.add(message);
       afLogger.warn(message);

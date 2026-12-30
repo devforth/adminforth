@@ -35,7 +35,7 @@ delete (globalThis as any).adminforth;
 const app = new AdminForth({
   baseUrl: '',
   auth: { usersResourceId: 'users', usernameField: 'email', passwordHashField: 'password_hash' },
-  dataSources: [{ id: 'sqlite', url: `sqlite://${dbPath}` }, { id: 'strict', url: `sqlite://${dbPath}` }],
+  dataSources: [{ id: 'sqlite', url: `sqlite://${dbPath}` }, { id: 'not_strict', url: `sqlite://${dbPath}`, strictFilters: false }],
   resources: [
     {
       resourceId: 'users',
@@ -109,7 +109,7 @@ const app = new AdminForth({
         allowedActions: { list: ({ meta }) => (meta.requestBody.filters ?? []).some((f) => f.field === 'owner' && f.value === 'a') },
       },
     },
-    ...['sqlite', 'strict'].map((dataSource) => ({
+    ...['sqlite', 'not_strict'].map((dataSource) => ({
       resourceId: `no_owners_${dataSource}`,
       table: 'items',
       dataSource,
@@ -211,17 +211,8 @@ describe('get_min_max_for_columns', () => {
   });
 
   it('reads an empty or scope as no rows with strictFilters and as no scope without', async () => {
-    expect(await minMax('admin', { resourceId: 'no_owners_sqlite' })).toEqual({ price: { min: 5, max: 100 } });
-
-    const connector = app.connectors.strict;
-    const calls: any[] = [];
-    Object.assign(connector, {
-      strictFilters: true,
-      getData: async (params: any) => { calls.push(params.filters); return { data: [], total: 0 }; },
-      getMinMaxForColumns: async () => { throw new Error('unscoped min/max'); },
-    });
-    expect(await minMax('admin', { resourceId: 'no_owners_strict' })).toEqual({ price: { min: null, max: null } });
-    expect(calls.map((filters) => filters.subFilters[0])).toEqual([{ operator: 'or', subFilters: [] }, { operator: 'or', subFilters: [] }]);
+    expect(await minMax('admin', { resourceId: 'no_owners_sqlite' })).toEqual({ price: { min: null, max: null } });
+    expect(await minMax('admin', { resourceId: 'no_owners_not_strict' })).toEqual({ price: { min: 5, max: 100 } });
   });
 
   it('returns {} without running hooks for a resource with no range columns', async () => {

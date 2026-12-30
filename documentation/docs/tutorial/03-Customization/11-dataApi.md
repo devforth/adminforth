@@ -207,22 +207,7 @@ const users = await admin.resource('adminuser').list(
 
 ## Filter operators
 
-Until now each database answers some filters in its own way, for example `Filters.NOT_IN('status', ['hidden'])` skips records without a status on SQL databases and finds them on MongoDB. With `strictFilters: true` on the data source the same filter finds the same records on every database:
-
-```ts title="./index.ts"
-dataSources: [
-  {
-    id: 'maindb',
-    url: `${process.env.DATABASE_URL}`,
-    //diff-add
-    strictFilters: true,
-  },
-],
-```
-
-> ☝️ `strictFilters` is off by default in AdminForth v4, so filters of existing projects work as before. In v5 it will be on by default.
-
-The rules with `strictFilters`:
+The same filter finds the same records on every database:
 
 | Operator | Helper | Finds |
 |---|---|---|
@@ -245,17 +230,32 @@ The rules with `strictFilters`:
 - Give the value of a DATETIME column as `date.toISOString()`. SQLite compares the text of a DATETIME column, and a value without a time zone is UTC on some databases and local time on others.
 - Keep lists in JSON columns. In a TEXT column of Postgres only lists in the form in which AdminForth writes them are found. An Array column of ClickHouse can not be empty, so `isEmpty` finds nothing there.
 
-### Prepare a project for v5
+### Keep the filters of v4
 
-Without `strictFilters` AdminForth writes a warning to the log for each filter which will find other records in v5, once for each resource, column and kind of filter:
+In AdminForth v4 each database answered some filters in its own way, for example `Filters.NOT_IN('status', ['hidden'])` skipped records without a status on SQL databases and found them on MongoDB. If your filters are not ready for the rules above, turn them off for the data source:
+
+```ts title="./index.ts"
+dataSources: [
+  {
+    id: 'maindb',
+    url: `${process.env.DATABASE_URL}`,
+    //diff-add
+    strictFilters: false,
+  },
+],
+```
+
+> ☝️ `strictFilters` will be removed in AdminForth v6, where these rules always apply.
+
+With `strictFilters: false` AdminForth writes a warning to the log for each filter which finds other records with the new rules, once for each resource, column and kind of filter:
 
 ```
-Filter on resource 'users', column 'status' will find other records in AdminForth v5, where strictFilters is on by default: NOT_IN finds records without a value too. To leave them out use Filters.AND(Filters.NOT_IN(...), Filters.IS_NOT_EMPTY('status'))
+Filter on resource 'users', column 'status' will find other records in AdminForth v6, where strictFilters can not be turned off: NOT_IN finds records without a value too. To leave them out use Filters.AND(Filters.NOT_IN(...), Filters.IS_NOT_EMPTY('status'))
 ```
 
-1. Update AdminForth and the connector, use the pages of your admin panel and change the filters from the warnings. Filters which people use on these pages can write such lines too, there is nothing to change for them.
+1. Use the pages of your admin panel and change the filters from the warnings. Filters which people use on these pages can write such lines too, there is nothing to change for them.
 2. Look at filters which limit access or select records for payments and reports yourself. A warning appears only after such a filter has run.
-3. Set `strictFilters: true`. You can do it for one data source at a time.
+3. Remove `strictFilters: false`. You can do it for one data source at a time.
 
 ## Using a raw SQL in queries.
 

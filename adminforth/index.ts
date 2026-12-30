@@ -525,10 +525,11 @@ class AdminForth implements IAdminForth {
         throw new Error(`Database type '${dbType}' is not supported, consider using one of ${Object.keys(this.connectorClasses).join(', ')} or create your own data-source connector`);
       }
       const connector = new this.config.databaseConnectors[dbType]();
-      if (ds.strictFilters && !connector.supportsStrictFilters) {
-        throw new Error(`The connector of data source '${ds.id}' does not support strictFilters. Update the connector or remove strictFilters`);
+      const strictFilters = ds.strictFilters ?? true;
+      if (strictFilters && !connector.supportsStrictFilters) {
+        throw new Error(`The connector of data source '${ds.id}' does not support strictFilters, which is on by default. Update the connector or set strictFilters: false in the data source`);
       }
-      connector.strictFilters = ds.strictFilters;
+      connector.strictFilters = strictFilters;
       connector.databaseType ??= dbType;
       this.connectors[ds.id] = connector;
     });

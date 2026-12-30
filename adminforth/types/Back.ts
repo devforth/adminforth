@@ -1397,10 +1397,10 @@ export type AdminForthDataSource = {
   /**
    * Filters find the same records on every database.
    *
-   * - `true`: the rules from the table "Filter operators" in the docs of the Data API.
-   * - `false` (default): filters work as before. AdminForth writes a warning for filters which find other records with the new rules.
+   * - `true` (default): the rules from the table "Filter operators" in the docs of the Data API.
+   * - `false`: filters work as in AdminForth v4. AdminForth writes a warning for filters which find other records with the new rules.
    *
-   * `true` will be the default in AdminForth v5.
+   * The option will be removed in AdminForth v6, where the new rules always apply.
    */
   strictFilters?: boolean,
 }

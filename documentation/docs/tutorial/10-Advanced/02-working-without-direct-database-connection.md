@@ -446,6 +446,8 @@ export const admin = new AdminForth({
 //diff-add
       url: 'graphql://localhost:4000/graphql',
 //diff-add
+      strictFilters: false, // the API answers filters by its own rules
+//diff-add
     },
   ],
   resources: [
@@ -519,6 +521,7 @@ Start the admin app with `pnpm start` while the API is running. The Customers an
 
 The connector above covers the list, show, create, edit, and delete pages, filters, and foreign resources. Some features need more:
 
+- `supportsStrictFilters = true` is needed to remove `strictFilters: false` from the data source, see [Strict filters in connectors](../04-connectors.md#strict-filters-in-connectors).
 - `getAggregateWithOriginalTypes` is needed for [aggregations](../03-Customization/11-dataApi.md#get-aggregated-data-from-database).
 - `supportsCompositePrimaryKey = true` and the `pkValues` argument of `updateRecordOriginalValues` and `deleteRecord` are needed for resources with [composite primary keys](../03-Customization/17-compositePrimaryKeys.md).
 - `getAllTables` and `getAllColumnsInTable` are used only by the [`resource`](../07-CLICommands.md#resource) CLI command, which generates resource files from existing tables.

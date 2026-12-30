@@ -16,7 +16,7 @@
     "jest": "^30.5.2"
   },
   "devDependencies": {
-    "@adminforth/connector-sqlite": "^1.0.9",
+    "@adminforth/connector-sqlite": "^1.1.0",
     "@types/jest": "^30.0.0",
     "@types/supertest": "^7.2.1",
     "adminforth": "link:../../adminforth",

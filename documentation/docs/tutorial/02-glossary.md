@@ -36,10 +36,10 @@ This flag is currently honored by the PostgreSQL connector; other connectors rel
 
 ### strictFilters
 
-`strictFilters: true` on a datasource makes the same filter find the same records on every database, see the rules in [Filter operators](./03-Customization/11-dataApi.md#filter-operators).
+With `strictFilters` on a datasource the same filter finds the same records on every database, see the rules in [Filter operators](./03-Customization/11-dataApi.md#filter-operators).
 
-- `false` (default) — filters work as before. AdminForth writes a warning to the log for each filter which finds other records with the new rules.
-- `true` — the new rules. It will be the default in AdminForth v5.
+- `true` (default) — the new rules.
+- `false` — filters work as in AdminForth v4. AdminForth writes a warning to the log for each filter which finds other records with the new rules. Use it only until your filters are ready: the option will be removed in AdminForth v6.
 
 ## resource
 

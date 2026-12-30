@@ -166,7 +166,7 @@ update and delete in the admin panel and the Data API fails with an error, inste
 
 ## Strict filters in connectors
 
-With [strictFilters](./03-Customization/11-dataApi.md#filter-operators) on the data source AdminForth builds the condition itself, the connector only has the parts which differ between databases. A connector which does not set `supportsStrictFilters` can't be used with this option.
+With [strictFilters](./03-Customization/11-dataApi.md#filter-operators), which is on by default, AdminForth builds the condition itself, the connector only has the parts which differ between databases. A connector which does not set `supportsStrictFilters` stops the start of the app, unless its data source has `strictFilters: false`.
 
 ```ts title="./connectors/adminforth-connector-postgres/index.ts"
 import { AdminForthBaseConnector, type SqlDialect } from 'adminforth';
@@ -188,7 +188,7 @@ export default class PostgresConnector extends AdminForthBaseConnector {
       const { sql, params } = this.compileSqlFilter(filters, resource, dialect);
       return { sql: `WHERE ${sql}`, params };
     }
-    // the condition for filters without strictFilters
+    // the condition for filters with strictFilters: false
   }
 }
 ```
@@ -198,7 +198,7 @@ export default class PostgresConnector extends AdminForthBaseConnector {
 * For a database without SQL use `this.walkFilter(filters, resource, handlers)`. It calls one handler for each kind of filter: `and`, `or`, `compare`, `compareFields`, `in`, `nin`, `like`, `ilike`, `isEmpty`, `isNotEmpty` and `rawSql` or `rawNoSql`.
 * A connector which extends an official one supports the option too, but `getFilterString` and `getFilterParams` are not called with it. Change the condition in `whereClauseAndValues`, on ClickHouse in `whereClause` and on MongoDB in `getFilterQuery`.
 
-`strictFilters` will be on by default in AdminForth v5, so add it to your own connectors before that.
+`strictFilters: false` will be removed in AdminForth v6, so add the support to your own connectors before that.
 
 Test the connector on a real database. Create an empty table `filter_contract` first:
 
