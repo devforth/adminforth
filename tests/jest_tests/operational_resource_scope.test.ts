@@ -727,6 +727,13 @@ describe('OperationalResource access tiers', () => {
     expect(calls).toMatchObject({ beforeList: 2, connectorAggregate: 1, connectorCount: 1 });
   });
 
+  it('keeps an empty OR group of the caller with strictFilters, it finds nothing', async () => {
+    const { seenFilters, resource } = setup();
+    resource.dataConnector.strictFilters = true;
+    await resource.asUser({} as any, { meta: { allowed: true } }).count({ operator: 'or', subFilters: [] } as any);
+    expect(seenFilters.count).toContainEqual({ operator: 'or', subFilters: [] });
+  });
+
   it('does not row-scope reads on the bare API', async () => {
     const { calls, seenFilters, resource } = setup();
     await resource.aggregate([], { total: { operation: 'count' } } as any);

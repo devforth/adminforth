@@ -643,6 +643,7 @@ function Consultation(): JSX.Element {
           <div className={styles.consultBody}>
             <h2 className={clsx(styles.h2, styles.consultTitle)} id="con-title">Bring one messy process. Let’s map a better way to run it.</h2>
             <p>Show us where work gets stuck. We’ll help you choose a small first app and see whether AdminForth fits.</p>
+            <p>AdminForth is built by <a href="https://devforth.io/" target="_blank" rel="noopener">DevForth</a>. We also build and maintain admin panels for companies.</p>
             <ul className={styles.topics}>
               <li>What should your agents and your team be able to do?</li>
               <li>Which part could you build first?</li>

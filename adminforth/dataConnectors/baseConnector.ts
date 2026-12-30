@@ -14,6 +14,7 @@ import { AdminForthDataTypes, AdminForthFilterOperators, AdminForthSortDirection
 import { randomUUID } from "crypto";
 import dayjs from "dayjs";
 import { afLogger } from '../modules/logger.js';
+import { compileSqlFilter, walkFilter, warnAboutStrictFilters } from './filters.js';
 
 const INTEGER_STRING_RE = /^-?\d+$/;
 // MySQL, then SQLite and DuckDB; Postgres names the column in a field of the error
@@ -103,6 +104,21 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
    * (i.e. which uses pkValues argument of updateRecordOriginalValues/deleteRecord instead of getPrimaryKey()).
    */
   supportsCompositePrimaryKey: boolean = false;
+
+  supportsStrictFilters?: boolean;
+
+  strictFilters?: boolean;
+
+  databaseType?: string;
+
+  // methods and not imports in the connectors, so that a new connector still starts with an older core
+  compileSqlFilter(...args: Parameters<typeof compileSqlFilter>) {
+    return compileSqlFilter(...args);
+  }
+
+  walkFilter<R>(...args: Parameters<typeof walkFilter<R>>): R {
+    return walkFilter(...args);
+  }
 
   /**
    * Returns name of first primary key column.
@@ -251,7 +267,7 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
         const normalizedSingleFilter = normalizedFilter as IAdminForthSingleFilter;
 
         // in case column isArray and enumerator/foreign resource - IN filter must be transformed into OR filter
-        if (normalizedSingleFilter.field && normalizedSingleFilter.operator == AdminForthFilterOperators.IN) {
+        if (!this.strictFilters && normalizedSingleFilter.field && normalizedSingleFilter.operator == AdminForthFilterOperators.IN) {
           const column = resource.dataSourceColumns.find((col) => col.name == normalizedSingleFilter.field);
           if (column.isArray?.enabled && (column.enum || column.foreignResource)) {
             normalizedFilter = {
@@ -303,6 +319,10 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
       if (!fieldObj) {
         const resourceColumn = resource.columns.find((col) => col.name == normalizedFilter.field);
         if (resourceColumn?.virtual) {
+          // connectors put rightField into the query as is
+          if (comparingWithRightField && !resource.columns.some((col) => col.name == normalizedFilter.rightField)) {
+            throw new Error(`Field '${normalizedFilter.rightField}' not found in resource '${resource.resourceId}'.`);
+          }
           return { ok: true, error: '', normalizedFilters: normalizedFilter };
         }
 
@@ -342,6 +362,22 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
         if (!Array.isArray(normalizedFilter.value)) {
           return { ok: false, error: `Value for operator '${normalizedFilter.operator}' should be an array, in filter object: ${JSON.stringify(filters) }` };
         }
+        if (this.strictFilters) {
+          const error = `Filter on resource '${resource.resourceId}', column '${fieldObj.name}': `;
+          if (normalizedFilter.value.includes(undefined)) {
+            return { ok: false, error: `${error}undefined can't be in the list of '${normalizedFilter.operator}'` };
+          }
+          // items of a list column are compared one by one, setFieldValue is for the whole list
+          if (!fieldObj.isArray?.enabled) {
+            normalizedFilter.value = normalizedFilter.value.map((val: any) => this.strictFilterValue(fieldObj, normalizedFilter.operator, val));
+          } else if (normalizedFilter.value.some((item: any) => item && typeof item === 'object')) {
+            return { ok: false, error: `${error}'${normalizedFilter.operator}' compares single items of the list. Use ['a', 'b'] and not [['a', 'b']]` };
+          }
+          if (normalizedFilter.operator == AdminForthFilterOperators.NIN && normalizedFilter.value.some((item: any) => item == null)) {
+            return { ok: false, error: `${error}null and '' can't be in the list of NOT_IN. Use Filters.AND(Filters.NOT_IN(...), Filters.IS_NOT_EMPTY('${fieldObj.name}'))` };
+          }
+          return { ok: true, error: '', normalizedFilters: normalizedFilter };
+        }
         if (normalizedFilter.value.length === 0) {
           // nonsense, and some databases might not accept IN []
           const colType = resource.dataSourceColumns.find((col) => col.name == normalizedFilter.field)?.type;
@@ -354,7 +390,9 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
         }
         normalizedFilter.value = normalizedFilter.value.map((val: any) => this.validateAndSetFieldValue(fieldObj, val));
       } else {
-        normalizedFilter.value = this.validateAndSetFieldValue(fieldObj, normalizedFilter.value);
+        normalizedFilter.value = this.strictFilters
+          ? this.strictFilterValue(fieldObj, normalizedFilter.operator, normalizedFilter.value)
+          : this.validateAndSetFieldValue(fieldObj, normalizedFilter.value);
       }
 
       return { ok: true, error: '', normalizedFilters: normalizedFilter };
@@ -384,6 +422,10 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
       if (!subFiltersValidation.ok) {
         return subFiltersValidation;
       }
+      // Qdrant follows most of the new rules already, its connector is deprecated
+      if (!this.strictFilters && this.databaseType !== 'qdrant') {
+        warnAboutStrictFilters(complexFilter, subFiltersValidation.normalizedFilters as AdminForthFilterNode[], resource, this.databaseType);
+      }
 
       return {
         ok: true,
@@ -396,6 +438,14 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
     } else {
       return { ok: false, error: `Fields "field" or "subFilters" are not specified in filter object: ${JSON.stringify(filters)}` };
     }
+  }
+
+  private strictFilterValue(column: AdminForthResourceColumn, operator: AdminForthFilterOperators, value: any): any {
+    if (value === null || (value === '' && column.type !== AdminForthDataTypes.TEXT)) {
+      return null;
+    }
+    const isLike = operator === AdminForthFilterOperators.LIKE || operator === AdminForthFilterOperators.ILIKE;
+    return isLike && typeof value === 'string' ? value : this.validateAndSetFieldValue(column, value);
   }
 
   getDataWithOriginalTypes({ resource, limit, offset, sort, filters, columns }: {

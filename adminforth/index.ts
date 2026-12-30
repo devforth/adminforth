@@ -65,6 +65,8 @@ export { interpretResource, rejectApiRawFilters };
 export { AdminForthPlugin };
 export { suggestIfTypo, RateLimiter, RAMLock, convertPeriodToSeconds };
 export { default as AdminForthBaseConnector } from './dataConnectors/baseConnector.js';
+export type { SqlDialect } from './dataConnectors/filters.js';
+export { runFilterContract } from './dataConnectors/filterContract.js';
 export {
   COMPOSITE_RECORD_ID_SEPARATOR,
   primaryKeyColumns,
@@ -522,7 +524,13 @@ class AdminForth implements IAdminForth {
       if (!this.config.databaseConnectors[dbType]) {
         throw new Error(`Database type '${dbType}' is not supported, consider using one of ${Object.keys(this.connectorClasses).join(', ')} or create your own data-source connector`);
       }
-      this.connectors[ds.id] = new this.config.databaseConnectors[dbType]();  
+      const connector = new this.config.databaseConnectors[dbType]();
+      if (ds.strictFilters && !connector.supportsStrictFilters) {
+        throw new Error(`The connector of data source '${ds.id}' does not support strictFilters. Update the connector or remove strictFilters`);
+      }
+      connector.strictFilters = ds.strictFilters;
+      connector.databaseType ??= dbType;
+      this.connectors[ds.id] = connector;
     });
 
     await Promise.all(Object.keys(this.connectors).map(async (dataSourceId) => {
@@ -576,6 +584,7 @@ class AdminForth implements IAdminForth {
           ...fieldTypes[col.name],
           ...(configDefinesPrimaryKey && { primaryKey: false }),
           ...col,
+          _notNull: fieldTypes[col.name]?.required,
         };
       });
 

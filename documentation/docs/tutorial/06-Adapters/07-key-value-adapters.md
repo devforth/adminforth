@@ -84,6 +84,7 @@ model key_values {
 
   @@index([key])
   @@index([collection])
+  @@index([expire_at]) // only with expire_at, every write looks for expired rows
 }
 ```
 

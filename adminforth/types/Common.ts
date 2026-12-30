@@ -1148,6 +1148,9 @@ export interface AdminForthResourceColumnCommon extends AdminForthResourceColumn
    */
   _underlineType?: string,
 
+  /** NOT NULL in the database. `required` can be changed in the config. */
+  _notNull?: boolean,
+
   required?: { create?: boolean, edit?: boolean },
 
   editingNote?: { create?: string, edit?: string },
