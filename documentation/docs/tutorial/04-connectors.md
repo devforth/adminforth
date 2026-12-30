@@ -99,6 +99,17 @@ columns: [
 
 Without a type the log shows `Type is not defined for column ...`, and with `NODE_ENV=production` the app exits at start.
 
+When MongoDB stores the key of a record as `ObjectId`, AdminForth returns it as text. `Filters` find the record by this text. Turn it back into an `ObjectId` for your own MongoDB queries, for `insecureRawNoSQL` and to save it as a reference in a new record:
+
+```ts
+import { ObjectId } from 'mongodb';
+
+const post = await admin.resource('posts').get(Filters.EQ('slug', 'hello'));
+await admin.resource('comments').create({ post_id: new ObjectId(String(post._id)), text: 'Hi' });
+```
+
+A reference that is already stored as `ObjectId` stays an `ObjectId` when it is edited, in the admin panel and with `update()`.
+
 ### DuckDB
 ```bash
 pnpm add @adminforth/connector-duckdb

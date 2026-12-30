@@ -19,7 +19,8 @@ describe('MongoConnector ObjectId', () => {
     const isStored = (id: any) => id?._bsontype === stored._bsontype && String(id) === String(stored);
     const connector: any = new MongoConnector();
     const collection = {
-      updateOne: jest.fn(async ({ _id }: any) => ({ matchedCount: Number(isStored(_id)) })),
+      updateOne: jest.fn(async ({ _id }: any, _update?: any) => ({ matchedCount: Number(isStored(_id)) })),
+      findOne: async ({ _id }: any) => isStored(_id) ? { _id: stored, owner_id: objectId, refs: [objectId] } : null,
       deleteOne: async ({ _id }: any) => ({ deletedCount: Number(isStored(_id)) }),
       deleteMany: async ({ _id }: any) => ({ deletedCount: _id.$in.filter(isStored).length }),
       find: () => ({ sort: () => ({ limit: () => ({ toArray: async () => [{ _id: stored }] }) }) }),
@@ -37,19 +38,24 @@ describe('MongoConnector ObjectId', () => {
 
   // the show page, edit and delete find the record with eq, bulk actions with in, a reference to another record is found the same way
   it.each(['_id', 'owner_id'])('eq and in find %s stored as ObjectId or as text', (field) => {
-    expect(queryOf(Filters.EQ(field, hex))).toEqual({ $or: [{ [field]: { $eq: hex } }, { [field]: { $in: [objectId] } }] });
-    expect(queryOf(Filters.IN(field, [hex, 'plain']))).toEqual({ $or: [{ [field]: { $in: [hex, 'plain'] } }, { [field]: { $in: [objectId] } }] });
+    expect(queryOf(Filters.EQ(field, hex))).toEqual({ [field]: { $in: [hex, objectId] } });
+    expect(queryOf(Filters.IN(field, [hex, 'plain']))).toEqual({ [field]: { $in: [hex, 'plain', objectId] } });
   });
 
   it('ne and nin leave out both forms', () => {
-    expect(queryOf(Filters.NEQ('_id', hex))).toEqual({ $and: [{ _id: { $ne: hex } }, { $nor: [{ _id: { $in: [objectId] } }] }] });
-    expect(queryOf(Filters.NOT_IN('_id', [hex]))).toEqual({ $and: [{ _id: { $nin: [hex] } }, { $nor: [{ _id: { $in: [objectId] } }] }] });
+    expect(queryOf(Filters.NEQ('_id', hex))).toEqual({ _id: { $nin: [hex, objectId] } });
+    expect(queryOf(Filters.NOT_IN('_id', [hex]))).toEqual({ _id: { $nin: [hex, objectId] } });
+  });
+
+  it.each([['GT', '$gt'], ['GTE', '$gte'], ['LT', '$lt'], ['LTE', '$lte']] as const)('%s compares both forms', (name, operator) => {
+    expect(queryOf(Filters[name]('_id', hex))).toEqual({ $or: [{ _id: { [operator]: hex } }, { _id: { [operator]: objectId } }] });
   });
 
   it('leaves other values as they are', () => {
     expect(queryOf(Filters.EQ('_id', 'plain'))).toEqual({ _id: { $eq: 'plain' } });
     expect(queryOf(Filters.EQ('_id', objectId))).toEqual({ _id: { $eq: objectId } });
     expect(queryOf(Filters.LIKE('_id', hex))).toEqual({ _id: { $regex: hex } });
+    expect(queryOf(Filters.GT('owner_id', hex))).toEqual({ owner_id: { $gt: hex } });
   });
 
   it.each([['ObjectId', objectId], ['text', hex]])('updates and deletes a record with %s as key', async (_, stored) => {
@@ -58,6 +64,14 @@ describe('MongoConnector ObjectId', () => {
     expect(await collection.updateOne.mock.results.at(-1)!.value).toEqual({ matchedCount: 1 });
     expect(await connector.deleteRecord({ resource, recordId: hex })).toBe(true);
     expect(await connector.deleteMany({ resource, recordIds: [hex] })).toBe(1);
+  });
+
+  // the panel sends every id as text
+  it.each([['ObjectId', objectId], ['text', hex]])('keeps ObjectId in a changed reference and in the key of a record with %s as key', async (_, stored) => {
+    const { connector, collection } = connectorWith(stored);
+    const owner = 'f'.repeat(24);
+    await connector.updateRecordOriginalValues({ resource, recordId: hex, newValues: { _id: hex, owner_id: owner, refs: [hex, owner], note: 'a' } });
+    expect(collection.updateOne.mock.calls.at(-1)![1]).toEqual({ $set: { _id: stored, owner_id: new ObjectId(owner), refs: [objectId, new ObjectId(owner)], note: 'a' } });
   });
 
   it('does not take a decimal key of 24 digits for an ObjectId', async () => {
