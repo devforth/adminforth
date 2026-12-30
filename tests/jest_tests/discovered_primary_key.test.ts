@@ -13,7 +13,7 @@ const { default: AdminForth, primaryKeyColumnNames } = await import(pathToFileUR
 
 process.env.ADMINFORTH_SECRET ??= 'a'.repeat(64);
 
-// like ClickHouse connector, reports every sorting key column as primaryKey although they are not unique
+// reports every sorting key column as primaryKey although they are not unique
 class SortingKeyConnector {
   supportsCompositePrimaryKey = false;
 

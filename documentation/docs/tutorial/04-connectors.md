@@ -69,6 +69,15 @@ Without one of the two the connector logs a warning at start if `caching_sha2_pa
 pnpm add @adminforth/connector-clickhouse
 ```
 
+ClickHouse does not keep the values of a primary key unique, so AdminForth does not discover the key. Set `primaryKey: true` on a column with a unique value for each record in every resource, otherwise the app stops on start with an error:
+
+```ts title="./resources/orders.ts"
+columns: [
+  { name: 'order_id', primaryKey: true },
+  { name: 'user_id' },
+]
+```
+
 ### Mongo
 ```bash
 pnpm add @adminforth/connector-mongo
@@ -158,7 +167,8 @@ Notes:
   keys, e.g. `WHERE (a = $1 AND b = $2) OR (a = $3 AND b = $4)`. Use `this.getPrimaryKeyValues(resource, recordId)`
   to split each record id.
 * `discoverFields` should mark every column of table primary key with `primaryKey: true` (in Postgres these are
-  columns of the `PRIMARY KEY` constraint), otherwise users have to set it manually in resource config.
+  columns of the `PRIMARY KEY` constraint), otherwise users have to set it manually in resource config. Do not mark
+  them if the database allows equal keys, like ClickHouse: an edit or a delete would hit other records too.
 
 If connector does not set `supportsCompositePrimaryKey`, AdminForth logs an error on startup when it meets a resource
 with composite primary key, but the app starts. Records of such resource can be listed, shown and created, but every
