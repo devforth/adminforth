@@ -114,7 +114,7 @@ KEYCLOAK_URL=http://localhost:8080
 
 ![alt text](image-6.png)
 
-2. Enter a `Username`, `Email`, `First name` and `Last name` and click `Create`.
+2. Turn `Email verified` to `On`, enter a `Username`, `Email`, `First name` and `Last name` and click `Create`. AdminForth ignores an email that is not verified in Keycloak.
 
 ![alt text](image-7.png)
 
