@@ -6,7 +6,7 @@
 import type ApexCharts from 'apexcharts';
 import type { ApexOptions } from 'apexcharts';
 import { ref, type Ref, watch, computed, onUnmounted } from 'vue';
-import { CHART_COLORS, mergeChartOptions } from './chartUtils';
+import { CHART_COLORS, chartEvents, mergeChartOptions } from './chartUtils';
 type ApexChartsConstructor = new (el: Element, options: any) => ApexCharts;
 
 const chart: Ref<HTMLDivElement | null> = ref(null);
@@ -38,6 +38,7 @@ const optionsBase = {
     colors: [],
     labels: [],
     chart: {
+      events: chartEvents,
       height: 400,
       width: "100%",
       type: "pie",

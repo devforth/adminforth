@@ -65,7 +65,7 @@ export const PICKER_DAY_FORMAT = 'YYYY-MM-DD';
 const PICKER_DISPLAY_FORMAT = 'DD MMM YYYY';
 
 /** A run of letters or a run of digits, so "18Aug2003" and "Jun 23, 2022 ·" both tokenize cleanly. */
-const DATE_TOKEN_RE = /\p{L}+|\p{N}+/gu;
+const DATE_TOKEN_RE = /[\p{L}\p{M}]+|\p{N}+/gu;
 /** Time (and timezone offset) part of a pasted datetime, dropped before tokenizing the date. */
 const TIME_PART_RE = /\d{1,2}:\d{2}(:\d{2})?(\.\d+)?\s*([ap]\.?m\.?)?/gi;
 /** A token consisting of digits only. */
@@ -92,6 +92,28 @@ function localeMonthNames(): string[][] {
     months.map(m => m.format('D MMM').slice(dayPrefix.length)),
     months.map(m => m.format('D MMMM').slice(dayPrefix.length)),
   ];
+}
+
+function tokenizeDate(text: string): string[] {
+  return text.normalize().toLowerCase().match(DATE_TOKEN_RE) || [];
+}
+
+/** Takes a whole month name out of the tokens. "Th10", "tháng 10" and "ม.ค." are several tokens, so one token is not enough. */
+function takeMonthName(tokens: string[]): number {
+  // numbers by value: "Th2" is typed for "Th02"
+  const isSameToken = (a: string, b: string) => a === b || parseInt(a, 10) === parseInt(b, 10);
+  let found = { month: -1, start: 0, length: 0 };
+  for (const names of localeMonthNames()) {
+    names.forEach((name, month) => {
+      const nameTokens = tokenizeDate(name);
+      const start = tokens.findIndex((_, i) => nameTokens.every((token, j) => isSameToken(token, tokens[i + j])));
+      if (start >= 0 && (nameTokens.length > found.length || (nameTokens.length === found.length && start < found.start))) {
+        found = { month, start, length: nameTokens.length };
+      }
+    });
+  }
+  tokens.splice(found.start, found.length);
+  return found.month;
 }
 
 function findMonthIndex(name: string): number {
@@ -123,9 +145,9 @@ function normalizeYear(year: number, digits: number): number {
  * Returns the day in PICKER_DAY_FORMAT, or null when the string is not a date.
  */
 export function parseFlexibleDate(dateStr: string): string | null {
-  const tokens = dateStr.replace(TIME_PART_RE, ' ').match(DATE_TOKEN_RE) || [];
+  const tokens = tokenizeDate(dateStr.replace(TIME_PART_RE, ' '));
 
-  let month = -1;
+  let month = takeMonthName(tokens);
   const numbers: { value: number, digits: number }[] = [];
   for (const token of tokens) {
     if (DIGITS_RE.test(token)) {

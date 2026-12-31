@@ -22,7 +22,8 @@
       class="w-full min-w-24 max-w-xs"
       :options="selectOptions"
       :searchDisabled="!column.foreignResource.searchableFields"
-      @scroll-near-end="loadMoreOptions && loadMoreOptions(column.name)"
+      :searchedFor="onSearchInput?.[column.name] && !columnLoadingState?.[column.name]?.searchFailed ? columnLoadingState?.[column.name]?.searchTerm ?? '' : undefined"
+      @scroll-near-end="(searchTerm) => loadMoreOptions && loadMoreOptions(column.name, searchTerm)"
       @search="(searchTerm) => {
         if (column.foreignResource.searchableFields && onSearchInput && onSearchInput[column.name]) {
           onSearchInput[column.name](searchTerm);

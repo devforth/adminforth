@@ -26,7 +26,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, useSlots, ref, type Ref } from 'vue';
+import { onMounted, useSlots, ref, watch, type Ref } from 'vue';
 import { type ClassNameValue } from 'tailwind-merge';
 import { mergeClasses } from './classMerge';
 
@@ -59,6 +59,12 @@ import { mergeClasses } from './classMerge';
     }, []);
     if (tabs.value.length > 0) {
       activeTab.value = tabs.value.find((tab) => tab === props.activeTab) ?? tabs.value[0];
+    }
+  });
+
+  watch(() => props.activeTab, (tab) => {
+    if (tab && tabs.value.includes(tab)) {
+      activeTab.value = tab;
     }
   });
 

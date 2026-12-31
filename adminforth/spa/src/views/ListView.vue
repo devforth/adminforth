@@ -87,6 +87,7 @@
       v-if="!coreStore.resourceColumnsError"
       :resource="listResource"
       :rows="rows"
+      :loadFailed="loadFailed"
       :page="page"
       @update:page="page = $event"
       @update:sort="sort = $event"
@@ -213,7 +214,7 @@ import { useCoreStore } from '@/stores/core';
 import { encodeRecordId, isCompositePrimaryKey, recordIdFilters } from '@/utils/recordId';
 import { useFiltersStore } from '@/stores/filters';
 import { callAdminForthApi, currentQuery, getIcon, setQuery, formatComponent, executeCustomBulkAction } from '@/utils';
-import { computed, onMounted, onUnmounted, ref, watch, type Ref } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch, type Ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { getCustomComponent, getList, startBulkAction, lsKey } from '@/utils';
 import ThreeDotsMenu from '@/components/ThreeDotsMenu.vue';
@@ -257,6 +258,7 @@ watch(() => sort, async (to, from) => {
 }, {deep: true});
 
 const rows: Ref<any[]|null> = ref(null);
+const loadFailed = ref(false);
 const totalRows = ref(0);
 const checkboxes = ref([]);
 const bulkActionLoadingStates = ref<{[key: string]: boolean}>({});
@@ -364,10 +366,12 @@ async function startBulkActionInner(actionId: string) {
 async function startCustomBulkActionInner(actionId: string | number) {
   const action = coreStore.resource?.options?.actions?.find(a => a.id === actionId);
   
-  await executeCustomBulkAction({
+  const recordIds = [...checkboxes.value];
+
+  const result = await executeCustomBulkAction({
     actionId,
     resourceId: route.params.resourceId as string,
-    recordIds: checkboxes.value,
+    recordIds,
     confirmMessage: action?.bulkConfirmationMessage,
     confirmDangerous: action?.bulkDangerous ?? false,
     resource: coreStore.resource!,
@@ -393,13 +397,33 @@ async function startCustomBulkActionInner(actionId: string | number) {
       });
     }
   });
+
+  // some rows are done: only the others stay checked, so a second click does not run the action twice for a row
+  const doneCount = result?.ok ? 0 : result?.results?.filter((r: any) => r?.ok).length;
+  if (doneCount) {
+    checkboxes.value = recordIds.filter((_, i) => !result.results[i]?.ok);
+    await getListInner();
+    alert({
+      message: t('{count} out of {total} items processed successfully', { count: doneCount, total: recordIds.length }),
+      variant: 'warning'
+    });
+  }
 }
 
 async function getListInner() {
+  // a bulk action can end after the user has left the list, a request from here would stop the one of the next list
+  if (isUnmounted) {
+    return {};
+  }
   rows.value = null; // to show loading state
+  loadFailed.value = false;
   const result = await getList(coreStore.resource!, isPageLoaded.value, page.value, pageSize.value, sort.value, checkboxes, filtersStore.filters);
   if (!result) {
     return { error: 'No result returned from getList' };
+  }
+  if (!result.rows) {
+    loadFailed.value = true;
+    return { error: result.error };
   }
   rows.value = result.rows;
   totalRows.value = result.totalRows ?? 0;
@@ -412,9 +436,9 @@ class SortQuerySerializer {
         return sort.map(s => `${s.field}__${s.direction}`).join(',');
     }
     static deserialize(str: string) {
-        return str.split(',').map(s => {
-            const [, field, direction] = s.match(/^(.+)__(.+)$/) ?? [];
-            return { field, direction };
+        return str.split(',').flatMap(s => {
+            const [, field, direction] = s.match(/^(.+)__(asc|desc)$/) ?? [];
+            return field ? [{ field, direction }] : [];
         });
     }
 }
@@ -429,6 +453,15 @@ function filtersToQuery(filters: FilterParams[]) {
     }
   });
   return query;
+}
+
+// a hand-written or cut address can have a value that is not JSON
+function parseFilterValue(raw: string, operator: string) {
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return ['in', 'nin'].includes(operator) ? [raw].flat() : raw;
+  }
 }
 
 let listAutorefresher: any = null;
@@ -463,13 +496,13 @@ async function init() {
   // !!! clear filters should be in same tick with sort assignment so that watch can catch it as one change
 
   // try to init filters from query params
-  const filters = Object.keys(route.query).filter(k => k.startsWith('filter__')).map(k => {
+  const filters = Object.keys(route.query).flatMap(k => {
     const [, field, operator] = k.match(/^filter__(.+)__(.+)$/) ?? [];
-    return {
+    return field && route.query[k] !== '' ? [{
       field,
       operator: operator as AdminForthFilterOperators,
-      value: JSON.parse((route.query[k] as string))
-    }
+      value: parseFilterValue(route.query[k] as string, operator)
+    }] : [];
   });
   if (filters.length) {
     filtersStore.setFilters(filters);
@@ -477,8 +510,9 @@ async function init() {
     filtersStore.clearFilters();
   }
 
-  if (route.query.sort) {
-    sort.value = SortQuerySerializer.deserialize(route.query.sort as string);
+  const querySort = SortQuerySerializer.deserialize(String(route.query.sort ?? ''));
+  if (querySort.length) {
+    sort.value = querySort;
   } else if (coreStore?.resource?.options?.defaultSort) {
     sort.value = [{
         field: coreStore.resource.options.defaultSort.columnName,
@@ -489,10 +523,15 @@ async function init() {
   }
   // page init should be also in same tick 
   if (route.query.page) {
-    page.value = parseInt(route.query.page as string);
+    page.value = Math.max(1, parseInt(route.query.page as string) || 1);
   }
 
   // getList(); - Not needed here, watch will trigger it
+  // injected components load late and can set a filter of their own, it must keep the page of the link.
+  // The user has to click or press a key to change a filter
+  await nextTick();
+  USER_EVENTS.forEach((name) => window.addEventListener(name, endInit, { capture: true }));
+
   columnsMinMax.value = await callAdminForthApi({
     path: '/get_min_max_for_columns',
     method: 'POST',
@@ -537,6 +576,14 @@ list.silentRefreshRow = async (pk: any) => {
 
 let initInProcess = false;
 
+// pointerdown: a text pasted with the right mouse button comes without a click, a screen reader clicks without pointerdown
+const USER_EVENTS = ['pointerdown', 'click', 'keydown', 'input'];
+
+function endInit() {
+  initInProcess = false;
+  USER_EVENTS.forEach((name) => window.removeEventListener(name, endInit, { capture: true }));
+}
+
 watch(() => filtersStore.filters, async (to, from) => {
   if (initInProcess) {
     return;
@@ -558,11 +605,11 @@ watch(() => filtersStore.filters, async (to, from) => {
 onMounted(async () => {
   initInProcess = true;
   await init();
-  initInProcess = false;
 });
 
 onUnmounted(() => {
   isUnmounted = true;
+  endInit();
   clearAutoRefresher();
 });
 

@@ -248,8 +248,9 @@ function toggleTheme() {
 
 
 async function logout() {
-  userStore.unauthorize();
-  await userStore.logout();
+  if (!await userStore.logout()) {
+    return;
+  }
   router.push({ name: 'login' })
 }
 
@@ -268,8 +269,12 @@ async function loadMenu() {
   loginRedirectCheckIsReady.value = true;
 }
 
-async function loadConfig() {
-  const resp = await coreStore.fetchConfig({ redirectToLoginIfNotLoggedIn: false });
+async function loadConfig(isRetry = false) {
+  const resp = await coreStore.fetchConfig({ redirectToLoginIfNotLoggedIn: false, silentError: isRetry });
+  if (!resp?.config) {
+    // the server or its database is away, without the config there is no menu
+    setTimeout(() => loadConfig(true), 5000);
+  }
   publicConfigLoaded.value = true;
 
   await initRouter();
@@ -280,7 +285,7 @@ async function loadConfig() {
     if (route.name === 'login') {
       await router.replace(route.query.next?.toString() || { name: 'home' });
     }
-  } else if (resp && route.meta.sidebarAndHeader !== 'none') {
+  } else if (resp?.config && route.meta.sidebarAndHeader !== 'none') {
     // for custom layouts we don't force login, they are allowed to be rendered for anonymous user
     await handleNotAuthorized();
   }

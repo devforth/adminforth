@@ -4,6 +4,8 @@ import type { AdminForthComponentDeclaration, AdminForthComponentDeclarationFull
 import router from "../router";
 import { useCoreStore } from '../stores/core';
 import { useUserStore } from '../stores/user';
+import { useToastStore } from '../stores/toast';
+import { useModalStore } from '../stores/modal';
 import adminforth, { useAdminforth } from '../adminforth';
 import debounce from 'debounce';
 import type { AdminForthActionFront, AdminForthResourceColumnInputCommon, AdminForthResourceFrontend, Predicate } from '@/types/Common';
@@ -99,9 +101,16 @@ async function tryAutologin(autologin: string): Promise<boolean> {
   const coreStore = useCoreStore();
   userStore.authorize();
   reconnect();
-  await coreStore.fetchMenuAndResource();
+  // its own redirect would wait for the one that runs this login
+  const resp = await coreStore.fetchConfig({ redirectToLoginIfNotLoggedIn: false });
+  if (resp && !resp.loggedIn) {
+    userStore.unauthorize();
+    return false;
+  }
   return !!coreStore.adminUser;
 }
+
+let loginRedirect: Promise<void> | null = null;
 
 /** @returns false when the session turned out to be alive and nothing was signed out. */
 export async function handleNotAuthorized(): Promise<boolean> {
@@ -110,8 +119,13 @@ export async function handleNotAuthorized(): Promise<boolean> {
     return false;
   }
   useUserStore().unauthorize();
-  useCoreStore().resetAdminUser();
-  await redirectToLogin();
+  // calls that fail together share one redirect, a second one would cancel the first while a form asks about unsaved text
+  loginRedirect ??= redirectToLogin().finally(() => { loginRedirect = null; });
+  await loginRedirect;
+  // the layout depends on the admin user, so a reset before the navigation would destroy the form
+  if (router.currentRoute.value.name === 'login') {
+    useCoreStore().resetAdminUser();
+  }
   return true;
 }
 
@@ -143,6 +157,13 @@ export async function redirectToLogin() {
   await router.push({ name: 'login', query });
 }
 
+/** An outage fails many requests at once, the same message is shown once */
+function alertRequestFailed(message: string) {
+  if (!useToastStore().toasts.some((toast) => toast.message === message)) {
+    adminforth.alert({ variant: 'danger', message });
+  }
+}
+
 export async function callApi({path, method, body, headers, silentError = false, abortSignal}: {
   path: string, method: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH' 
   body?: any
@@ -168,7 +189,13 @@ export async function callApi({path, method, body, headers, silentError = false,
     if (r.status == 401 && !path.includes('/login')) {
       // when the session survived there is no redirect coming, so the failure has to be visible
       if (!await handleNotAuthorized() && !silentError) {
-        adminforth.alert({variant:'danger', message: t('Something went wrong, please try again later'),})
+        alertRequestFailed(t('Something went wrong, please try again later'));
+      }
+      return null;
+    }
+    if (r.status === 413 && !r.headers.get('content-type')?.includes('json')) {
+      if (!silentError) {
+        adminforth.alert({variant:'danger', message: t('The server refused the request because it holds too much data. Please make it smaller and try again'),})
       }
       return null;
     }
@@ -182,13 +209,13 @@ export async function callApi({path, method, body, headers, silentError = false,
     if (e instanceof TypeError && e.message === 'Failed to fetch') {
       // this is a network error
       if (!silentError) {
-        adminforth.alert({variant:'danger', message: t('Network error, please check your Internet connection and try again'),})
+        alertRequestFailed(t('Network error, please check your Internet connection and try again'));
       }
       return null;
     }
 
     if (!silentError) {
-      adminforth.alert({variant:'danger', message: t('Something went wrong, please try again later'),})
+      alertRequestFailed(t('Something went wrong, please try again later'));
     }
     console.error(`error in callApi ${path}`, e);
   }
@@ -286,7 +313,12 @@ export function checkAcessByAllowedActions(allowedActions:any, action:any ) {
   }
   if(allowedActions[action] === false) {
     console.warn(`Action ${action} is not allowed`);
-    goBackOrToList();
+    // going back over a full page load would lose the message about the refusal
+    if (window.history.state?.back) {
+      goBackOrToList();
+    } else {
+      router.replace({ name: 'resource-list', params: { resourceId: router.currentRoute.value.params.resourceId } });
+    }
   }
 }
 
@@ -322,14 +354,21 @@ export function applyRegexValidation(value: any, validation: ValidationObject[] 
   }
 }
 
+// currentRoute gets a new query only after the navigation, so changes made before that are collected here
+let pendingQuery: Record<string, any> = {};
+
 export function currentQuery() {
-  return router.currentRoute.value.query;
+  return { ...router.currentRoute.value.query, ...pendingQuery };
 }
 
 export function setQuery(query: any) {
-  const currentQuery = { ...router.currentRoute.value.query, ...query };
+  const changes = pendingQuery = { ...pendingQuery, ...query };
   return router.replace({
-    query: currentQuery,
+    query: currentQuery(),
+  }).finally(() => {
+    if (pendingQuery === changes) {
+      pendingQuery = {};
+    }
   });
 }
 
@@ -429,9 +468,12 @@ export async function loadMoreForeignOptions({
   if (!column || !column.foreignResource) return;
   
   const state = columnLoadingState[columnName];
+  // the next page of the options shown now, they can be a search result
+  searchTerm ||= state.searchTerm ?? '';
   if (state.loading || !state.hasMore) return;
   
   state.loading = true;
+  const request = state.request = (state.request ?? 0) + 1;
   
   try {
     const list = await callAdminForthApi({
@@ -445,6 +487,7 @@ export async function loadMoreForeignOptions({
         search: searchTerm,
       },
     });
+    if (state.request !== request) return;
     
     if (!list || !Array.isArray(list.items)) {
       console.warn(`Unexpected API response for column ${columnName}:`, list);
@@ -467,7 +510,7 @@ export async function loadMoreForeignOptions({
       column,
       list.items,
       columnEmptyResultsCount[columnName] || 0,
-      false // not searching
+      !!searchTerm
     );
     
     columnEmptyResultsCount[columnName] = paginationResult.emptyResultsCount;
@@ -476,7 +519,7 @@ export async function loadMoreForeignOptions({
   } catch (error) {
     console.error('Error loading more options:', error);
   } finally {
-    state.loading = false;
+    if (state.request === request) state.loading = false;
   }
 }
 
@@ -506,9 +549,10 @@ export async function searchForeignOptions({
   }
   
   const state = columnLoadingState[columnName];
-  if (state.loading) return;
   
+  // do not skip a search while another request runs: only the answer of the last request is used
   state.loading = true;
+  const request = state.request = (state.request ?? 0) + 1;
   
   try {
     const list = await callAdminForthApi({
@@ -522,6 +566,8 @@ export async function searchForeignOptions({
         search: searchTerm,
       },
     });
+    if (state.request !== request) return;
+    state.searchFailed = !Array.isArray(list?.items);
     
     if (!list || !Array.isArray(list.items)) {
       console.warn(`Unexpected API response for column ${columnName}:`, list);
@@ -534,6 +580,7 @@ export async function searchForeignOptions({
     }
     columnOptions.value[columnName] = list.items;
     columnOffsets[columnName] = 100;
+    state.searchTerm = searchTerm;
     
     const paginationResult = handleForeignResourcePagination(
       column,
@@ -548,7 +595,7 @@ export async function searchForeignOptions({
   } catch (error) {
     console.error('Error searching options:', error);
   } finally {
-    state.loading = false;
+    if (state.request === request) state.loading = false;
   }
 }
 
@@ -775,13 +822,18 @@ export async function onBeforeRouteLeaveCreateEditViewGuard(initialValues: any, 
       return true;
     }
 
+    if (checkIfWeCanLeavePage()) {
+      // the record was saved while the question was open
+      const modalStore = useModalStore();
+      if (leaveGuardActive.isActive() && modalStore.isOpened) {
+        modalStore.onAcceptFunction(true);
+        modalStore.isOpened = false;
+      }
+      return true;
+    }
 
     if (leaveGuardActive.isActive()) {
       return false;
-    }
-
-    if (checkIfWeCanLeavePage()) {
-      return true;
     }
 
     leaveGuardActive.setActive(true);
@@ -796,8 +848,8 @@ export async function onBeforeRouteLeaveCreateEditViewGuard(initialValues: any, 
         generateMessageHtmlForRecordChange(changedFields, t);
 
       const answer = await confirm({
-        title: t('There are unsaved changes'),
-        guardMessage: t('Your changes will not be saved'),
+        title: to.name === 'login' ? t('Your session has ended. There are unsaved changes') : t('There are unsaved changes'),
+        guardMessage: to.name === 'login' ? t('To keep them, stay here, sign in in another tab and save again') : t('Your changes will not be saved'),
         messageHtml,
         yes: t('Leave without saving'),
         no: t('Stay and continue'),
@@ -809,6 +861,15 @@ export async function onBeforeRouteLeaveCreateEditViewGuard(initialValues: any, 
       leaveGuardActive.setActive(false);
     }
   });
+}
+
+/** A page of the panel needs the base path in a new tab. Other addresses, for example the home page or a file of the main site, stay as they are. */
+export function newTabUrl(url: string): string {
+  if (!url.startsWith('/') || url.startsWith('//')) {
+    return url;
+  }
+  const route = router.resolve(url);
+  return 'pathMatch' in route.params || route.name === 'home' ? url : route.href;
 }
 
 export async function executeCustomAction({
@@ -843,9 +904,12 @@ export async function executeCustomAction({
     });
 
     if (data?.redirectUrl) {
+      if (data.ok && data.successMessage) {
+        adminforth.alert({ message: data.successMessage, variant: 'success' });
+      }
       // Check if the URL should open in a new tab
       if (data.redirectUrl.includes('target=_blank')) {
-        window.open(data.redirectUrl.replace('&target=_blank', '').replace('?target=_blank', ''), '_blank');
+        window.open(newTabUrl(data.redirectUrl.replace('&target=_blank', '').replace('?target=_blank', '')), '_blank');
       } else {
         // Navigate within the app
         if (data.redirectUrl.startsWith('http')) {
@@ -969,8 +1033,16 @@ export async function executeCustomBulkAction({
     );
     const lastResult = results[results.length - 1];
     if (lastResult?.redirectUrl) {
+      const errors = results.filter(r => r?.error).map(r => r.error).join(', ');
+      if (errors) {
+        onError?.(errors);
+      }
+      const successMessage = (results.every(r => r?.ok) && action?.bulkSuccessMessage) || (lastResult.ok && lastResult.successMessage);
+      if (successMessage) {
+        adminforth.alert({ message: successMessage, variant: 'success' });
+      }
       if (lastResult.redirectUrl.includes('target=_blank')) {
-        window.open(lastResult.redirectUrl.replace('&target=_blank', '').replace('?target=_blank', ''), '_blank');
+        window.open(newTabUrl(lastResult.redirectUrl.replace('&target=_blank', '').replace('?target=_blank', '')), '_blank');
       } else {
         if (lastResult.redirectUrl.startsWith('http')) {
           window.location.href = lastResult.redirectUrl;

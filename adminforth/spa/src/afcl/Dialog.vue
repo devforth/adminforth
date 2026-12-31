@@ -33,7 +33,7 @@
         iconOnly
         class="-mt-0.5 -me-1.5 text-lightDialogCloseButton hover:text-lightDialogCloseButtonHover hover:bg-lightDialogCloseButtonHoverBackground dark:text-darkDialogCloseButton dark:hover:text-darkDialogCloseButtonHover dark:hover:bg-darkDialogCloseButtonHoverBackground"
         :aria-label="t('Close Modal')"
-        @click="tryToCancelModal"
+        @click="modalRef.tryToHideModal(true)"
       >
         <IconX aria-hidden="true" />
       </Button>

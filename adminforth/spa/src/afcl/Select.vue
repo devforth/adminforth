@@ -59,8 +59,8 @@
           <slot name="item" :option="item"></slot>
           <label v-if="!$slots.item" :for="item.value">{{ item.label }}</label>
         </div>
-        <div v-if="!filteredItems.length" class="px-2.5 py-1.5 text-lightDropdownButtonsPlaceholderText dark:text-darkDropdownButtonsPlaceholderText">
-          {{ $t('No results found') }}
+        <div v-if="!filteredItems.length && !(searchPending && $slots['extra-item'])" class="px-2.5 py-1.5 text-lightDropdownButtonsPlaceholderText dark:text-darkDropdownButtonsPlaceholderText">
+          {{ searchPending ? $t('Loading...') : $t('No results found') }}
         </div>
 
         <div v-if="$slots['extra-item']" class="px-2.5 py-1.5 text-lightDropdownOptionsText dark:text-darkDropdownOptionsText">
@@ -83,8 +83,8 @@
         <slot name="item" :option="item"></slot>
         <label v-if="!$slots.item" :for="item.value">{{ item.label }}</label>
       </div>
-      <div v-if="!filteredItems.length" class="px-2.5 py-1.5 text-lightDropdownButtonsPlaceholderText dark:text-darkDropdownButtonsPlaceholderText">
-        {{ options?.length ? $t('No results found') : $t('No items here') }}
+      <div v-if="!filteredItems.length && !(searchPending && $slots['extra-item'])" class="px-2.5 py-1.5 text-lightDropdownButtonsPlaceholderText dark:text-darkDropdownButtonsPlaceholderText">
+        {{ searchPending ? $t('Loading...') : options?.length ? $t('No results found') : $t('No items here') }}
       </div>
       <div v-if="$slots['extra-item']"  class="px-4 py-2 dark:text-darkDropdownOptionsText">
         <slot name="extra-item"></slot>
@@ -115,7 +115,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, watch, nextTick, useId,type PropType, type Ref } from 'vue';
+import { ref, computed, getCurrentInstance, onMounted, onUnmounted, watch, nextTick, useId,type PropType, type Ref } from 'vue';
 import { IconChevronDown, IconX } from '@iconify-prerendered/vue-lucide';
 import { useElementSize } from '@vueuse/core'
 import { useTeleportTarget } from './shadowRoot';
@@ -152,6 +152,11 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // the text that the parent already searched the options for, these options are not filtered by label again
+  searchedFor: {
+    type: String,
+    default: undefined,
+  },
   searchDebounceMs: {
     type: Number,
     default: 300,
@@ -186,6 +191,7 @@ const dropdownStyle = ref<{ top?: string; }>({
   top: "0px",
 });
 
+const instance = getCurrentInstance()!;
 const selectedItems: Ref<any[]> = ref([]);
 const internalSelect = ref<HTMLElement | null>(null);
 let searchDebounceHandle: ReturnType<typeof setTimeout> | null = null;
@@ -207,15 +213,27 @@ function inputInput() {
 
 function updateFromProps() {
   if (props.modelValue !== undefined) {
+    // only a parent that listens to the search replaces the options by a search
+    const chosenBefore = instance.vnode.props?.onSearch ? selectedItems.value : [];
     if (!props.multiple) {
-      const el = props.options?.find((item: any) => item.value === props.modelValue);
+      const isChosen = (item: any) => item.value === props.modelValue;
+      // a search replaces the options, the chosen one stays shown also when it is not among them
+      const el = props.options?.find(isChosen) ?? chosenBefore.find(isChosen);
       if (el) {
         selectedItems.value = [el];
       } else {
         selectedItems.value = [];
       }
     } else {
-      selectedItems.value = props.options?.filter((item: any) => (props.modelValue as (ISingleSelectModelValue)[])?.includes(item.value)) || [];
+      const values = Array.isArray(props.modelValue) ? props.modelValue : [];
+      const options = (props.options || []) as any[];
+      const known = options.filter((item) => values.includes(item.value));
+      // a search replaces the options, and a value that is not among them must not get lost on the next pick
+      const others = values
+        .filter((value) => !known.some((item) => item.value === value))
+        .map((value) => chosenBefore.find((item) => item.value === value))
+        .filter((item) => item !== undefined);
+      selectedItems.value = [...known, ...others];
     }
   }
 }
@@ -227,6 +245,10 @@ async function inputClick() {
   // If the dropdown is about to close, reset the search
   if (!showDropdown.value && !search.value) {
     search.value = '';
+  }
+  // the options are the result of a search in another select of the same column
+  if (showDropdown.value && searchPending.value) {
+    emit('search', search.value);
   }
 
   if(props.teleportToBody){
@@ -275,7 +297,7 @@ const handleDropdownScroll = (event: Event) => {
   const threshold = 10; // pixels from bottom
   
   if (target.scrollTop + target.clientHeight >= target.scrollHeight - threshold) {
-    emit('scroll-near-end');
+    emit('scroll-near-end', search.value);
   }
 };
 
@@ -299,13 +321,17 @@ onMounted(() => {
   }
 });
 
+const searchPending = computed(() => props.searchedFor !== undefined && props.searchedFor !== search.value);
+
 const filteredItems: Ref<any[]> = computed(() => {
 
   if (props.searchDisabled) {
     return props.options || [];
   }
   
+  // Unset (null) is not a record, so the server does not search it
   return (props.options || []).filter((item: any) =>
+    (props.searchedFor === search.value && item.value !== null) ||
     item.label.toLowerCase().includes(search.value.toLowerCase())
   );
 });
@@ -344,6 +370,8 @@ const toogleItem = (item: any) => {
   }
   if (!props.multiple && search.value) {
     search.value = '';
+    // the options are still the result of the search
+    emit('search', '');
   }
 
   const updValue = selectedItems.value.map(item => item.value);

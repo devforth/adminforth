@@ -51,6 +51,7 @@ export const useCoreStore = defineStore('core', () => {
 
   const resourceOptions: Ref<AdminForthResourceFrontend['options'] | null> = ref(null);
   const resourceColumnsError: Ref<string> = ref('');
+  const resourceLoadFailed = ref(false);
   const resourceColumnsId: Ref<string | null> = ref(null);
   const adminUser: Ref<null | AdminUser> = ref(null);
   // /get_resource responses, valid until config is refetched or user logs out
@@ -81,11 +82,12 @@ export const useCoreStore = defineStore('core', () => {
 
 
   async function fetchConfig(
-    { redirectToLoginIfNotLoggedIn = true }: { redirectToLoginIfNotLoggedIn?: boolean } = {}
+    { redirectToLoginIfNotLoggedIn = true, silentError = false }: { redirectToLoginIfNotLoggedIn?: boolean, silentError?: boolean } = {}
   ): Promise<GetConfigResponse | null> {
     const resp: GetConfigResponse | null = await callAdminForthApi({
       path: '/get_config',
       method: 'GET',
+      silentError,
     });
 
     if(!resp){
@@ -185,8 +187,11 @@ export const useCoreStore = defineStore('core', () => {
 
   }
 
+  let wantedRecord = '';
 
   async function fetchRecord({ resourceId, primaryKey, source }: { resourceId: string, primaryKey: string, source: string }) {
+    const requestedRecord = JSON.stringify([resourceId, primaryKey, source]);
+    wantedRecord = requestedRecord;
     record.value = null;
     
     if (!resource.value) {
@@ -222,6 +227,11 @@ export const useCoreStore = defineStore('core', () => {
       }
     });
 
+    if (requestedRecord !== wantedRecord) {
+      // another record was opened while this request was in flight, that fetch owns the state now
+      return;
+    }
+
     if (respData.error) {
       alert({
         message: respData.error,
@@ -243,6 +253,7 @@ export const useCoreStore = defineStore('core', () => {
   async function fetchResourceFull({ resourceId, forceFetch }: { resourceId: string, forceFetch?: boolean }) {
     resourceColumnsId.value = resourceId;
     resourceColumnsError.value = '';
+    resourceLoadFailed.value = false;
     const cached = fullResourceCache.get(resourceId);
     if (cached && !forceFetch) {
       // applied synchronously so the page renders real columns on the first frame
@@ -268,11 +279,18 @@ export const useCoreStore = defineStore('core', () => {
       return;
     }
     isResourceFetching.value = false;
-    if (!res) {
+    if (!res && resource.value?.resourceId === resourceId) {
+      // this resource is already open, the page can go on with it
       return;
     }
-    if (res.error) {
-      resourceColumnsError.value = res.error;
+    if (!res || res.error) {
+      // no answer: offline or a server error, callApi has already shown a message
+      resourceLoadFailed.value = !res;
+      resourceColumnsError.value = res?.error ?? 'Failed to load the resource';
+      // the page must not work with the columns, rights and record which were open before
+      resource.value = null;
+      resourceOptions.value = null;
+      record.value = null;
     } else {
       applyResource(res.resource);
     }
@@ -333,6 +351,7 @@ export const useCoreStore = defineStore('core', () => {
     resetAdminUser,
     resetResource,
     isResourceFetching,
+    resourceLoadFailed,
     isIos,
     isInternetError,
     isMobile,

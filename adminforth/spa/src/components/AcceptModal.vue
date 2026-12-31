@@ -4,7 +4,7 @@
     class="w-full sm:w-[400px]"
     :role="dangerous ? 'alertdialog' : 'dialog'"
     :aria-labelledby="titleId"
-    :beforeCloseFunction="() => { modalStore.onAcceptFunction(false); modalStore.isOpened = false; }"
+    :beforeCloseFunction="beforeClose"
     backgroundCustomClasses="z-[998]"
   >
     <div class="flex flex-col gap-3 px-5 py-[18px]">
@@ -73,7 +73,14 @@ const subtitle = computed(() => modalContent.value.title ? modalContent.value.co
 
 function answer(accepted: boolean) {
   modalStore.onAcceptFunction(accepted);
-  modalStore.togleModal();
+  modalStore.isOpened = false; // not a toggle: a click while the dialog is fading out would open it again
+}
+
+function beforeClose() {
+  const reply = modalStore.onAcceptFunction;
+  modalStore.isOpened = false;
+  // after the dialog is closed: the code that gets the answer can ask the next question at once
+  setTimeout(() => reply(false));
 }
 
 watch(() => modalStore.isOpened, (opened) => {

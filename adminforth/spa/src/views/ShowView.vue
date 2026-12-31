@@ -95,6 +95,7 @@
 
     <div 
       v-if="loading" 
+      v-show="!coreStore.resourceColumnsError"
       role="status" 
       class="animate-pulse overflow-x-auto shadow-resourseFormShadow dark:shadow-darkResourseFormShadow rounded-lg overflow-hidden border border-lightFormBorder dark:border-darkFormBorder bg-lightShowTablesBodyBackground dark:bg-darkShowTablesBodyBackground"
     >
@@ -201,6 +202,7 @@ import { type AdminForthComponentDeclarationFull, type AdminForthResourceColumnC
 import CallActionWrapper from '@/components/CallActionWrapper.vue'
 import { Spinner, Button, LinkButton } from '@/afcl';
 import websocket from '@/websocket';
+import { recordIdFilters } from '@/utils/recordId';
 
 const route = useRoute();
 const router = useRouter();
@@ -212,6 +214,7 @@ const SHOW_PAGE_TOPIC_PREFIX = '/showPage/';
 
 const actionLoadingStates = ref<Record<string, boolean>>({});
 let unsubscribeFromShowPageUpdates: () => void;
+let isUnmounted = false;
 
 const customActions = computed(() => {
   return coreStore.resource?.options?.actions?.filter((a: any) => a.showIn?.showThreeDotsMenu) || [];
@@ -244,9 +247,40 @@ function applyShowPageUpdates(data: { resourceId: string; recordId: string; upda
     return;
   }
 
+  const references = coreStore.resource?.columns.filter((c) => c.foreignResource) ?? [];
   Object.entries(data.updates).forEach(([attribute, value]) => {
-    coreStore.record[attribute] = value;
+    if (!references.some((c) => c.name === attribute)) {
+      coreStore.record[attribute] = value;
+    }
   });
+  if (references.some((c) => c.name in data.updates || c.foreignResource!.polymorphicOn! in data.updates)) {
+    refreshReferences(data.recordId, references);
+  }
+}
+
+// an update holds only the id of a linked record, the page also needs its label
+let lastReferencesRequest = 0;
+async function refreshReferences(recordId: string, references: AdminForthResourceColumnCommon[]) {
+  const request = ++lastReferencesRequest;
+  const topic = showPageTopic.value;
+  const response = await callAdminForthApi({
+    path: '/get_resource_data',
+    method: 'POST',
+    body: {
+      source: 'show',
+      resourceId: route.params.resourceId,
+      filters: recordIdFilters(coreStore.resource!, recordId),
+      sort: [],
+      limit: 1,
+      offset: 0,
+    },
+  });
+  const fresh = response?.data?.[0];
+  if (fresh && coreStore.record && request === lastReferencesRequest && topic === showPageTopic.value) {
+    references.forEach((c) => {
+      coreStore.record[c.name] = fresh[c.name];
+    });
+  }
 }
 
 function subscribeToShowPageUpdates() {
@@ -260,11 +294,14 @@ onMounted(async () => {
   await coreStore.fetchResourceFull({
     resourceId: route.params.resourceId as string,
   });
+  if (isUnmounted) return; // the route and the store belong to the next page now
+  if (coreStore.resourceColumnsError) return;
   await coreStore.fetchRecord({
     resourceId: route.params.resourceId as string, 
     primaryKey: route.params.primaryKey as string,
     source: 'show',
   });
+  if (isUnmounted) return;
   if(coreStore.resourceOptions){
     checkAcessByAllowedActions(coreStore.resourceOptions.allowedActions,'show');
   }
@@ -272,6 +309,7 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
+  isUnmounted = true;
   unsubscribeFromShowPageUpdates();
 });
 
@@ -425,10 +463,11 @@ async function deleteRecord() {
 }
 
 async function startCustomAction(actionId: string, extra?: any) {  
+  const { resourceId, primaryKey } = route.params as Record<string, string>;
   await executeCustomAction({
     actionId,
-    resourceId: route.params.resourceId as string,
-    recordId: route.params.primaryKey as string,
+    resourceId,
+    recordId: primaryKey,
     extra,
     setLoadingState: (loading: boolean) => {
       actionLoadingStates.value[actionId] = loading;
@@ -449,17 +488,16 @@ async function startCustomAction(actionId: string, extra?: any) {
         return;
       }
 
-      await coreStore.fetchRecord({
-        resourceId: route.params.resourceId as string,
-        primaryKey: route.params.primaryKey as string,
-        source: 'show',
-      });
-
       if (data.successMessage) {
         alert({
           message: data.successMessage,
           variant: 'success'
         });
+      }
+
+      // the user can leave this record while the action runs
+      if (route.name === 'resource-show' && route.params.resourceId === resourceId && route.params.primaryKey === primaryKey) {
+        await coreStore.fetchRecord({ resourceId, primaryKey, source: 'show' });
       }
     },
     onError: (error: string) => {

@@ -180,7 +180,6 @@
   const currentPage = ref(1);
   const isLoading = ref(false);
   const dataResult = ref<{data: {[key: string]: any}[], total: number}>({data: [], total: 0});
-  const isAtLeastOneLoading = ref<boolean[]>([false]);
   const currentSortField = ref<string | undefined>(props.defaultSortField);
   const firstSortDirection = props.defaultSortDirection ?? 'asc'; // the prop itself may follow the current direction
   const currentSortDirection = ref<'asc' | 'desc'>(firstSortDirection);
@@ -261,43 +260,46 @@
   });
 
   async function onPageKeydown(event: any) {
-    // page input should accept only numbers, arrow keys and backspace
-    if (['Enter', 'Space'].includes(event.code) ||
-      (!['Backspace', 'ArrowRight', 'ArrowLeft'].includes(event.code)
-      && isNaN(Number(String.fromCharCode(event.keyCode || 0))))) {
+    if (event.key === 'Enter') {
       event.preventDefault();
-      if (event.code === 'Enter') {
-        validatePageInput();
-        event.target.blur();
-      }
+      validatePageInput();
+      event.target.blur();
+    } else if (event.key?.length === 1 && !/\d/.test(event.key) && !event.ctrlKey && !event.metaKey) {
+      // a typed character which is not a digit; Delete, Home, Tab and other control keys have longer names
+      event.preventDefault();
     }
   }
 
   async function refresh() {
     if (typeof props.data === 'function') {
       isLoading.value = true;
-      const currentLoadingIndex = currentPage.value;
-      isAtLeastOneLoading.value[currentLoadingIndex] = true;
       const abortController = new AbortController();
       if (oldAbortController.value) {
         oldAbortController.value.abort();
       }
       oldAbortController.value = abortController;
-      const result = await props.data(
-        {
-          offset: (currentLoadingIndex - 1) * props.pageSize,
-          limit: props.pageSize,
-          sortField: currentSortField.value,
-          ...(currentSortField.value ? { sortDirection: currentSortDirection.value } : {}),
-        }, 
-        abortController.signal
-      );
-      isAtLeastOneLoading.value[currentLoadingIndex] = false;
-      if (isAtLeastOneLoading.value.every(v => v === false)) {
-        isLoading.value = false;
+      // a failed request shows no rows, the page buttons stay
+      let result = { data: [] as {[key: string]: any}[], total: dataResult.value.total };
+      try {
+        const response = await props.data(
+          {
+            offset: (currentPage.value - 1) * props.pageSize,
+            limit: props.pageSize,
+            sortField: currentSortField.value,
+            ...(currentSortField.value ? { sortDirection: currentSortDirection.value } : {}),
+          }, 
+          abortController.signal
+        );
+        if (response?.data) {
+          result = response;
+        }
+      } finally {
+        // a newer request shows its own result
+        if (!abortController.signal.aborted) {
+          isLoading.value = false;
+          dataResult.value = result;
+        }
       }
-      if(abortController.signal.aborted) return;
-      dataResult.value = result;
     } else if (typeof props.data === 'object' && Array.isArray(props.data)) {
       const start = (currentPage.value - 1) * props.pageSize;
       const end = start + props.pageSize;

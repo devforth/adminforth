@@ -75,7 +75,7 @@ const start = computed(() => {
     date = addTimeToDate(formatTime(startTime.value), date)
   }
 
-  return date.utc().toISOString();
+  return boundToISO(date, startTime.value, props.valueStart, DAY_START);
 })
 
 const end = computed(() => {
@@ -93,10 +93,16 @@ const end = computed(() => {
     return date.format('YYYY-MM-DD');
   }
 
-  date = addTimeToDate(endTime.value ? formatTime(endTime.value) : DAY_END, date);
+  date = endTime.value ? addTimeToDate(formatTime(endTime.value), date) : date.endOf('day');
 
-  return date.utc().toISOString();
+  return boundToISO(date, endTime.value, props.valueEnd, DAY_END);
 })
+
+// the fields show no seconds: while they show the bound of the prop, e.g. from a link, its exact time is kept
+function boundToISO(date, time, bound, dayEdge) {
+  const exact = bound && dayjs(bound);
+  return (exact && exact.isSame(date, 'minute') && boundTime(exact, dayEdge) === time ? exact : date).utc().toISOString();
+}
 
 // the time of a datetime bound for the time field, empty when the bound is the start or the end of its day
 function boundTime(date, dayEdge) {

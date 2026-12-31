@@ -30,10 +30,13 @@
         :ref="(el: any) => setComponentRef(el, i)" :is="getCustomComponent(item)!"
         :meta="item.meta"
         :resource="coreStore.resource"
+        :listResource="resource"
         :adminUser="coreStore.adminUser"
         :checkboxes="checkboxes"
         :updateList="props.updateList"
         :clearCheckboxes="clearCheckboxes"
+        :filtersStore="filtersStore"
+        :baseFilters="baseFilters"
       />
     </DropdownMenuItem>
 
@@ -111,7 +114,11 @@ const props = defineProps({
   },
   clearCheckboxes: {
     type: Function
-  }
+  },
+  // a list inside another page passes its resource, its store of filters and sort, and the filters which user can not remove
+  resource: Object,
+  filtersStore: Object,
+  baseFilters: Array,
 });
 
 const emit = defineEmits(['startBulkAction']);
@@ -124,26 +131,26 @@ function setComponentRef(el: ComponentPublicInstance | null, index: number) {
 
 async function handleActionClick(action: AdminForthActionFront, payload: any) {
   list.closeThreeDotsDropdown();
+  const { resourceId, primaryKey } = route.params as Record<string, string>;
   await executeCustomAction({
     actionId: action.id,
-    resourceId: route.params.resourceId as string,
-    recordId: route.params.primaryKey as string,
+    resourceId,
+    recordId: primaryKey,
     extra: payload || {},
     setLoadingState: (loading: boolean) => {
       actionLoadingStates.value[action.id!] = loading;
     },
     onSuccess: async (data: any) => {
-      await coreStore.fetchRecord({
-        resourceId: route.params.resourceId as string,
-        primaryKey: route.params.primaryKey as string,
-        source: 'show',
-      });
-
       if (data.successMessage) {
         alert({
           message: data.successMessage,
           variant: 'success'
         });
+      }
+
+      // the user can leave this record while the action runs
+      if (route.name === 'resource-show' && route.params.resourceId === resourceId && route.params.primaryKey === primaryKey) {
+        await coreStore.fetchRecord({ resourceId, primaryKey, source: 'show' });
       }
     },
     onError: (error: string) => {

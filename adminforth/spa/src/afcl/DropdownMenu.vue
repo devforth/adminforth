@@ -1,6 +1,6 @@
 <template>
   <div ref="rootRef" v-bind="restAttrs" :class="rootClasses">
-    <div class="afcl-dropdown-menu-trigger" @click="onTriggerClick">
+    <div ref="triggerRef" class="afcl-dropdown-menu-trigger" @click="onTriggerClick">
       <slot name="trigger" :open="isOpen" />
     </div>
     <Teleport :to="teleportTarget" :disabled="!teleportToBody">
@@ -23,7 +23,7 @@ import { computed, inject, nextTick, onBeforeUnmount, provide, ref, useAttrs, wa
 import { type ClassNameValue } from 'tailwind-merge';
 import { mergeClasses } from './classMerge';
 import { DROPDOWN_MENU_KEY, type DropdownMenuPlacement } from './dropdownMenuContext';
-import { useTeleportTarget } from './shadowRoot';
+import { activeElementIn, useTeleportTarget } from './shadowRoot';
 
 defineOptions({ inheritAttrs: false });
 
@@ -70,10 +70,12 @@ const OPPOSITE_PLACEMENT: Record<DropdownMenuPlacement, DropdownMenuPlacement> =
 const parentMenu = inject(DROPDOWN_MENU_KEY, null);
 
 const rootRef = ref<HTMLElement | null>(null);
+const triggerRef = ref<HTMLElement | null>(null);
 const contentRef = ref<HTMLElement | null>(null);
 const flipped = ref(false);
 const measuring = ref(false);
 const fixedStyle = ref<Record<string, string>>();
+let toggledByKeyboard = false;
 
 const currentPlacement = computed(() => flipped.value ? OPPOSITE_PLACEMENT[props.placement] : props.placement);
 
@@ -113,7 +115,19 @@ function onTriggerClick(e: MouseEvent) {
   if (parentMenu) {
     e.stopPropagation();
   }
+  // Enter or Space on the trigger gives a click without detail
+  toggledByKeyboard = e.detail === 0;
   toggle();
+}
+
+function moveFocus(step: 1 | -1) {
+  const content = contentRef.value!;
+  // items of a submenu and of a collapsed accordion are not part of the way
+  const items = Array.from(content.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled])'))
+    .filter((item) => item.closest('[role="menu"]') === content && getComputedStyle(item).visibility === 'visible');
+  const current = items.indexOf(activeElementIn(content) as HTMLElement);
+  const next = current === -1 && step === -1 ? -1 : current + step;
+  items.at(next % items.length)?.focus();
 }
 
 function flipIfOutsideViewport() {
@@ -125,6 +139,7 @@ function flipIfOutsideViewport() {
 function placeFixed() {
   const trigger = rootRef.value!.getBoundingClientRect();
   const content = contentRef.value!.getBoundingClientRect();
+  const contentHeight = contentRef.value!.scrollHeight; // with the items below the scroll
   const sideways = props.placement === 'left-start' || props.placement === 'right-start';
 
   let left: number;
@@ -132,14 +147,14 @@ function placeFixed() {
   let maxHeight = window.innerHeight - 2 * VIEWPORT_MARGIN;
   if (sideways) {
     left = props.placement === 'left-start' ? trigger.left - GAP - content.width : trigger.right + GAP;
-    top = Math.min(trigger.top, window.innerHeight - VIEWPORT_MARGIN - content.height);
+    top = Math.min(trigger.top, window.innerHeight - VIEWPORT_MARGIN - contentHeight);
   } else {
     left = props.placement === 'bottom-start' ? trigger.left : trigger.right - content.width;
     const spaceBelow = window.innerHeight - trigger.bottom - GAP - VIEWPORT_MARGIN;
     const spaceAbove = trigger.top - GAP - VIEWPORT_MARGIN;
-    const below = content.height <= spaceBelow || spaceBelow >= spaceAbove;
+    const below = contentHeight <= spaceBelow || spaceBelow >= spaceAbove;
     maxHeight = below ? spaceBelow : spaceAbove;
-    top = below ? trigger.bottom + GAP : trigger.top - GAP - Math.min(content.height, maxHeight);
+    top = below ? trigger.bottom + GAP : trigger.top - GAP - Math.min(contentHeight, maxHeight);
   }
   const maxLeft = Math.max(VIEWPORT_MARGIN, window.innerWidth - VIEWPORT_MARGIN - content.width);
 
@@ -160,8 +175,19 @@ function onDocumentMousedown(e: MouseEvent) {
 }
 
 function onKeydown(e: KeyboardEvent) {
+  const focused = rootRef.value && activeElementIn(rootRef.value);
   if (e.key === 'Escape') {
+    if (contentRef.value?.contains(focused)) {
+      triggerRef.value?.querySelector<HTMLElement>('button, a, [tabindex]')?.focus();
+    }
     close();
+  } else if (['ArrowDown', 'ArrowUp'].includes(e.key) && !e.defaultPrevented && (
+    triggerRef.value?.contains(focused)
+    || (focused?.matches('[role="menuitem"]') && focused.closest('[role="menu"]') === contentRef.value)
+  )) {
+    // an arrow also scrolls the page, and that closes the menu
+    e.preventDefault();
+    moveFocus(e.key === 'ArrowDown' ? 1 : -1);
   }
 }
 
@@ -183,7 +209,11 @@ function addListeners() {
   }
 }
 
+// icons, web fonts and lazy components can change the content size while the menu is open
+const contentObserver = new ResizeObserver(() => requestAnimationFrame(() => contentRef.value && placeFixed()));
+
 function removeListeners() {
+  contentObserver.disconnect();
   document.removeEventListener('mousedown', onDocumentMousedown);
   document.removeEventListener('keydown', onKeydown);
   window.removeEventListener('scroll', onViewportChange, true);
@@ -191,6 +221,8 @@ function removeListeners() {
 }
 
 watch(isOpen, async (opened) => {
+  const focusFirstItem = toggledByKeyboard;
+  toggledByKeyboard = false;
   if (!opened) {
     removeListeners();
     return;
@@ -201,12 +233,15 @@ watch(isOpen, async (opened) => {
   await nextTick();
   if (props.teleportToBody) {
     placeFixed();
-    // icons and web fonts can change the content width right after the first paint
-    requestAnimationFrame(() => isOpen.value && placeFixed());
+    contentObserver.observe(contentRef.value!);
   } else {
     flipIfOutsideViewport();
   }
   measuring.value = false;
+  if (focusFirstItem) {
+    await nextTick();
+    moveFocus(1);
+  }
 });
 
 onBeforeUnmount(removeListeners);

@@ -17,3 +17,15 @@ export function mergeChartOptions(options: any, overrides: any) {
     }
   }
 }
+
+// ApexCharts ignores a new size of its parent while an animation runs, so it is repeated after the animation
+export const chartEvents = {
+  animationEnd(chart: any) {
+    const { config, globals } = chart.w;
+    // a treemap sends this event also after a redraw for a new size, without this check it would redraw again and again
+    const isResizeRedraw = globals.resized && !globals.dataChanged;
+    if (!isResizeRedraw && String(config.chart.width).endsWith('%') && Math.abs(chart.el.clientWidth - globals.svgWidth) > 1) {
+      chart._parentResizeCallback();
+    }
+  },
+};

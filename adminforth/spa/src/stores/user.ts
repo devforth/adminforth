@@ -3,6 +3,8 @@ import { defineStore } from 'pinia';
 import { callAdminForthApi } from '@/utils';
 import { useCoreStore } from './core';
 import router from '@/router';
+import adminforth from '@/adminforth';
+import { i18nInstance } from '@/i18n';
 import { reconnect } from '@/websocket';
 
 
@@ -34,18 +36,25 @@ export const useUserStore = defineStore('user', () => {
         await coreStore.fetchMenuAndResource();
     }
 
-    async function logout() {
+    /** @returns false when the server did not close the session and the user is still signed in */
+    async function logout(): Promise<boolean> {
         const coreStore = useCoreStore();
+        const t = i18nInstance?.global.t || ((s: string) => s);
 
-        await callAdminForthApi({
+        const resp = await callAdminForthApi({
           path: '/logout',
           method: 'POST',
+          silentError: true,
         });
+        if (!resp?.ok) {
+          adminforth.alert({ message: t('Sign out failed, you are still signed in. Please try again'), variant: 'danger' });
+          return false;
+        }
         reconnect();
         coreStore.resetAdminUser();
         coreStore.resetResource();
         unauthorize();
-        
+        return true;
       }
 
     // async function checkAuth( skipApiCall = false){

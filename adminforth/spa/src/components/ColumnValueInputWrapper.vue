@@ -3,7 +3,7 @@
     <div class="flex flex-col">
       <ColumnValueInput
         v-for="(arrayItemValue, arrayItemIndex) in currentValues[column.name]"
-        :key="`${column.name}-${arrayItemIndex}`"
+        :key="itemState(arrayItemIndex).key"
         ref="arrayItemRefs"
         :class="{'mt-2': arrayItemIndex}"
         :source="source"
@@ -18,8 +18,8 @@
         @update:modelValue="setCurrentValue(column.name, $event, arrayItemIndex)"
         @update:recordFieldValue="recordFieldValueUpdate"
         @update:unmasked="$emit('update:unmasked', column.name)"
-        @update:inValidity="$emit('update:inValidity', { name: column.name, value: $event })"
-        @update:emptiness="$emit('update:emptiness', { name: column.name, value: $event })"
+        @update:inValidity="itemState(arrayItemIndex).inValidity = $event; reportInValidity()"
+        @update:emptiness="itemState(arrayItemIndex).emptiness = $event; $emit('update:emptiness', { name: column.name, value: $event })"
         @delete="deleteHandler(arrayItemIndex)"
       />
     </div>
@@ -109,7 +109,21 @@
     props.setCurrentValue(fieldName, fieldValue);
   }
 
+  // the index is no key: an item keeps its key and the last reports of its component when an item before it is removed
+  const itemStates: { key: number, inValidity?: any, emptiness?: boolean }[] = [];
+  let lastItemKey = 0;
+  const itemState = (index: any) => itemStates[index] ??= { key: lastItemKey++ };
+
+  function reportInValidity() {
+    const inValidity = props.currentValues[props.column.name].map((_: any, index: number) => itemState(index).inValidity).find(Boolean);
+    emit('update:inValidity', { name: props.column.name, value: inValidity ?? false });
+  }
+
   function deleteHandler(arrayItemIndex: number | string) {
+    const [removed] = itemStates.splice(Number(arrayItemIndex), 1);
     props.setCurrentValue(props.column.name, props.currentValues[props.column.name].filter((_: any, index: any) => index !== arrayItemIndex));
+    // the removed component can not take its reports back
+    if (removed.inValidity) reportInValidity();
+    if (removed.emptiness && props.currentValues[props.column.name].length) emit('update:emptiness', { name: props.column.name, value: false });
   }
 </script> 

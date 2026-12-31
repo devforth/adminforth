@@ -122,6 +122,10 @@ class FrontendAPI implements FrontendAPIInterface {
 
   confirm(params: Parameters<FrontendAPIInterface['confirm']>[0]): ReturnType<FrontendAPIInterface['confirm']> {
     return new Promise((resolve, reject) => {
+      if (this.modalStore.isOpened) {
+        // the new question takes the place of the open one, whose caller still waits
+        this.modalStore.onAcceptFunction(false)
+      }
       this.modalStore.setModalContent({
         title: params.title,
         guardMessage: params.guardMessage,
@@ -134,7 +138,7 @@ class FrontendAPI implements FrontendAPIInterface {
       })
       this.modalStore.onAcceptFunction = resolve
       this.modalStore.onCancelFunction = reject
-      this.modalStore.togleModal()
+      this.modalStore.isOpened = true
     })
   }
 
@@ -160,7 +164,7 @@ class FrontendAPI implements FrontendAPIInterface {
 
   listFilterValidation(filter: Parameters<FrontendAPIInterface['list']['setFilter']>[0]): boolean {
     if(router.currentRoute.value.meta.type !== 'list'){
-      throw new Error(`Cannot use ${this.setListFilter.name} filter on a list page`)
+      throw new Error('adminforth.list filters can be changed only on a list page')
     }
     return true
   }

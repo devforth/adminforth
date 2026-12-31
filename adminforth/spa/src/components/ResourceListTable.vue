@@ -39,11 +39,15 @@
             v-for="c in columnsListed"
             ref="headerRefs"
             scope="col"
+            role="columnheader"
+            :aria-sort="ascArr.includes(c.name) ? 'ascending' : descArr.includes(c.name) ? 'descending' : undefined"
             class="list-table-header-cell px-2 md:px-3 lg:px-4 py-2.5"
             :class="[c.listCssClass, {'sticky-column bg-lightListTableHeading dark:bg-darkListTableHeading': c.listSticky}]"
           >
           
             <div @click="(evt) => c.sortable && onSortButtonClick(evt, c.name)" 
+                v-bind="c.sortable ? { role: 'button', tabindex: 0 } : {}"
+                @keydown.enter.space.prevent="(evt) => c.sortable && onSortButtonClick(evt, c.name)"
                 class="flex items-center font-medium whitespace-nowrap" :class="{'cursor-pointer':c.sortable}">
               {{ c.label }}
 
@@ -75,8 +79,20 @@
           <component :is="getCustomComponent(c)" :meta="c.meta" :resource="resource" :adminUser="coreStore.adminUser" />
         </tr>
         <!-- table header end -->
+        <tr v-if="loadFailed" class="bg-lightListTable dark:bg-darkListTable">
+          <td :colspan="resource?.columns.length + 2">
+            <div
+              class="mx-auto my-8 flex flex-col items-center justify-center w-full max-w-xs p-4 gap-2.5 text-lightListTablePaginationHelpText dark:text-darkListTablePaginationHelpText"
+              role="alert"
+            >
+              <div class="text-sm font-normal">{{ $t('Failed to load the list') }}</div>
+              <Button variant="secondary" size="sm" @click="emits('update:records', true)">{{ $t('Try again') }}</Button>
+            </div>
+          </td>
+        </tr>
+
         <SkeleteLoader 
-          v-if="!rows" 
+          v-else-if="!rows" 
           :columns="resource?.columns.filter((c: AdminForthResourceColumnCommon) => c.showIn?.list).length + 2"
           :rows="rowHeights.length || 3"
           :row-heights="rowHeights"
@@ -394,7 +410,7 @@
 
 
 import { computed, onMounted, ref, watch, useTemplateRef, nextTick, type Ref } from 'vue';
-import { callAdminForthApi, executeCustomAction } from '@/utils';
+import { callAdminForthApi, executeCustomAction, newTabUrl } from '@/utils';
 import { useI18n } from 'vue-i18n';
 import ValueRenderer from '@/components/ValueRenderer.vue';
 import { getCustomComponent, formatComponent } from '@/utils';
@@ -433,6 +449,7 @@ const props = withDefaults(defineProps<{
   page: number,
   resource: AdminForthResourceFrontend | null,
   rows: any[] | null,
+  loadFailed?: boolean,
   totalRows: number,
   pageSize: number,
   pageSizeOptions: number[],
@@ -518,15 +535,13 @@ watch(() => page.value, (newPage) => {
   emits('update:page', newPage);
 });
 async function onPageKeydown(event: any) {
-  // page input should accept only numbers, arrow keys and backspace
-  if (['Enter', 'Space'].includes(event.code) ||
-    (!['Backspace', 'ArrowRight', 'ArrowLeft'].includes(event.code)
-    && isNaN(Number(String.fromCharCode(event.keyCode || 0))))) {
+  if (event.key === 'Enter') {
     event.preventDefault();
-    if (event.code === 'Enter') {
-      validatePageInput();
-      event.target.blur();
-    }
+    validatePageInput();
+    event.target.blur();
+  } else if (event.key?.length === 1 && !/\d/.test(event.key) && !event.ctrlKey && !event.metaKey) {
+    // a typed character which is not a digit; Delete, Home, Tab and other control keys have longer names
+    event.preventDefault();
   }
 }
 
@@ -645,7 +660,7 @@ async function onClick(e: any, row: any) {
     if (e.ctrlKey || e.metaKey || row._clickUrl?.includes('target=_blank')) {
       
       if (row._clickUrl) {
-        window.open(row._clickUrl, '_blank');
+        window.open(newTabUrl(row._clickUrl), '_blank');
       } else {
         window.open(
           router.resolve({

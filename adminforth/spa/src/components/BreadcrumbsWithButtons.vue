@@ -10,11 +10,14 @@
           <slot name="filters"></slot>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
-          <slot></slot>
+          <slot v-if="!coreStore.resourceColumnsError"></slot>
         </div>
       </div>
     </div>
-    <div v-if="coreStore.resourceColumnsError" >
+    <div v-if="coreStore.resourceLoadFailed" class="text-center text-sm text-lightListTablePaginationHelpText dark:text-darkListTablePaginationHelpText mt-10">
+      {{ $t('Failed to load this page. Please reload it.') }}
+    </div>
+    <div v-else-if="coreStore.resourceColumnsError" >
       <PageNotFound :errorMessage="coreStore.resourceColumnsError" />
     </div>
   </div>

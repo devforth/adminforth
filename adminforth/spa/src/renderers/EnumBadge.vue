@@ -1,5 +1,7 @@
 <template>
-  <Badge v-if="value != null" :variant="meta.variants?.[value]">{{ label }}</Badge>
+  <span v-if="badges.length" class="inline-flex flex-wrap gap-1">
+    <Badge v-for="(badge, index) in badges" :key="index" :variant="meta.variants?.[badge.value]">{{ badge.label }}</Badge>
+  </span>
 </template>
 
 <script setup lang="ts">
@@ -13,6 +15,9 @@ const props = defineProps<{
   meta: { variants?: Record<string, BadgeVariant> };
 }>();
 
-const value = computed(() => props.record[props.column.name]);
-const label = computed(() => props.column.enum!.find((item) => item.value === value.value)?.label ?? value.value);
+// an array column has one badge for each item
+const badges = computed(() => [props.record[props.column.name]].flat()
+  .filter((value) => value != null)
+  .map((value) => ({ value, label: props.column.enum!.find((item) => item.value === value)?.label ?? value }))
+  .filter((badge) => badge.label !== ''));
 </script>

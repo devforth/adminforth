@@ -33,11 +33,15 @@ export async function getList(resource: AdminForthResourceFrontend, isPageLoaded
   if (abortController.signal.aborted) {
     return;
   }
-  if (data.error) {
+  if (data?.error) {
     showErrorTost(data.error);
     rows = [];
     totalRows = 0;
     return {rows, totalRows, error: data.error};
+  }
+  if (!data?.data) {
+    // offline or a broken answer: callApi has already shown a message
+    return { rows: null, totalRows: null, error: 'Failed to load the list' };
   }
   rows = data.data?.map((row: any) => {
     if (resource && isCompositePrimaryKey(resource)) {

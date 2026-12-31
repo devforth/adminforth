@@ -1,6 +1,6 @@
 <template>
 
-  <div class="afcl-input-wrapper flex z-0 relative" :class="{'opacity-50' : readonly}">
+  <div class="afcl-input-wrapper flex z-0 relative" :class="[{'opacity-50' : readonly}, $attrs.class]" :style="$attrs.style as StyleValue" v-bind="{ onClick: $attrs.onClick as () => void }">
     <span
         v-if="$slots.prefix || prefix"
         class="inline-flex items-center px-2.5 text-sm text-lightInputIconColor bg-lightSecondaryDarken border border-e-0 border-lightInputBorder rounded-s-default dark:bg-darkSecondaryLighten dark:text-darkInputIconColor dark:border-darkInputBorder">
@@ -10,10 +10,10 @@
     <!-- translate needed for bumping ring above prefix without z-index -->
     <input
       ref="input"
-      v-bind="$attrs"
+      v-bind="{ ...$attrs, onClick: undefined }"
       :type="passwordToggle && revealed ? 'text' : type"
       @input="$emit('update:modelValue', type === 'number' ? numberInputValue(($event.target as HTMLInputElement)?.value) : ($event.target as HTMLInputElement)?.value)"
-      :value="modelValue"
+      :value="shownValue()"
       aria-describedby="helper-text-explanation"
       :aria-invalid="invalid || undefined"
       class="afcl-input  inline-flex bg-lightInputBackground text-lightInputText dark:text-darkInputText border rounded-0 shadow-customLight focus:outline-none focus:ring-[3px]
@@ -56,7 +56,7 @@
 
 <script setup lang="ts">
 
-import { ref } from 'vue';
+import { ref, type StyleValue } from 'vue';
 import { IconEye, IconEyeOff } from '@iconify-prerendered/vue-lucide';
 import { useCoreStore } from '@/stores/core';
 import { numberInputValue } from './inputValue';
@@ -64,6 +64,8 @@ import Button from './Button.vue';
 
 const coreStore = useCoreStore();
 const isIos = coreStore.isIos;
+
+defineOptions({ inheritAttrs: false });
 
 const props = defineProps<{
   type: string,
@@ -80,6 +82,15 @@ const props = defineProps<{
 
 const input = ref<HTMLInputElement | null>(null)
 const revealed = ref(false)
+
+// writing the number back while the user types would turn "1.0" into "1" and "-0" into "0"
+// from 16 digits on a number can be rounded, and the user has to see that
+function shownValue() {
+  const text = input.value?.value ?? '';
+  return props.type === 'number' && document.activeElement === input.value && !/^-?0\d/.test(text) && text.replace(/\D/g, '').length < 16 && parseFloat(text) === parseFloat(String(props.modelValue))
+    ? text
+    : props.modelValue;
+}
 
 defineExpose({
   focus: () => input.value?.focus(),

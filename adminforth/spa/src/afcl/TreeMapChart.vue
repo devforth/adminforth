@@ -6,7 +6,7 @@
 import type ApexCharts from 'apexcharts';
 import type { ApexOptions } from 'apexcharts';
 import { ref, type Ref, watch, computed, onUnmounted } from 'vue';
-import { mergeChartOptions } from './chartUtils';
+import { chartEvents, mergeChartOptions } from './chartUtils';
 type ApexChartsConstructor = new (el: Element, options: ApexOptions) => ApexCharts;
 
 const chart: Ref<HTMLDivElement | null> = ref(null);
@@ -25,6 +25,7 @@ const props = defineProps<{
 
 const optionsBase: ApexOptions = {
   chart: {
+    events: chartEvents,
     height: 350,
     type: 'treemap',
     fontFamily: "'Geist Variable', ui-sans-serif, sans-serif",

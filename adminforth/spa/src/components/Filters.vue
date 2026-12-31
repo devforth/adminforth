@@ -60,14 +60,15 @@
                 class="w-full"
                 :options="columnOptions[c.name] || []"
                 :searchDisabled="!c.foreignResource.searchableFields"
-                @scroll-near-end="loadMoreOptions(c.name)"
+                :searchedFor="onSearchInput[c.name] && !columnLoadingState[c.name]?.searchFailed ? columnLoadingState[c.name]?.searchTerm ?? '' : undefined"
+                @scroll-near-end="(searchTerm) => loadMoreOptions(c.name, searchTerm)"
                 @search="(searchTerm) => {
                   if (c.foreignResource?.searchableFields && onSearchInput[c.name]) {
                     onSearchInput[c.name](searchTerm);
                   }
                 }"
                 @update:modelValue="onFilterInput[c.name]({ column: c, operator: c.filterOptions?.multiselect ? AFFO.IN : AFFO.EQ, value: c.filterOptions?.multiselect ? ($event.length ? $event : undefined) : $event })"
-                :modelValue="filtersStore.filters.find(f => f.field === c.name && f.operator === (c.filterOptions?.multiselect ? AFFO.IN : AFFO.EQ))?.value ?? (c.filterOptions?.multiselect ? [] : '')"
+                :modelValue="getSelectValue(c)"
               >
                 <template #extra-item v-if="columnLoadingState[c.name]?.loading">
                   <div class="text-center text-lightDropdownButtonsPlaceholderText dark:text-darkDropdownButtonsPlaceholderText py-2 flex items-center justify-center gap-2">
@@ -87,9 +88,7 @@
                   ...(c.required ? [] : [ { label: $t('Unset'), value: undefined } ])
                 ]"
                 @update:modelValue="onFilterInput[c.name]({ column: c, operator: c.filterOptions?.multiselect ? AFFO.IN : AFFO.EQ, value: c.filterOptions?.multiselect ? ($event.length ? $event : undefined) : $event })"
-                :modelValue="filtersStore.filters.find(f => f.field === c.name && f.operator === (c.filterOptions?.multiselect ? AFFO.IN : AFFO.EQ))?.value !== undefined
-                  ? filtersStore.filters.find(f => f.field === c.name && f.operator === (c.filterOptions?.multiselect ? AFFO.IN : AFFO.EQ))?.value
-                  : (c.filterOptions?.multiselect ? [] : '')"
+                :modelValue="getSelectValue(c)"
               />
               
               <Select
@@ -98,7 +97,7 @@
                 v-else-if="c.enum"
                 :options="c.enum"
                 @update:modelValue="onFilterInput[c.name]({ column: c, operator: c.filterOptions?.multiselect ? AFFO.IN : AFFO.EQ, value: c.filterOptions?.multiselect ? ($event.length ? $event : undefined) : $event })"
-                :modelValue="filtersStore.filters.find(f => f.field === c.name && f.operator === (c.filterOptions?.multiselect ? AFFO.IN : AFFO.EQ))?.value ?? (c.filterOptions?.multiselect ? [] : '')"
+                :modelValue="getSelectValue(c)"
               />
 
               <Input
@@ -169,7 +168,7 @@
 import { watch, computed, ref, reactive, onBeforeUnmount } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CustomDateRangePicker from '@/components/CustomDateRangePicker.vue';
-import { loadMoreForeignOptions, searchForeignOptions, createSearchInputHandlers, formatComponent } from '@/utils';
+import { callAdminForthApi, loadMoreForeignOptions, searchForeignOptions, createSearchInputHandlers, formatComponent } from '@/utils';
 import { useRouter } from 'vue-router';
 import CustomRangePicker from "@/components/CustomRangePicker.vue";
 import { getCustomComponent } from '@/utils';
@@ -210,26 +209,47 @@ const columnsWithFilter = computed(
 );
 
 const columnOptions = ref<{[key: string]: Record<string, any>[]}>({});
-const columnLoadingState = reactive<Record<string, { loading: boolean; hasMore: boolean }>>({});
+const columnLoadingState = reactive<Record<string, { loading: boolean; hasMore: boolean; searchTerm?: string; searchFailed?: boolean }>>({});
 const columnOffsets = reactive<Record<string, number>>({});
 const columnEmptyResultsCount = reactive<Record<string, number>>({});
 
 watch(() => props.columns, async (newColumns) => {
   if (!newColumns) return;
   
-  for (const column of newColumns) {
-    if (column.foreignResource && column.showIn?.filter) {
-      if (!columnOptions.value[column.name]) {
-        columnOptions.value[column.name] = [];
-        columnLoadingState[column.name] = { loading: false, hasMore: true };
-        columnOffsets[column.name] = 0;
-        columnEmptyResultsCount[column.name] = 0;
-        
-        await loadMoreOptions(column.name);
-      }
-    }
+  // for all columns before the first await: the user can search in a column whose first options are not loaded yet
+  const columnsToLoad = newColumns.filter(column => column.foreignResource && column.showIn?.filter && !columnOptions.value[column.name]);
+  for (const column of columnsToLoad) {
+    columnOptions.value[column.name] = [];
+    columnLoadingState[column.name] = { loading: false, hasMore: true };
+    columnOffsets[column.name] = 0;
+    columnEmptyResultsCount[column.name] = 0;
+  }
+
+  for (const column of columnsToLoad) {
+    if (!columnOffsets[column.name]) await loadMoreOptions(column.name);
+    await loadSelectedOptions(column.name);
   }
 }, { immediate: true });
+
+// a filter can hold a record that is not on the first page of options
+async function loadSelectedOptions(columnName: string) {
+  const values = props.filtersStore.filters.filter(f => f.field === columnName).flatMap(f => f.value);
+  for (const currentValue of values) {
+    if (currentValue == null || currentValue === '' || columnOptions.value[columnName].some(o => o.value === currentValue)) continue;
+    const result = await callAdminForthApi({
+      method: 'POST',
+      path: '/get_resource_foreign_data',
+      body: {
+        resourceId: props.resourceId ?? router.currentRoute.value.params.resourceId,
+        column: columnName,
+        limit: 1,
+        offset: 0,
+        currentValue,
+      },
+    });
+    columnOptions.value[columnName].push(...(result?.items ?? []));
+  }
+}
 
 // Function to load more options for a specific column
 async function loadMoreOptions(columnName: string, searchTerm = '') {
@@ -267,7 +287,11 @@ watch(() => props.show, (show) => {
     document.body.classList.remove('overflow-hidden');
   }
 });
-onBeforeUnmount(() => document.body.classList.remove('overflow-hidden'));
+let isUnmounted = false;
+onBeforeUnmount(() => {
+  isUnmounted = true;
+  document.body.classList.remove('overflow-hidden');
+});
 
 // filters is a array of objects
 // {
@@ -275,6 +299,10 @@ onBeforeUnmount(() => document.body.classList.remove('overflow-hidden'));
 //   value: 'John',
 //   operator: 'like'
 // }
+
+// what the user typed or chose while its debounce runs, by column and operator. Another field can redraw the panel in this time,
+// and the stored value would replace it
+const typedValues: Record<string, any> = {};
 
 const onFilterInput = computed(() => {
   if (!props.columns) return {} as Record<string, any>;
@@ -285,7 +313,8 @@ const onFilterInput = computed(() => {
     return {
       ...acc,
       [c.name]: (item: Parameters<typeof setFilterItem>[0]) => {
-        byOperator[item.operator] ??= debounce(setFilterItem, c.filterOptions?.debounceTimeMs || 10);
+        typedValues[`${c.name}__${item.operator}`] = item.value;
+        byOperator[item.operator] ??= debounce(c.foreignResource || c.enum || c.type === 'boolean' ? setSelectFilter : setFilterItem, c.filterOptions?.debounceTimeMs || 10);
         byOperator[item.operator]!(item);
       },
     };
@@ -322,6 +351,11 @@ const onSearchInput = computed(() => {
 });
 
 function setFilterItem({ column, operator, value }: { column: AdminForthResourceColumnCommon; operator: AdminForthFilterOperators; value: any }) {
+  // a debounced input can fire after the user has left the list, the store then holds the filters of the next one
+  if (isUnmounted) {
+    return;
+  }
+  delete typedValues[`${column.name}__${operator}`];
 
   const index = props.filtersStore.filters.findIndex(f => f.field === column.name && f.operator === operator);
   if (value === undefined || value === '' || value === null) {
@@ -338,8 +372,41 @@ function setFilterItem({ column, operator, value }: { column: AdminForthResource
   emits('update:filters', [...props.filtersStore.filters]);
 }
 
+// a default filter or a link can have "eq" where the select itself writes "in", or the other way round
+function getSelectFilters(column: AdminForthResourceColumnCommon) {
+  return props.filtersStore.filters.filter(f => f.field === column.name && (f.operator === AFFO.IN || f.operator === AFFO.EQ));
+}
+
+function getSelectValue(column: AdminForthResourceColumnCommon) {
+  const multiple = column.filterOptions?.multiselect;
+  const operator = multiple ? AFFO.IN : AFFO.EQ;
+  const typedKey = `${column.name}__${operator}`;
+  const filters = getSelectFilters(column);
+  const value = typedKey in typedValues
+    ? typedValues[typedKey]
+    : (filters.find(f => f.operator === operator) ?? filters[0])?.value;
+  if (multiple) {
+    return value === undefined || value === null ? [] : [value].flat();
+  }
+  return Array.isArray(value) && value.length === 1 ? value[0] : value ?? '';
+}
+
+function setSelectFilter(item: Parameters<typeof setFilterItem>[0]) {
+  if (isUnmounted) {
+    return;
+  }
+  const replaced = getSelectFilters(item.column).find(f => f.operator !== item.operator);
+  if (replaced) {
+    props.filtersStore.filters.splice(props.filtersStore.filters.indexOf(replaced), 1);
+  }
+  setFilterItem(item);
+}
+
 function getFilterItem({ column, operator }: { column: AdminForthResourceColumnCommon; operator: AdminForthFilterOperators }) {
-  const filterValue = props.filtersStore.filters.find(f => f.field === column.name && f.operator === operator)?.value;
+  const typedKey = `${column.name}__${operator}`;
+  const filterValue = typedKey in typedValues
+    ? typedValues[typedKey]
+    : props.filtersStore.filters.find(f => f.field === column.name && f.operator === operator)?.value;
   return filterValue !== undefined ? filterValue : '';
 }
 

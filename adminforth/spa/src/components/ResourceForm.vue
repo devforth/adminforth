@@ -268,15 +268,19 @@ const setCurrentValue = (key: any, value: any, index = null) => {
 watch(() => props.resource.columns, async (newColumns) => {
   if (!newColumns) return;
   
+  // for all columns before the first await: the user can search in a column whose first options are not loaded yet
+  const columnsToLoad = newColumns.filter(column => column.foreignResource && !columnOptions.value[column.name]);
+  for (const column of columnsToLoad) {
+    columnOptions.value[column.name] = [];
+    columnLoadingState[column.name] = { loading: false, hasMore: true };
+    columnOffsets[column.name] = 0;
+    columnEmptyResultsCount[column.name] = 0;
+  }
+
   for (const column of newColumns) {
     if (column.foreignResource) {
-      if (!columnOptions.value[column.name]) {
-        columnOptions.value[column.name] = [];
-        columnLoadingState[column.name] = { loading: false, hasMore: true };
-        columnOffsets[column.name] = 0;
-        columnEmptyResultsCount[column.name] = 0;
-        
-        await loadMoreOptions(column.name);
+      if (columnsToLoad.includes(column)) {
+        if (!columnOffsets[column.name]) await loadMoreOptions(column.name);
 
         for (const currentFkValue of [props.record?.[column.name]].flat().filter((v) => v != null && v !== '')) {
           const inOptions = columnOptions.value[column.name]?.some((opt: any) => opt.value == currentFkValue);

@@ -61,7 +61,7 @@
                 <Button
                   @click="
                     showConfirmationOnClose = false;
-                    close();
+                    isCancelling ? cancel() : close();
                   "
                 >
                   {{ t('Confirm') }}
@@ -117,6 +117,7 @@ const props = withDefaults(defineProps<DialogProps>(), {
 })
 
 const showConfirmationOnClose = ref(false);
+const isCancelling = ref(false);
 const confirmationTitleId = useId();
 
 const panelRef = ref<HTMLElement>();
@@ -180,6 +181,7 @@ function tryToHideModal(isCancelAction = false) {
       close();
     }
   } else {
+    isCancelling.value = isCancelAction;
     showConfirmationOnClose.value = true;
   }
 }

@@ -6,7 +6,7 @@
 import type ApexCharts from 'apexcharts';
 import type { ApexOptions } from 'apexcharts';
 import { ref, onUnmounted, watch, computed } from 'vue';
-import { mergeChartOptions } from './chartUtils';
+import { chartEvents, mergeChartOptions } from './chartUtils';
 type ApexChartsConstructor = new (el: Element, options: any) => ApexCharts;
 
 const props = defineProps<{
@@ -27,6 +27,7 @@ const chart = ref<HTMLElement | null>(null);
 
 const optionsBase = {
   chart: {
+    events: chartEvents,
     height: 250,
     type: 'line',
     stacked: false,

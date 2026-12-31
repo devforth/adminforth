@@ -20,7 +20,7 @@
 </template>
 
 <script lang="ts" setup>
-    import { onMounted, useSlots, reactive, ref, type Ref } from 'vue';
+    import { onMounted, useSlots, reactive, ref, watch, type Ref } from 'vue';
 
     const buttons : Ref<string[]> = ref([]);
     const buttonsStyles : Ref<Record<string, string>> = ref({});
@@ -64,6 +64,11 @@
         isInitFinished.value = true;
     });
 
+    watch(() => props.modelValue, (value) => {
+        if (value && buttons.value.includes(value)) {
+            activeButton.value = value;
+        }
+    });
 
     function setActiveButton(button: string) {
         if (buttons.value.includes(button)) {

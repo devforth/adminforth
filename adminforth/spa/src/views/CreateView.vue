@@ -163,6 +163,8 @@ onMounted(async () => {
     resourceId: route.params.resourceId as string,
     forceFetch: true
   });
+  if (isUnmounted) return; // the route and the store belong to the next page now
+  if (coreStore.resourceColumnsError) return;
   useLeaveGuard.value = coreStore.resource?.options?.dontShowWarningAboutUnsavedChanges !== true;
   initialValues.value = (coreStore.resource?.columns || []).reduce<Record<string, unknown>>((acc, column) => {
     if (column.suggestOnCreate !== undefined) {
@@ -221,13 +223,21 @@ async function saveRecord() {
       },
     },
   });
-  if (response?.error && response?.error !== 'Operation aborted by hook') {
+  if (!response) {
+    // the request failed and callApi told the user: stay here with the typed data
+    saving.value = false;
+    return;
+  }
+  if (response.error && response.error !== 'Operation aborted by hook') {
     showErrorTost(response.error);
   } else {
     saving.value = false;
     wasSaveSuccessful.value = true;
     if (isFormOpen() && route.query.returnTo) {
       router.push(<string>route.query.returnTo);
+    } else if (isFormOpen() && response?.newRecordId != null && coreStore.resourceOptions?.allowedActions?.show !== true) {
+      // the record page would send the user back to the empty form; the panel does not know if the list is allowed
+      goBackOrToList({ name: 'home' });
     } else if (isFormOpen()) {
       router.push({ 
         name: 'resource-show', 
@@ -242,6 +252,9 @@ async function saveRecord() {
         message: t('Record created successfully!'),
         variant: 'success'
       });
+    }
+    for (const message of response.warnings ?? []) {
+      alert({ message, variant: 'warning', timeout: 'unlimited' });
     }
   }
   saving.value = false;

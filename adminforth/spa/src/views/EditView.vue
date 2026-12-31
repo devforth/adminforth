@@ -18,10 +18,11 @@
         {{ $t('Cancel') }}
       </Button>
       <Button
-        @click="() => saveRecord()"
+        @click="() => saveRecord().finally(() => { saving = false })"
         class="h-[2.125rem] px-3 text-sm text-lightEditViewSaveButtonText hover:text-lightEditViewSaveButtonTextHover dark:text-darkEditViewSaveButtonText dark:hover:text-darkEditViewSaveButtonTextHover"
         :disabled="saving || (validatingMode && !isValid) || resourceFormRef?.isValidating"
         variant="primary"
+        v-if="!recordNotFound"
       >
         <Spinner v-if="saving || resourceFormRef?.isValidating" class="w-4 h-4" />
         <IconSave v-else class="w-4 h-4" />
@@ -44,7 +45,11 @@
     />
 
     <CreateEditSkeleton :resource="coreStore.resource" v-if="loading"></CreateEditSkeleton>
- 
+
+    <div v-else-if="recordNotFound" class="text-center text-sm text-lightListTablePaginationHelpText dark:text-darkListTablePaginationHelpText mt-10">
+      {{ $t('Ooops. Record not found') }}
+    </div>
+
     <ResourceForm 
       v-else-if="coreStore.resource"
       ref="resourceFormRef"
@@ -104,6 +109,7 @@ const route = useRoute();
 const router = useRouter();
 
 const loading = ref(true);
+const recordNotFound = ref(false);
 
 const saving = ref(false);
 
@@ -173,6 +179,8 @@ onMounted(async () => {
   await coreStore.fetchResourceFull({
     resourceId: route.params.resourceId as string 
   });
+  if (isUnmounted) return; // the route and the store belong to the next page now
+  if (coreStore.resourceColumnsError) return;
   useLeaveGuard.value = coreStore.resource?.options?.dontShowWarningAboutUnsavedChanges !== true;
 
   await coreStore.fetchRecord({
@@ -180,6 +188,9 @@ onMounted(async () => {
     primaryKey: route.params.primaryKey as string,
     source: 'edit',
   });
+  if (isUnmounted) return;
+  // the store has {} after a server error
+  recordNotFound.value = !Object.keys(coreStore.record ?? {}).length;
 
   if (coreStore.resourceOptions) {
     checkAcessByAllowedActions(coreStore.resourceOptions.allowedActions,'edit');
@@ -258,6 +269,7 @@ async function saveRecord() {
   } finally {
     saving.value = false;
   }
+  if (!resp) return;
   if (resp.error && resp.error !== 'Operation aborted by hook') {
     showErrorTost(resp.error);
   } else {

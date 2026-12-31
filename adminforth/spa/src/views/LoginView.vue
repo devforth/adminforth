@@ -96,7 +96,7 @@
                           :is="getCustomComponent(formatComponent(c))"
                           :meta="formatComponent(c).meta"
                           :failedLoginAttempts="failedLoginAttempts"
-                          @update:disableLoginButton="setDisableLoginButton($event)"
+                          @update:disableLoginButton="setDisableLoginButton(`under-inputs-${index}`, $event)"
                           @update:setLoginParam="setLoginParam"
                         />
                         
@@ -116,7 +116,7 @@
                           :is="getCustomComponent(formatComponent(c))"
                           :meta="formatComponent(c).meta"
                           :failedLoginAttempts="failedLoginAttempts"
-                          @update:disableLoginButton="setDisableLoginButton($event)"
+                          @update:disableLoginButton="setDisableLoginButton(`under-login-button-${index}`, $event)"
                           @update:setLoginParam="setLoginParam"
                           @update:oauthRedirecting="oauthRedirecting = $event"
                         />
@@ -159,7 +159,9 @@ const user = useUserStore();
 
 
 const error = ref<string | null>(null);
-const disableLoginButton = ref(false);
+// injections which keep the login button disabled
+const loginButtonDisabledBy = ref(new Set<string>());
+const disableLoginButton = computed(() => loginButtonDisabledBy.value.size > 0);
 // login page injections (e.g. captcha widget) use it to know that attempt was rejected and they have to refresh themselves
 const failedLoginAttempts = ref(0);
 
@@ -218,8 +220,8 @@ async function login() {
 
 }
 
-function setDisableLoginButton(value: boolean) {
-  disableLoginButton.value = value;
+function setDisableLoginButton(injection: string, value: boolean) {
+  loginButtonDisabledBy.value[value ? 'add' : 'delete'](injection);
 }
 
 function setLoginParam(name: string, value: unknown) {
