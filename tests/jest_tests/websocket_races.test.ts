@@ -41,6 +41,36 @@ function fixture(topicAuth: (topic: string, user: any) => Promise<boolean>) {
   };
 }
 
+describe('a publish with a slow filter', () => {
+  it('skips a client that left the topic and subscribed again', async () => {
+    const f = fixture(async () => true);
+    const filter = deferred<boolean>();
+    await f.message('subscribe');
+    const published = f.broker.publish(TOPIC, 'old', () => filter.promise);
+    await f.message('unsubscribe');
+    await f.message('subscribe');
+    await f.broker.publish(TOPIC, 'new', async () => true);
+    filter.resolve(true);
+
+    expect(await published).toBe(0);
+    expect(f.sent.map((message) => message.data)).toEqual([undefined, 'new']);
+  });
+
+  it('reaches a client that subscribed a second time and left another topic', async () => {
+    const f = fixture(async () => true);
+    const filter = deferred<boolean>();
+    await f.message('subscribe');
+    await f.message('subscribe', '/test/other');
+    const published = f.broker.publish(TOPIC, 'old', () => filter.promise);
+    await f.message('subscribe');
+    await f.message('unsubscribe', '/test/other');
+    filter.resolve(true);
+
+    expect(await published).toBe(1);
+    expect(f.sent.at(-1)).toEqual({ type: 'message', topic: TOPIC, data: 'old' });
+  });
+});
+
 describe('pending websocket subscriptions', () => {
   it('unsubscribe cancels an earlier authorization before a later publish', async () => {
     const auth = deferred<boolean>();

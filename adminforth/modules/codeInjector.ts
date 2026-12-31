@@ -194,7 +194,16 @@ async function findFirstMenuItemWithResource(menuItem: AdminForthConfigMenuItem[
 
 const execAsync = promisify(exec);
 
+// pnpm of Homebrew, a system package or its own installer is not next to node, then its name is looked up in PATH
+function getPackageManagerPath(executable: string): string {
+  const nextToNode = path.join(path.dirname(process.execPath), executable);
+  return fs.existsSync(nextToNode) ? nextToNode : executable;
+}
+
 async function isScriptFile(file: string): Promise<boolean> {
+  if (!path.isAbsolute(file)) {
+    return false;
+  }
   const handle = await fs.promises.open(file, 'r');
   try {
     const { buffer, bytesRead } = await handle.read(Buffer.alloc(2), 0, 2, 0);
@@ -413,7 +422,7 @@ class CodeInjector implements ICodeInjector {
       process.env.HEAVY_DEBUG && console.log(`User does not have pnpm-lock.yaml, falling back to npm for installing custom components`);
       packageExecutable = process.platform === 'win32' ? 'npm.cmd' : 'npm';
     }
-    const packagePath = path.join(path.dirname(nodeBinary), packageExecutable); // Path to the package executable
+    const packagePath = getPackageManagerPath(packageExecutable); // Path to the package executable
 
     const env = {
       VITE_ADMINFORTH_PUBLIC_PATH: this.adminforth.config.baseUrl,
@@ -707,6 +716,13 @@ class CodeInjector implements ICodeInjector {
     const icons = [];
     let routes = '';
     let routerComponents = '';  
+    // a file name such as my-dashboard.vue is not a valid identifier, so imported pages are numbered
+    let importedPagesCount = 0;
+    const importPage = (file: string): string => {
+      const identifier = `ImportedPage${importedPagesCount++}`;
+      routerComponents += `import ${identifier} from '${file}';\n`;
+      return identifier;
+    };
 
     const collectAssetsFromMenu = (menu) => {
       menu.forEach((item) => {
@@ -727,22 +743,18 @@ class CodeInjector implements ICodeInjector {
               routes += `{
                 path: '${item.path}',
                 name: '${item.path}',
-                component: ${getComponentNameFromPath(item.component)},
+                component: ${importPage(item.component)},
                 meta: ${JSON.stringify({ title: item?.meta?.title || (typeof item?.label === 'string' && item.label) || item.path.replace('/', '') })}
               },\n`
-              const componentName = `${getComponentNameFromPath(item.component)}`;
-              routerComponents += `import ${componentName} from '${item.component}';\n`;
             }
           } else {
               if (item.homepage) {
                 routes += `{
                   path: '${item.path}',
                   name: '${item.path}',
-                  component: ${getComponentNameFromPath(item.component)},
+                  component: ${importPage(item.component)},
                   meta: ${JSON.stringify({ title: item?.meta?.title || (typeof item?.label === 'string' && item.label) || item.path.replace('/', '') })}
                 },\n`
-                const componentName = `${getComponentNameFromPath(item.component)}`;
-                routerComponents += `import ${componentName} from '${item.component}';\n`;
               } else {
                 routes += `{
                   path: '${item.path}',
@@ -976,8 +988,7 @@ class CodeInjector implements ICodeInjector {
     let customComponentsComponents = '';
     for (const [targetPath, name] of Object.entries(this.allComponentNames)) {
       if (firstScreenComponents.has(targetPath)) {
-        customComponentsComponents += `const ${name}Loading = import('${targetPath}');\n`;
-        customComponentsComponents += `app.component('${name}', defineAsyncComponent(() => ${name}Loading));\n`;
+        customComponentsComponents += `{ const loading = import('${targetPath}'); app.component('${name}', defineAsyncComponent(() => loading)); }\n`;
       } else {
         customComponentsComponents += `app.component('${name}', defineAsyncComponent(() => import('${targetPath}')));\n`;
       }
@@ -1545,9 +1556,7 @@ class CodeInjector implements ICodeInjector {
       }
     } else {
 
-      const command = 'run dev';
-      const usersPackageManager = await this.doesUserHasPnpmLockFile(this.adminforth.config.customization.customComponentsDir) ? 'pnpm' : 'npm';
-      console.log(`⚙️ spawn: ${usersPackageManager} ${command}...`);
+      console.log(`⚙️ spawn: vite...`);
       if (process.env.VITE_ADMINFORTH_PUBLIC_PATH) {
         console.log(`⚠️ Your VITE_ADMINFORTH_PUBLIC_PATH: ${process.env.VITE_ADMINFORTH_PUBLIC_PATH} has no effect`);
       }
@@ -1558,17 +1567,9 @@ class CodeInjector implements ICodeInjector {
         ...process.env,
       }; 
       
-      const nodeBinary = process.execPath;
-      const packageManagerPath = path.join(path.dirname(nodeBinary), usersPackageManager);
-      
-      let devServer;
-      if (process.platform === 'win32') {
-        devServer = spawn(usersPackageManager, command.split(' '), { cwd, env, shell: true });
-      } else if (await isScriptFile(packageManagerPath)) {
-        devServer = spawn(`${nodeBinary}`, [`${packageManagerPath}`, ...command.split(' ')], { cwd, env });
-      } else {
-        devServer = spawn(packageManagerPath, command.split(' '), { cwd, env });
-      }
+      // not through npm or pnpm: they end on a signal and leave vite running
+      const devServer = spawn(process.execPath, [path.join('node_modules', 'vite', 'bin', 'vite.js')], { cwd, env });
+      process.on('exit', () => devServer.kill());
       devServer.stdout.on('data', (data) => {
         if (data.includes('➜')) {
           // TODO: maybe better use our string "App port: 5174. HMR port: 5274", it is more reliable because vue might change their output
@@ -1587,12 +1588,8 @@ class CodeInjector implements ICodeInjector {
       });
       devServer.stderr.on('data', (data) => {
         const text = data.toString();
-        // pnpm/npm echo the script command they are about to run (e.g. "$ vite") to stderr,
-        // and emit empty lines. These are not errors, so don't log them as such.
-        const meaningful = stripAnsiCodes(text)
-          .split('\n')
-          .filter((line: string) => line.trim() && !line.trim().startsWith('$ '));
-        if (meaningful.length === 0) {
+        // empty lines are not errors, so don't log them as such
+        if (!stripAnsiCodes(text).trim()) {
           process.env.HEAVY_DEBUG && console.log(`[AdminForth SPA]:`, text);
           return;
         }

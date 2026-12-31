@@ -26,6 +26,7 @@ import {
   stripReadForbiddenColumns,
   type ColumnAccessContext,
 } from './columnAccess.js';
+import { encodeRecordId } from './recordId.js';
 import { consumeResourceAccessGrant, interpretResource, RESOURCE_ACCESS_GRANT } from './resourceAccess.js';
 import { filtersTools } from './filtersTools.js';
 import { rejectApiRawFilters } from './filterSecurity.js';
@@ -206,7 +207,10 @@ export default class UserScopedResource implements IScopedOperationalResource {
   }
 
   async get(filter: IAdminForthSingleFilter | IAdminForthAndOrFilter | Array<IAdminForthSingleFilter | IAdminForthAndOrFilter>): Promise<any | null> {
-    const accessError = await this.accessError('get');
+    // a show callback may read meta.pk. A caller that does not pass it is checked for the record it is about to get
+    const checkFoundRecord = this.meta.pk === undefined
+      && typeof this.resourceConfig.options.allowedActions.show === 'function';
+    const accessError = checkFoundRecord ? null : await this.accessError('get');
     if (accessError) {
       throw new Error(accessError);
     }
@@ -229,8 +233,16 @@ export default class UserScopedResource implements IScopedOperationalResource {
     const record = await this.data.get(query.filters);
     const records = record ? [record] : [];
 
+    const meta = checkFoundRecord && record
+      ? { ...this.meta, pk: encodeRecordId(this.resourceConfig, record) }
+      : this.meta;
+    const recordAccessError = checkFoundRecord ? await this.accessError('get', meta) : null;
+    if (recordAccessError) {
+      throw new Error(recordAccessError);
+    }
+
     if (record) {
-      await stripReadForbiddenColumns(this.columnCtx(ActionCheckSource.ShowRequest), record);
+      await stripReadForbiddenColumns(this.columnCtx(ActionCheckSource.ShowRequest, meta), record);
     }
     await this.runReadHooks('show', 'afterDatasourceResponse', query, records);
     return record && (records[0] ?? null);
@@ -345,16 +357,17 @@ export default class UserScopedResource implements IScopedOperationalResource {
   }
 
   async create(recordValues: any): Promise<CreateResourceRecordResult & { ok: boolean; createdRecord: any }> {
+    const meta = { ...this.meta, newRecord: recordValues };
     const accessError = consumeResourceAccessGrant(
       this.options[RESOURCE_ACCESS_GRANT], this.adminUser, this.resourceConfig,
       AllowedActionsEnum.create, recordValues,
-    ) ? null : await this.accessError('create');
+    ) ? null : await this.accessError('create', meta);
     if (accessError) {
       return { ok: false, createdRecord: undefined, error: accessError };
     }
 
     const columnError = await recordWriteError(
-      this.columnCtx(ActionCheckSource.CreateRequest),
+      this.columnCtx(ActionCheckSource.CreateRequest, meta),
       recordValues,
       'create',
     );

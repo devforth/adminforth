@@ -31,6 +31,7 @@ process.env.ADMINFORTH_SECRET ??= 'x'.repeat(64);
 
 let listHook: any;
 let createAllowed: any;
+let afterSaveHooks: any[];
 
 // AdminForth allows one instance per process
 delete (globalThis as any).adminforth;
@@ -56,7 +57,10 @@ const app = new AdminForth({
       resourceId: 'items',
       table: 'items',
       dataSource: 'sqlite',
-      hooks: { list: { beforeDatasourceRequest: (input: any) => listHook(input) } },
+      hooks: {
+        list: { beforeDatasourceRequest: (input: any) => listHook(input) },
+        create: { afterSave: [0, 1].map((index) => async () => afterSaveHooks[index] ?? { ok: true }) },
+      },
       columns: [
         { name: 'id', primaryKey: true },
         { name: 'name' },
@@ -65,7 +69,7 @@ const app = new AdminForth({
           name: 'city_id',
           foreignResource: {
             resourceId: 'cities',
-            searchableFields: ['name'],
+            searchableFields: ['id', 'name'],
             hooks: {
               dropdownList: {
                 beforeDatasourceRequest: async ({ query }: any) => {
@@ -102,6 +106,7 @@ function call(endpointPath: string, body: Record<string, unknown>) {
 beforeEach(() => {
   listHook = async () => ({ ok: true });
   createAllowed = true;
+  afterSaveHooks = [];
 });
 
 afterAll(() => {
@@ -115,6 +120,13 @@ it('keeps the OR scope of a dropdown hook when the user searches', async () => {
   expect(await search('Odesa')).toEqual([{ value: 3, label: 'Odesa' }]);
 });
 
+it('searches a dropdown by the columns which can hold the text', async () => {
+  const search = async (text: string) => (await call('/get_resource_foreign_data', { column: 'city_id', limit: 10, offset: 0, search: text })).items;
+
+  expect(await search('3')).toEqual([{ value: 3, label: 'Odesa' }]);
+  expect(await search('ode')).toEqual([{ value: 3, label: 'Odesa' }]);
+});
+
 it('keeps the filter of the request when a list hook adds its own', async () => {
   listHook = async ({ filtersTools }: any) => {
     filtersTools.replaceOrAddTopFilter(Filters.GTE('id', 1));
@@ -124,6 +136,12 @@ it('keeps the filter of the request when a list hook adds its own', async () => 
   const { data } = await call('/get_resource_data', { source: 'list', limit: 10, offset: 0, sort: [], filters: { field: 'name', operator: 'eq', value: 'two' } });
 
   expect(data.map((item: any) => item.name)).toEqual(['two']);
+});
+
+it('answers a list filter which the column can not hold with a readable error', async () => {
+  const response = await call('/get_resource_data', { source: 'list', limit: 10, offset: 0, sort: [], filters: [{ field: 'id', operator: 'gte', value: 'abc' }] });
+
+  expect(response.error).toMatch(/Value is not an integer. Field id /);
 });
 
 it('runs no action on a record outside of a scope which replaces the filter of the key column', async () => {
@@ -148,4 +166,12 @@ it('creates records without a value of a unique column and gets their ids from t
   expect(await create({ id: null, name: 'three' })).toMatchObject({ ok: true, newRecordId: '3' });
   expect(await create({ name: 'four', code: null })).toMatchObject({ ok: true, newRecordId: '4' });
   expect(await create({ name: 'five', code: 'a' })).toMatchObject({ error: 'Record with code a already exists' });
+});
+
+it('returns the warnings of the afterSave hooks with the created record', async () => {
+  const create = () => call('/create_record', { record: { name: 'warned' }, requiredColumnsToSkip: [] });
+
+  expect((await create()).warnings).toBeUndefined();
+  afterSaveHooks = [{ ok: true, warning: 'first' }, { ok: true, warning: 'second' }];
+  expect(await create()).toMatchObject({ ok: true, newRecordId: expect.any(String), warnings: ['first', 'second'] });
 });

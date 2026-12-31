@@ -8,7 +8,7 @@ describe('ClickhouseConnector primary key', () => {
   ])('is not discovered from a sorting key of %s', async (_, sortingKey) => {
     const connector: any = new ClickhouseConnector();
     const rows = ['user_id', 'order_id', 'title'].map((name) => (
-      { name, type: 'String', is_in_primary_key: Number(sortingKey.includes(name)) }
+      { database: 'shop', table: 'orders', name, type: 'String', is_in_primary_key: Number(sortingKey.includes(name)) }
     ));
     connector.client = { query: async () => ({ json: async () => rows }) };
     const fields = await connector.discoverFields({ table: 'orders', dataSource: 'ch' });

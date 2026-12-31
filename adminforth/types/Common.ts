@@ -423,6 +423,7 @@ export interface AdminForthResourceInputCommon {
 
     /**
      * Table name in database which will be used to fetch data from. Might be case sensitive.
+     * For a table in another PostgreSQL schema or in another MySQL or ClickHouse database add its name: `billing.invoices`.
      */
     table: string,
 

@@ -115,6 +115,26 @@ describe('create-app scaffolds ADMINFORTH_SECRET', () => {
     expect(await read('.env.local')).not.toContain('ADMINFORTH_SECRET');
   });
 
+  it('writes the address of a database server into .env only', async () => {
+    const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'af-create-app-'));
+    tmpDirs.push(cwd);
+    const dbUrl = 'postgresql://user:db-password@db.example.com:5432/dbname';
+    await writeTemplateFiles(createAppDir, cwd, false, true, {
+      ...options, provider: 'postgresql', dbUrl, dbUrlProd: dbUrl, prismaDbUrl: dbUrl, prismaDbUrlProd: dbUrl, sqliteFile: null,
+    });
+    const filesWithPassword = [];
+    for (const file of await fs.readdir(cwd, { recursive: true, withFileTypes: true })) {
+      if (file.isFile() && (await fs.readFile(path.join(file.parentPath, file.name), 'utf-8')).includes('db-password')) {
+        filesWithPassword.push(file.name);
+      }
+    }
+
+    expect(filesWithPassword).toEqual(['.env']);
+    expect(await fs.readFile(path.join(cwd, '.env'), 'utf-8')).toContain(`\nDATABASE_URL='${dbUrl}'\nPRISMA_DATABASE_URL='${dbUrl}'\n`);
+    // SQLite has no password, the team shares the address
+    expect(await read('.env.local')).toMatch(/^DATABASE_URL=sqlite:/m);
+  }, SCAFFOLD_TIMEOUT_MS);
+
   it('ships a committed .env.example so a cloning teammate knows what to create', async () => {
     const example = await read('.env.example');
 

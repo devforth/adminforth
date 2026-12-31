@@ -165,7 +165,14 @@ class AdminForth implements IAdminForth {
     const usedItemIds = new Set(resolvedMenu.map((item) => item.itemId));
 
     const providerContributions = await Promise.all(
-      this.menuContributionProviders.map((provider) => provider({ adminUser, adminforth: this }))
+      this.menuContributionProviders.map(async (provider) => {
+        try {
+          return await provider({ adminUser, adminforth: this });
+        } catch (e) {
+          afLogger.error(`Error in menu contribution provider, its items are skipped: ${e?.stack ?? e}`);
+          return [];
+        }
+      })
     );
     const contributions = [
       ...this.getMenuContributions(),
@@ -528,6 +535,9 @@ class AdminForth implements IAdminForth {
       if (ds.strictFilters && !connector.supportsStrictFilters) {
         throw new Error(`The connector of data source '${ds.id}' does not support strictFilters. Update the connector or remove strictFilters`);
       }
+      if (ds.connectionRecovery !== undefined) {
+        afLogger.warn(`connectionRecovery of data source '${ds.id}' is deprecated and will be removed in AdminForth v5, where the connection always recovers by itself. Remove this option`);
+      }
       connector.strictFilters = ds.strictFilters;
       connector.databaseType ??= dbType;
       this.connectors[ds.id] = connector;
@@ -574,6 +584,11 @@ class AdminForth implements IAdminForth {
       // primary key set in config fully defines it, so discovered primaryKey flags are used only when config sets none
       const configDefinesPrimaryKey = res.columns.some((col) => col.primaryKey);
 
+      const dbType = this.config.dataSources.find((ds) => ds.id === res.dataSource).url.split(':')[0];
+      // MongoDB and Qdrant can hold fields that the config calls virtual
+      const canFilterVirtual = listify(res.hooks?.list?.beforeDatasourceRequest as any).length
+        || /^(mongodb|qdrant)$/.test(dbType) || !this.connectorClasses[dbType]; // an own connector may know how to filter by it
+
       res.columns.forEach((col, i) => {
         if (!fieldTypes[col.name] && !col.virtual) {
           const similar = suggestIfTypo(Object.keys(fieldTypes), col.name);
@@ -586,6 +601,10 @@ class AdminForth implements IAdminForth {
           ...col,
           _notNull: fieldTypes[col.name]?.required,
         };
+        // SQL can not filter by a virtual column, only a list hook can replace such a filter
+        if (col.virtual && col.showIn && !canFilterVirtual && !col.components?.filter && !fieldTypes[col.name]) {
+          res.columns[i].showIn = { ...col.showIn, filter: false }; // columns can share one showIn object
+        }
       });
 
       // check if primaryKey column is present
@@ -852,6 +871,7 @@ class AdminForth implements IAdminForth {
       : createdRecord[resource.columns.find((col) => col.primaryKey).name];
 
     // execute hook if needed
+    const warnings: string[] = [];
     for (const hook of listify(resource.hooks?.create?.afterSave)) {
       afLogger.trace(`🪲 Hook afterSave ${hook}`);
       const resp = await hook({ 
@@ -868,9 +888,12 @@ class AdminForth implements IAdminForth {
       if (hookRespError) {
         return hookRespError;
       }
+      if (resp.warning) {
+        warnings.push(resp.warning);
+      }
     }
 
-    return { error, createdRecord };
+    return { error, createdRecord, ...(warnings.length && { warnings }) };
   }
 
   /**

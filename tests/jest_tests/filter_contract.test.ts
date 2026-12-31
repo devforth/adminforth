@@ -93,6 +93,22 @@ it('gives the rows of strictFilters on SQLite', async () => {
   expect(await runFilterContract(connector)).toEqual([]);
 });
 
+it('finds a text with quotes, backslashes and line breaks in a list which is kept as JSON', async () => {
+  const connector = new SqliteConnector();
+  connector.db.exec('CREATE TABLE lists (id INTEGER PRIMARY KEY, tags TEXT)');
+  const texts = ['say "hi"', 'C:\\new', 'two\nlines', 'a\tb'];
+  const lists = { resourceId: 'lists', table: 'lists', dataSourceColumns: [columns[0], tags], columns: [columns[0], tags] } as any;
+  for (const [index, text] of texts.entries()) {
+    await connector.createRecord({ resource: lists, record: { id: index, tags: ['first', text] }, adminUser: null });
+  }
+  for (const [index, text] of texts.entries()) {
+    for (const filter of [Filters.LIKE('tags', text), Filters.ILIKE('tags', text.slice(1).toUpperCase())]) {
+      const { data } = await connector.getData({ resource: lists, limit: 10, offset: 0, sort: [], getTotals: true, filters: Filters.AND(filter) as any });
+      expect(data.map(({ id }) => id)).toEqual([index]);
+    }
+  }
+});
+
 describe('compileSqlFilter', () => {
   const raw = { insecureRawSQL: 'a = 1 OR b = 2' };
 
@@ -175,6 +191,9 @@ describe('warnings without strictFilters', () => {
     ['raw SQL with or in its own brackets', 'postgres', Filters.AND(Filters.EQ('id', 1), { insecureRawSQL: '(a = 1 OR (b = 2 OR lower(c) = 3))' })],
     ['raw SQL which is not a string', 'postgres', Filters.AND(Filters.EQ('id', 1), { insecureRawSQL: 1 } as any)],
     ['a virtual column', 'postgres', Filters.EQ('computed', null)],
+    ['eq with a whole list', 'postgres', Filters.EQ('labels', ['a'])],
+    ['eq with one item of a list on MongoDB', 'mongodb', Filters.EQ('labels', 'a')],
+    ['eq with one item of a list on SQLite', 'sqlite', Filters.EQ('labels', 'a')],
     ['other filters', 'sqlite', Filters.OR(Filters.EQ('name', 'a'), Filters.IN('name', ['a']), Filters.ILIKE('name', 'a'), Filters.NEQ('name', null))],
   ])('is empty for %s', (_, databaseType, filter) => {
     expect(warningsOf(databaseType, 'quiet', filter)).toEqual([]);
@@ -199,6 +218,8 @@ describe('warnings without strictFilters', () => {
     ['nin null', 'postgres', Filters.NOT_IN('name', ['a', '']), 'in the list of NOT_IN are an error'],
     ['like with letters on SQLite', 'sqlite', Filters.LIKE('name', 'a'), 'Use Filters.ILIKE'],
     ['list in', 'postgres', Filters.IN('tags', ['a']), 'compare whole items of a list'],
+    ['eq with one item of a list', 'postgres', Filters.EQ('labels', 'a'), 'EQ and NE compare the whole list'],
+    ['ne with one item of a list on DuckDB', 'duckdb', Filters.NEQ('labels', 'a'), 'EQ and NE compare the whole list'],
     ['rightField ne', 'sqlite', { field: 'id', operator: AdminForthFilterOperators.NE, rightField: 'name' }, 'in only one of the columns'],
     ['rightField eq on MongoDB', 'mongodb', { field: 'id', operator: AdminForthFilterOperators.EQ, rightField: 'name' }, 'in both columns'],
     ['empty or', 'postgres', Filters.OR(), 'an empty OR group finds nothing'],
@@ -223,6 +244,26 @@ describe('validateAndNormalizeFilters', () => {
     expect(normalize(old, Filters.IN('id', [])).ok).toBe(false);
     expect(normalized(old, Filters.NOT_IN('name', ['a', null])).value).toEqual(['a', null]);
     expect(normalized(old, { insecureRawSQL: 'a OR b' })).toEqual({ insecureRawSQL: 'a OR b' });
+  });
+
+  it.each([
+    ['sqlite', ['"a\\"b"']],
+    ['postgres', ['"a\\"b"', '"a\\\\"b"']],
+    ['mysql', ['"a\\"b"', '"a\\\\"b"']],
+    ['clickhouse', ['"a\\"b"', '"a\\\\"b"']],
+    ['mongodb', ['"a\\"b"']],
+  ])('searches a list for a text with a quote on %s', (databaseType, values) => {
+    const connector = Object.assign(new Connector(), { databaseType });
+    const likes = values.map((value) => Filters.LIKE('tags', value));
+    expect(normalized(connector, Filters.LIKE('tags', 'a"b'))).toEqual(likes.length > 1 ? Filters.OR(...likes) : likes[0]);
+    expect(normalized(connector, Filters.IN('tags', ['a"b']))).toEqual(Filters.OR(...likes));
+    expect(normalized(connector, Filters.LIKE('name', 'a"b')).value).toBe('a"b');
+  });
+
+  it.each([['mysql', ['a"b', 'a\\\\"b']], ['duckdb', ['a"b', 'a\\"b']], ['mongodb', ['a"b']]])('searches a list for a text with a quote on %s, whose connector keeps the text as typed', (databaseType, values) => {
+    const connector = Object.assign(new Connector(), { databaseType, setFieldValue: (_field: any, text: any) => text });
+    const likes = values.map((value) => Filters.LIKE('tags', value));
+    expect(normalized(connector, Filters.LIKE('tags', 'a"b'))).toEqual(likes.length > 1 ? Filters.OR(...likes) : likes[0]);
   });
 
   it('passes list items, empty lists and null in an in list with strictFilters', () => {

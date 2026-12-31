@@ -135,6 +135,6 @@ it('a 401 the session survived is still reported as a failed call', async () => 
 
   // no redirect is coming in that case, so silence would leave the panel mysteriously empty
   expect(branch).toMatch(/!await handleNotAuthorized\(\)/);
-  expect(branch).toMatch(/adminforth\.alert/);
+  expect(branch).toMatch(/alertRequestFailed/);
   expect(branch).toMatch(/silentError/);
 });

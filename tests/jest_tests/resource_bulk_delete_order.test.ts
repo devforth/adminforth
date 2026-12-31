@@ -6,6 +6,7 @@ import { cascadeChildrenDelete } from '../../adminforth/modules/utils.js';
 
 function setup(parentBeforeSave: (params: any) => Promise<{ ok: boolean; error?: string }>) {
   const events: string[] = [];
+  const deletedIds = new Set<string>();
   let scopedDeleteCalls = 0;
   const parent = {
     resourceId: 'parents',
@@ -54,9 +55,10 @@ function setup(parentBeforeSave: (params: any) => Promise<{ ok: boolean; error?:
   admin.warnedDeprecatedResourceMutations = new Set();
   const connector = {
     validateAndNormalizeInputFilters: (filters: any) => filters,
-    getRecordByPrimaryKey: async (resource: any) => resource.resourceId === 'parents'
-      ? { id: 'p1' }
-      : { id: 'c1', parent_id: 'p1' },
+    getRecordByPrimaryKey: async (resource: any, recordId: string) => {
+      if (deletedIds.has(recordId)) return null;
+      return resource.resourceId === 'parents' ? { id: 'p1' } : { id: 'c1', parent_id: 'p1' };
+    },
     getData: async ({ resource }: any) => {
       if (resource.resourceId === 'children') {
         events.push('child-list');
@@ -64,7 +66,8 @@ function setup(parentBeforeSave: (params: any) => Promise<{ ok: boolean; error?:
       }
       return { data: [{ id: 'p1' }], total: 1 };
     },
-    deleteRecord: async ({ resource }: any) => {
+    deleteRecord: async ({ resource, recordId }: any) => {
+      deletedIds.add(recordId);
       events.push(resource.resourceId === 'parents' ? 'parent-delete' : 'child-delete');
       return true;
     },
@@ -165,6 +168,16 @@ describe('default bulk delete', () => {
       error: 'Deleted 1 of 4. Errors: paid; locked',
     });
     expect(events.filter((event) => event === 'parent-delete')).toHaveLength(1);
+  });
+
+  it('counts records whose afterSave hook failed and shows at most three reasons', async () => {
+    const { parent, deleteChecked } = setup(async () => ({ ok: true }));
+    parent.hooks.delete.afterSave = [async ({ recordId }: any) => { throw `no mail for ${recordId}`; }];
+
+    await expect(deleteChecked(undefined, ['p1', 'p2', 'p3', 'p4', 'p5'])).resolves.toEqual({
+      ok: false,
+      error: 'Deleted 5 of 5. Errors: no mail for p1; no mail for p2; no mail for p3; and 2 more',
+    });
   });
 
   it('passes bulk request context to the row-scope hook using a list-shaped body', async () => {

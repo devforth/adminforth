@@ -103,10 +103,11 @@ describe('createRecord', () => {
       { id: 'a', 'unit price': null, until: null },
       { id: 'a', until: null },
     ]);
+    expect((await create({ day: null }, refusal, ['day'])).inserts).toEqual([{ day: null }, {}]);
   });
 
   it.each(Object.entries(refusals))('%s: the error stays when the column has no default or is a primary key', async (_db, refusal) => {
     expect((await create({ id: 'a', title: null }, refusal, ['title'])).result).toEqual(refusal('title'));
-    expect((await create({ id: null, day: '2026-12-24' }, refusal, ['id'])).result).toEqual(refusal('id'));
+    expect((await create({ id: null, day: '2026-12-24' }, refusal, ['id'])).result).toEqual({ ok: false, error: "Column 'id' is required" });
   });
 });

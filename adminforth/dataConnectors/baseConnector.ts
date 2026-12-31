@@ -9,12 +9,12 @@ import {
 import type { AdminUser } from "../types/Common.js"
 
 import { suggestIfTypo } from "../modules/utils.js";
-import { decodeRecordId, encodeRecordId, isCompositePrimaryKey, primaryKeyColumnNames, primaryKeyColumns } from "../modules/recordId.js";
+import { decodeRecordId, encodeRecordId, isCompositePrimaryKey, isReadableRecordId, primaryKeyColumnNames, primaryKeyColumns } from "../modules/recordId.js";
 import { AdminForthDataTypes, AdminForthFilterOperators, AdminForthSortDirections } from "../types/Common.js";
 import { randomUUID } from "crypto";
 import dayjs from "dayjs";
 import { afLogger } from '../modules/logger.js';
-import { compileSqlFilter, walkFilter, warnAboutStrictFilters } from './filters.js';
+import { compileSqlFilter, listLikeTexts, walkFilter, warnAboutStrictFilters } from './filters.js';
 
 const INTEGER_STRING_RE = /^-?\d+$/;
 // MySQL, then SQLite and DuckDB; Postgres names the column in a field of the error
@@ -269,12 +269,13 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
         // in case column isArray and enumerator/foreign resource - IN filter must be transformed into OR filter
         if (!this.strictFilters && normalizedSingleFilter.field && normalizedSingleFilter.operator == AdminForthFilterOperators.IN) {
           const column = resource.dataSourceColumns.find((col) => col.name == normalizedSingleFilter.field);
-          if (column.isArray?.enabled && (column.enum || column.foreignResource)) {
+          if (column?.isArray?.enabled && (column.enum || column.foreignResource)) {
             normalizedFilter = {
               operator: AdminForthFilterOperators.OR,
-              subFilters: normalizedSingleFilter.value.map((v: any) => {
-                return { field: column.name, operator: AdminForthFilterOperators.LIKE, value: v };
-              }),
+              subFilters: normalizedSingleFilter.value.flatMap((v: any, i: number) =>
+                listLikeTexts(column, (filter as IAdminForthSingleFilter).value[i], v, this.databaseType)
+                  .map((value) => ({ field: column.name, operator: AdminForthFilterOperators.LIKE, value }))
+              ),
             };
           }
         }
@@ -393,6 +394,13 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
         normalizedFilter.value = this.strictFilters
           ? this.strictFilterValue(fieldObj, normalizedFilter.operator, normalizedFilter.value)
           : this.validateAndSetFieldValue(fieldObj, normalizedFilter.value);
+        if (!this.strictFilters && [AdminForthFilterOperators.LIKE, AdminForthFilterOperators.ILIKE].includes(normalizedFilter.operator)) {
+          const texts = listLikeTexts(fieldObj, filtersAsSingle.value, normalizedFilter.value, this.databaseType);
+          if (texts.length > 1) {
+            const subFilters = texts.map((value) => ({ ...normalizedFilter, value }));
+            return { ok: true, error: '', normalizedFilters: { operator: AdminForthFilterOperators.OR, subFilters } };
+          }
+        }
       }
 
       return { ok: true, error: '', normalizedFilters: normalizedFilter };
@@ -743,6 +751,17 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
       delete recordWithOriginalValues[pk];
     }
 
+    if (isCompositePrimaryKey(resource)) {
+      // composite key is never auto generated, so all its columns must be filled by caller
+      const missingPks = this.getPrimaryKeys(resource).filter((pk) => recordWithOriginalValues[pk] == null);
+      if (missingPks.length) {
+        throw new Error(
+          `Resource '${resource.resourceId}' has composite primary key (${this.getPrimaryKeys(resource).join(', ')}), ` +
+          `so all primary key columns must have values on record creation, got no value for: ${missingPks.join(', ')}`
+        );
+      }
+    }
+
     let error: string | null = null;
     await Promise.all(
       resource.dataSourceColumns.map(async (col) => {
@@ -769,21 +788,16 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
         // only after the database refuses the null: a trigger of the table may fill it
         const name = e?.column ?? String(e?.message).match(REFUSED_NULL)?.slice(1).find(Boolean);
         const col: any = resource.dataSourceColumns.find((c) => c.name === name);
-        if (!col || col.primaryKey || col.default == null || recordWithOriginalValues[name] !== null || Object.keys(recordWithOriginalValues).length < 2) {
+        if (col?.primaryKey && recordWithOriginalValues[name] == null) {
+          return { error: `Column '${name}' is required`, ok: false };
+        }
+        if (!col || col.primaryKey || col.default == null || recordWithOriginalValues[name] !== null) {
           throw e;
         }
         delete recordWithOriginalValues[name]; // the database default applies
       }
     }
     if (isCompositePrimaryKey(resource)) {
-      // composite key is never auto generated, so all its columns must be filled by caller
-      const missingPks = this.getPrimaryKeys(resource).filter((pk) => recordWithOriginalValues[pk] === undefined);
-      if (missingPks.length) {
-        throw new Error(
-          `Resource '${resource.resourceId}' has composite primary key (${this.getPrimaryKeys(resource).join(', ')}), ` +
-          `so all primary key columns must have values on record creation, got no value for: ${missingPks.join(', ')}`
-        );
-      }
       pkValue = encodeRecordId(resource, recordWithOriginalValues);
     } else if (filledRecord[pk] !== undefined && recordWithOriginalValues[pk] !== undefined) {
       // some data sources always return some value for pk, even if it is was not auto generated
@@ -926,7 +940,10 @@ export default class AdminForthBaseConnector implements IAdminForthDataSourceCon
     return result;
   }
 
-  getRecordByPrimaryKey(resource: AdminForthResource, recordId: string): Promise<any> {
+  async getRecordByPrimaryKey(resource: AdminForthResource, recordId: string): Promise<any> {
+    if (!isReadableRecordId(resource, recordId)) {
+      return null;
+    }
     return this.getRecordByPrimaryKeyWithOriginalTypes(resource, recordId).then((record) => {
         const newRecord = {};
         if (!record) {

@@ -22,7 +22,7 @@ import {
 } from "../types/Back.js";
 import type { AnySchemaObject } from 'ajv';
 
-import { encodeRecordId, isCompositePrimaryKey, primaryKeyColumnNames } from './recordId.js';
+import { encodeRecordId, isCompositePrimaryKey, isReadableRecordId, primaryKeyColumnNames } from './recordId.js';
 import { afLogger } from "./logger.js";
 
 import { ADMINFORTH_VERSION, listify, md5hash, getLoginPromptHTML, hookResponseError, parseLooseJson, RateLimiter, checkShowIf } from './utils.js';
@@ -41,15 +41,40 @@ import { isEmptyColumnValue, runColumnValidators } from './columnValueValidator.
 import { rejectApiRawFilters } from './filterSecurity.js';
 export { rejectApiRawFilters } from './filterSecurity.js';
 import {
+  collectFilterFields,
   filterColumnsReadableError,
   isBackendOnly,
   isShown,
+  recordWriteError,
   sortColumnsReadableError,
   stripReadForbiddenColumns,
 } from './columnAccess.js';
 import { authorizeResourceOperation, interpretResource, RESOURCE_ACCESS_GRANT } from './resourceAccess.js';
 import { getRequestContext } from './requestContext.js';
 import { hookFilters } from './userScopedResource.js';
+
+const PAGE_REQUEST_SOURCE: Record<string, ActionCheckSource> = {
+  list: ActionCheckSource.ListRequest,
+  filter: ActionCheckSource.ListRequest,
+  show: ActionCheckSource.ShowRequest,
+  edit: ActionCheckSource.EditRequest,
+  create: ActionCheckSource.CreateRequest,
+};
+
+/** The work of the action is done here, so an answer in another form must not end as a server error. */
+function normalizeActionResponse(actionResponse: any, actionId: string): Record<string, any> {
+  if (typeof actionResponse?.ok !== 'boolean' && !actionResponse?.error && !actionResponse?.redirectUrl) {
+    afLogger.warn(`Action "${actionId}" must return { ok: boolean, error?: string }`);
+  }
+  const result = actionResponse instanceof Error ? { error: actionResponse }
+    : actionResponse && typeof actionResponse === 'object' ? actionResponse
+      : { ok: actionResponse !== false };
+  if (result.ok === undefined ? !result.error : result.ok) {
+    return { ...result, ok: true };
+  }
+  const error = result.error || result.message || 'Action failed';
+  return { ...result, ok: false, error: typeof error === 'string' ? error : String(error.message || 'Action failed') };
+}
 
 function stripResourceColumnFrontendMeta(column: Record<string, any>) {
   const { default: _default, _baseTypeDebug, ...sanitizedColumn } = column;
@@ -98,6 +123,9 @@ const errorResponseSchema: AnySchemaObject = {
   },
   additionalProperties: true,
 };
+
+// a filter value which the column can not hold: the Postgres codes, then the texts of core, DuckDB and ClickHouse
+const FILTER_VALUE_ERROR = /^(22003|22007|22008|22009|22P02) |^undefined Value is not |Conversion Error: |bigint out of |cannot be parsed as /;
 
 // Taken and returned only as a string: a JSON number loses digits past 2^53, so a long id would point to another record.
 const recordIdentifierSchema: AnySchemaObject = {
@@ -697,15 +725,26 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
    * so a custom action can't reach a record hidden from the user.
    */
   private async canListRecords(adminUser: AdminUser, resource: AdminForthResource, recordIds: any[], extra: HttpExtra): Promise<boolean> {
+    if (!recordIds.every((recordId) => isReadableRecordId(resource, recordId))) {
+      return false;
+    }
     const connector = this.adminforth.connectors[resource.dataSource];
-    const count = await this.adminforth
+    const records = this.adminforth
       .resource(resource.resourceId)
-      .asUser(adminUser, { meta: { requestBody: extra.body }, extra })
-      .count(isCompositePrimaryKey(resource)
-        ? Filters.OR(recordIds.map((recordId) => Filters.AND(connector.getPrimaryKeyFilters(resource, recordId))))
+      .asUser(adminUser, { meta: { requestBody: extra.body }, extra });
+    const ids = [...new Set(recordIds)];
+    // SQLite limits the depth of an expression and the number of parameters; without ids the ACL is still checked once
+    for (let i = 0; i === 0 || i < ids.length; i += 500) {
+      const chunk = ids.slice(i, i + 500);
+      const count = await records.count(isCompositePrimaryKey(resource)
+        ? Filters.OR(chunk.map((recordId) => Filters.AND(connector.getPrimaryKeyFilters(resource, recordId))))
         // inside AND, so a list hook which replaces the top filter of the key column does not remove it
-        : Filters.AND(Filters.IN(primaryKeyColumnNames(resource)[0], recordIds)));
-    return count === new Set(recordIds).size;
+        : Filters.AND(Filters.IN(primaryKeyColumnNames(resource)[0], chunk)));
+      if (count !== chunk.length) {
+        return false;
+      }
+    }
+    return true;
   }
 
   checkAbortSignal(abortSignal: AbortSignal): boolean {
@@ -1157,7 +1196,13 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
           await Promise.all(
             resource.options.actions.map(async (action) => {
               if (typeof action.allowed === 'function') {
-                const res = await action.allowed({ adminUser, standardAllowedActions: allowedActions });
+                let res: boolean | string = false;
+                try {
+                  res = await action.allowed({ adminUser, standardAllowedActions: allowedActions });
+                } catch (e) {
+                  // one broken check refuses its own action, the pages of the resource must still open
+                  afLogger.error(`Error in allowed() of action "${action.name}" in resource "${resource.resourceId}", the action is not allowed: ${e?.stack ?? e}`);
+                }
                 allowedCustomActions.push({ ...action, allowed: !!res && typeof res !== 'string' });
               } else {
                 allowedCustomActions.push({ ...action, allowed: action.allowed !== false });
@@ -1246,6 +1291,12 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
                           } else {
                             showIn[key] = value;
                           }
+                          // such a page has no value to show or can not save it, only a custom component may still have a use for the column
+                          if (showIn[key] && !inCol.components?.[key] && !inCol.components?.[`${key}Row`]) {
+                            const ctx = { adminUser, resource, meta: { requestBody: body }, source: PAGE_REQUEST_SOURCE[key], adminforth: this.adminforth };
+                            // a rule which needs the record can not be answered yet
+                            showIn[key] = !await isBackendOnly(inCol, ctx).catch(() => false);
+                          }
                         })
                     );
                     // TODO: better to move all coroutines to translationRoutines
@@ -1277,6 +1328,10 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
                     }
                     if (inCol.suggestOnCreate && typeof inCol.suggestOnCreate === 'function') {
                       col.suggestOnCreate = await inCol.suggestOnCreate({ adminUser });
+                    }
+                    const createCtx = { adminUser, resource, meta: { requestBody: body }, source: ActionCheckSource.CreateRequest, adminforth: this.adminforth };
+                    if (col.suggestOnCreate !== undefined && await recordWriteError(createCtx, { [col.name]: null }, 'create').catch(() => null)) {
+                      delete col.suggestOnCreate; // the create form sends every suggestion, a refused one would block it
                     }
 
                     return {
@@ -1534,7 +1589,21 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
           sort: sortFiltered,
           getTotals: source === 'list',
           columns: selectedDataSourceColumns,
+        }).catch((e) => {
+          if (source === 'list' && FILTER_VALUE_ERROR.test(`${e.code} ${e.message}`)) {
+            return { error: e.message.split('\n')[0] as string };
+          }
+          const filterFields = collectFilterFields(filters);
+          const virtualColumn = resource.columns.find((col) => col.virtual && filterFields.has(col.name));
+          if (source === 'list' && virtualColumn) {
+            afLogger.error(`Filter by the virtual column ${virtualColumn.name} failed: ${e.message}`);
+            return { error: `Filter: column "${virtualColumn.name}" is virtual, so the database can not filter by it. Replace this filter in hooks.list.beforeDatasourceRequest or set showIn.filter to false.` };
+          }
+          throw e;
         });
+        if ('error' in data) {
+          return data;
+        }
 
         if (shouldAddListHelpers && isCompositePrimaryKey(resource)) {
           // single primary key rows keep exactly the shape they had before, frontend derives id itself
@@ -1711,6 +1780,15 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
           }
         }
 
+        if (source === 'list') {
+          if (isCompositePrimaryKey(resource)) {
+            (data as any).recordIds = data.data.map((item) => item._primaryKeyValue ?? encodeRecordId(resource, item));
+          } else {
+            const pkField = resource.columns.find((col) => col.primaryKey).name;
+            (data as any).recordIds = data.data.map((item) => item[pkField]?.pk ?? item[pkField]);
+          }
+        }
+
         if (selectedColumnNameSet) {
           for (const item of data.data) {
             for (const key of Object.keys(item)) {
@@ -1718,15 +1796,6 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
                 delete item[key];
               }
             }
-          }
-        }
-
-        if (source === 'list') {
-          if (isCompositePrimaryKey(resource)) {
-            (data as any).recordIds = data.data.map((item) => item._primaryKeyValue ?? encodeRecordId(resource, item));
-          } else {
-            const pkField = resource.columns.find((col) => col.primaryKey).name;
-            (data as any).recordIds = data.data.map((item) => item[pkField]?.pk ?? item[pkField]);
           }
         }
 
@@ -1969,12 +2038,24 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
               const searchOperator = columnConfig.foreignResource.searchIsCaseSensitive 
                 ? AdminForthFilterOperators.LIKE 
                 : AdminForthFilterOperators.ILIKE;
+              const connector = this.adminforth.connectors[targetResource.dataSource] as any;
               const availableSearchFields = searchableFields.filter((fieldName) => {
-                const fieldExists = targetResource.columns.some(col => col.name === fieldName);
-                if (!fieldExists) {
+                const column = targetResource.columns.find(col => col.name === fieldName);
+                if (!column) {
                   afLogger.trace(`⚠️  Field '${fieldName}' not found in polymorphic target resource '${targetResource.resourceId}', skipping in search filter.`);
+                  return false;
                 }
-                return fieldExists;
+                if (connector.strictFilters) {
+                  // there the search looks at the text of any value
+                  return true;
+                }
+                try {
+                  connector.validateAndSetFieldValue?.(column, search.trim());
+                  return true;
+                } catch {
+                  // the text cannot be a value of this column, like 'suv' for a number, so the column cannot match
+                  return false;
+                }
               });
 
               if (availableSearchFields.length === 0) {
@@ -2198,7 +2279,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
             // Check before revealing existing records or required columns. The scoped write
             // consumes this one-use grant, so the ACL callback is not invoked twice.
             const createAccess = await authorizeResourceOperation(
-              adminUser, resource, { requestBody: body }, ActionCheckSource.CreateRequest,
+              adminUser, resource, { requestBody: body, newRecord: body.record }, ActionCheckSource.CreateRequest,
               AllowedActionsEnum.create, this.adminforth, body.record,
             );
             if (createAccess.error) {
@@ -2210,7 +2291,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
             const ctxCreate = {
               adminUser,
               resource,
-              meta: { requestBody: body },
+              meta: { requestBody: body, newRecord: record },
               source: ActionCheckSource.CreateRequest,
               adminforth: this.adminforth,
             };
@@ -2281,7 +2362,8 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
             return {
               newRecordId,
               redirectToRecordId: newRecordId,
-              ok: true
+              ok: true,
+              warnings: createRecordResponse.warnings,
             }
         }
     });
@@ -2564,6 +2646,9 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
           const redirectUrl = typeof action.url === 'function'
             ? await action.url({ record, recordId, adminUser, resource })
             : action.url;
+          if (redirectUrl == null) {
+            return { error: await tr(`Action "{actionId}" has no url for this record`, 'errors', { actionId: action.name }) };
+          }
           // the record is not returned: it is the raw row, backendOnly columns included
           return {
             actionId,
@@ -2579,9 +2664,8 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
         return {
           actionId,
           resourceId,
-          ...actionResponse,
+          ...normalizeActionResponse(actionResponse, action.name),
           recordId: String((actionResponse as any)?.recordId ?? recordId),
-          ...(actionResponse?.ok === false && !actionResponse.error && { error: actionResponse.message || 'Action failed' }),
         }
       }
     });
@@ -2647,9 +2731,8 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
         return {
           actionId,
           resourceId,
-          ...result,
+          ...normalizeActionResponse(result, action.name),
           recordIds: ((result as any)?.recordIds ?? recordIds).map(String),
-          ...(result?.ok === false && !result.error && { error: (result as any).message || 'Action failed' }),
         };
       }
     });

@@ -84,6 +84,20 @@ export function walkFilter<R>(filter: FilterNode, resource: AdminForthResource, 
   return handlers[operator as 'and' | 'or'](subFilters.map((child) => walkFilter(child, resource, handlers)));
 }
 
+// a list in an array type of Postgres, DuckDB or ClickHouse has its items as they are, other lists are kept as one JSON text
+const isJsonList = (column: any) => column.isArray?.enabled && !column._isPgArray && column._underlineType !== 'array' && !column._underlineType?.startsWith('Array(');
+const insideJson = (text: string) => JSON.stringify(text).slice(1, -1);
+
+/** Without `strictFilters`: the texts for LIKE on a list column, as typed and as stored inside JSON. `normalized` is what the connector made of the typed text. */
+export function listLikeTexts(column: AdminForthResourceColumn, typed: any, normalized: any, databaseType?: string): any[] {
+  const backslashEscapes = ['mysql', 'postgres', 'postgresql', 'clickhouse'].includes(databaseType);
+  if (typeof typed !== 'string' || typeof normalized !== 'string' || !isJsonList(column) || !(backslashEscapes || databaseType === 'duckdb')) {
+    return [normalized];
+  }
+  const text = normalized === typed ? insideJson(typed) : normalized;
+  return [...new Set([normalized, backslashEscapes ? text.replace(/\\/g, '\\\\') : text])];
+}
+
 /** What differs between SQL databases in {@link compileSqlFilter}. `field` is a quoted name or an expression with it. */
 export interface SqlDialect {
   /** `?`, `$1` or a typed one. `role` is what gets bound: a value of the column, a text for `like` and `ilike` or what `containsAny` binds. */
@@ -117,13 +131,16 @@ export function compileSqlFilter(filter: FilterNode, resource: AdminForthResourc
   const list = (column: AdminForthResourceColumn, values: any[]) => `(${values.map((value) => bind(value, column, 'value')).join(', ')})`;
   const containsAny = (column: AdminForthResourceColumn, items: any[]) =>
     dialect.containsAny(quote(column), items, column, (value) => bind(value, column, 'items'));
-  const like = (operator: 'like' | 'ilike') => (column: AdminForthResourceColumn, value: any) =>
-    dialect[operator](
+  const like = (operator: 'like' | 'ilike') => (column: AdminForthResourceColumn, value: any) => {
+    const texts = new Set([String(value), ...(isJsonList(column) ? [insideJson(String(value))] : [])]);
+    const conditions = [...texts].map((text) => dialect[operator](
       quote(column),
-      () => bind(`%${String(value).replace(/[\\%_]/g, '\\$&')}%`, column, 'text'),
-      () => bind(String(value), column, 'text'),
+      () => bind(`%${text.replace(/[\\%_]/g, '\\$&')}%`, column, 'text'),
+      () => bind(text, column, 'text'),
       column,
-    );
+    ));
+    return conditions.length > 1 ? `(${conditions.join(' OR ')})` : conditions[0];
+  };
 
   const sql = walkFilter<string>(filter, resource, {
     and: (children) => children.length ? `(${children.join(' AND ')})` : '1=1',
@@ -198,8 +215,8 @@ export function warnAboutStrictFilters(group: IAdminForthAndOrFilter, normalized
       return;
     }
     const isList = column.isArray?.enabled;
-    // an empty string is null for most column types after the normalization
-    const value = !isList ? (normalized[index] as IAdminForthSingleFilter).value : rawValue === '' ? null : rawValue;
+    // an empty string is null for most column types after the normalization, a group made of one filter has no value
+    const value = !isList && 'value' in normalized[index] ? normalized[index].value : rawValue === '' ? null : rawValue;
     // the connector saves an empty JSON value as the text null
     const hasNullText = column.type === AdminForthDataTypes.JSON
       && ((databaseType === 'mysql' && column._underlineType !== 'json') || (databaseType === 'clickhouse' && column._underlineType?.includes('String') && !column._underlineType.startsWith('Array(')));
@@ -210,6 +227,9 @@ export function warnAboutStrictFilters(group: IAdminForthAndOrFilter, normalized
     // MongoDB splits only IN on a list with a choice of values into parts of the text
     if (isList && (operator === IN || (operator === NIN && !isMongo)) && (!isMongo || column.enum || column.foreignResource)) {
       warn(`IN and NOT_IN compare whole items of a list, 1 and '1' are different items. For a part of an item use Filters.LIKE together with strictFilters`, field);
+    }
+    if (isList && (operator === EQ || operator === NE) && !hasNull && !Array.isArray(value) && !String(value).startsWith('[') && ['postgres', 'postgresql', 'duckdb'].includes(databaseType)) {
+      warn('EQ and NE compare the whole list. For one item of it use Filters.IN and Filters.NOT_IN together with strictFilters', field);
     }
     if (hasNullText && (operator === IS_EMPTY || operator === IS_NOT_EMPTY || (hasNull && (operator === EQ || operator === NE)))) {
       warn('the text null, which is saved for an empty JSON value, counts as a record without a value', field);

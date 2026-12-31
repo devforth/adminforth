@@ -100,6 +100,19 @@ export function decodeRecordId(resource: AdminForthResource, recordId: any): Rec
   }, {} as Record<string, any>);
 }
 
+/** False for a composite id which can not belong to any record: a wrong number of parts or a broken encoding. */
+export function isReadableRecordId(resource: AdminForthResource, recordId: any): boolean {
+  if (!isCompositePrimaryKey(resource)) {
+    return true;
+  }
+  try {
+    decodeRecordId(resource, recordId);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Returns pkValues argument for connector's updateRecordOriginalValues/deleteRecord.
  *

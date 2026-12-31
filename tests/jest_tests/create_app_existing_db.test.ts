@@ -152,13 +152,16 @@ describe('create-app production database address', () => {
   }, SCAFFOLD_TIMEOUT_MS);
 
   it('leaves the address of a database server to the environment, .env.prod is committed', async () => {
-    const { envProd, dockerRun } = await scaffold(true, postgresOptions);
+    const { envProd, dockerRun, readme } = await scaffold(true, postgresOptions);
 
     expect(envProd).not.toMatch(/^(PRISMA_)?DATABASE_URL=/m);
     expect(envProd).not.toContain('user:password');
     expect(envProd).toContain('PRISMA_DATABASE_URL');
-    expect(dockerRun).toContain('-e DATABASE_URL="$DATABASE_URL"');
-    expect(dockerRun).toContain('-e PRISMA_DATABASE_URL="$PRISMA_DATABASE_URL"');
+    expect(dockerRun).toContain('-e DATABASE_URL="$PROD_DATABASE_URL"');
+    expect(dockerRun).toContain('-e PRISMA_DATABASE_URL="$PROD_DATABASE_URL"');
+    // DATABASE_URL in the terminal would win over .env.local in later local commands
+    expect(readme).toMatch(/^PROD_DATABASE_URL='\.\.\.'$/m);
+    expect(readme).not.toMatch(/^(export )?(PRISMA_)?DATABASE_URL=/m);
     expect(dockerRun).not.toContain('/code/db');
   }, SCAFFOLD_TIMEOUT_MS);
 
@@ -166,7 +169,7 @@ describe('create-app production database address', () => {
     const { envProd, dockerRun } = await scaffold(false, mongoOptions);
 
     expect(envProd).not.toMatch(/^DATABASE_URL=/m);
-    expect(dockerRun).toContain('-e DATABASE_URL="$DATABASE_URL"');
+    expect(dockerRun).toContain('-e DATABASE_URL="$PROD_DATABASE_URL"');
     expect(envProd + dockerRun).not.toContain('PRISMA_DATABASE_URL');
   }, SCAFFOLD_TIMEOUT_MS);
 });

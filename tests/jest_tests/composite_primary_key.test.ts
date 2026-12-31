@@ -1,7 +1,10 @@
+import { jest } from '@jest/globals';
+import AdminForthBaseConnector from '../../adminforth/dataConnectors/baseConnector';
 import {
   COMPOSITE_RECORD_ID_SEPARATOR,
   compositePkValues,
   decodeRecordId,
+  isReadableRecordId,
   encodeRecordId,
   isCompositePrimaryKey,
   primaryKeyColumnNames,
@@ -79,6 +82,14 @@ describe('record id codec', () => {
     expect(() => decodeRecordId(triplePkResource, 'acme~USDT')).toThrow(/expected 3 parts/);
   });
 
+  it('tells an id which no record can have from a well-formed one', () => {
+    for (const recordId of ['BTC', 'BTC~ERC20~1', '%~1', '', null, undefined]) {
+      expect(isReadableRecordId(compositePkResource, recordId)).toBe(false);
+      expect(isReadableRecordId(singlePkResource, recordId)).toBe(true);
+    }
+    expect(isReadableRecordId(compositePkResource, 'BTC~ERC20')).toBe(true);
+  });
+
   it('throws when primary key column has no value in record', () => {
     expect(() => encodeRecordId(compositePkResource, { assetSymbol: 'BTC' })).toThrow(/networkCode/);
   });
@@ -121,4 +132,18 @@ describe('single primary key path is left untouched (pure extension)', () => {
   it('compositePkValues tolerates connector without composite support', () => {
     expect(compositePkValues({} as any, compositePkResource, 'BTC~ERC20')).toBeUndefined();
   });
+});
+
+it('refuses to create a record without a part of its composite key before anything is saved', async () => {
+  const insert = jest.fn();
+  class TestConnector extends AdminForthBaseConnector {
+    createRecordOriginalValues = insert as any;
+    setFieldValue(_field: any, value: any) { return value; }
+  }
+  const resource = { ...compositePkResource, dataSourceColumns: compositePkResource.columns };
+
+  await expect(new TestConnector().createRecord({ resource, record: { assetSymbol: 'BTC' }, adminUser: null }))
+    .rejects.toThrow(/got no value for: networkCode/);
+
+  expect(insert).not.toHaveBeenCalled();
 });

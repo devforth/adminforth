@@ -83,3 +83,15 @@ describe('/get_menu_badges', () => {
     expect(badges).not.toHaveProperty('wrong');
   });
 });
+
+describe('getMenuWithContributions', () => {
+  it('keeps the menu when one provider throws', async () => {
+    app.registerMenuContributionProvider(() => { throw new Error('broken provider'); });
+    app.registerMenuContributionProvider(async () => { throw new Error('broken async provider'); });
+    app.registerMenuContributionProvider(async () => [{ item: { label: 'Extra', itemId: 'extra', path: '/extra' } }]);
+
+    const menu = await app.getMenuWithContributions({ pk: '1', username: 'admin@example.test', dbUser: {} });
+
+    expect(menu.map((item: any) => item.itemId)).toEqual(['shown', 'hidden', 'empty', 'nothing', 'wrong', 'extra']);
+  });
+});

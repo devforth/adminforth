@@ -13,6 +13,8 @@ export default class SocketBroker implements IWebSocketBroker {
   clients = new Map<string, IWebSocketClient>();
   // Map, not a plain object: client topic names like "toString" or "__proto__" must not hit Object.prototype
   topics = new Map<string, IWebSocketClient[]>();
+  // clients of every publish that still waits for its filter, a client that leaves the topic is taken out
+  private waitingPublishes = new Set<{ topic: string, clients: Set<IWebSocketClient> }>();
   adminforth: IAdminForth;
   deadCheckerRunning = false;
 
@@ -73,6 +75,11 @@ export default class SocketBroker implements IWebSocketBroker {
   }
 
   deleteClientFromTopic(client: IWebSocketClient, topic: string) {
+    for (const waiting of this.waitingPublishes) {
+      if (waiting.topic === topic) {
+        waiting.clients.delete(client);
+      }
+    }
     const clients = this.topics.get(topic);
     if (!clients) {
       return;
@@ -225,6 +232,8 @@ export default class SocketBroker implements IWebSocketBroker {
     }
 
     let sent = 0;
+    const waiting = { topic, clients: new Set(clients) };
+    this.waitingPublishes.add(waiting);
     const limit = pLimit(PUBLISH_FILTER_CONCURRENCY);
     await Promise.all(
       clients.map((client) => limit(async () => {
@@ -240,6 +249,10 @@ export default class SocketBroker implements IWebSocketBroker {
           }
           clientMessage = JSON.stringify({ type: 'message', topic, data: clientData });
         }
+        // it may be subscribed again and have loaded newer data since then
+        if (!waiting.clients.has(client)) {
+          return;
+        }
         afLogger.trace(`Sending data to socket ${topic} ${clientMessage}`);
         client.send(clientMessage);
         sent++;
@@ -247,6 +260,7 @@ export default class SocketBroker implements IWebSocketBroker {
         afLogger.error(`Error in publish to websocket topic ${topic}, client ${client.id} is skipped: ${e}`);
       }))
     );
+    this.waitingPublishes.delete(waiting);
     return sent;
   }
  

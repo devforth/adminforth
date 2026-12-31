@@ -65,6 +65,10 @@ export interface IAdminForthAuthenticatedEndpointHandlerInput extends IAdminFort
 }
 
 export type AgentToolMeta = {
+  /**
+   * @deprecated Will be removed in AdminForth v5. With `@adminforth/mcp` 3.7.1 or newer it changes nothing: the agent
+   * asks for approval before every endpoint without `onlyReadsData: true`. Older versions of the plugin still read it.
+   */
   requiresHumanApproval?: boolean;
   hiddenFromAgents?: boolean;
   onlyReadsData?: boolean;
@@ -501,6 +505,12 @@ export interface IAdminForthDataSourceConnectorBase extends IAdminForthDataSourc
    */
   assertCompositePrimaryKeySupported?(resource: AdminForthResource): void;
 
+  /**
+   * Converts a value to the type of the column, throws when it does not fit.
+   * Optional for the same reason as {@link getPrimaryKeys}.
+   */
+  validateAndSetFieldValue?(field: AdminForthResourceColumn, value: any): any;
+
   getData({ resource, limit, offset, sort, filters, columns }: {
     resource: AdminForthResource,
     limit: number,
@@ -898,6 +908,9 @@ export type CreateResourceRecordResult = {
   /** Created record as returned from the connector. */
   createdRecord?: any;
 
+  /** Warnings of the afterSave hooks, the create page shows them to the user. */
+  warnings?: string[];
+
   /**
    * Optional id of an existing record to redirect to
    * (used when a beforeSave hook aborts creation and supplies redirectToRecordId, allows to implement programmatic creation via API).
@@ -1129,7 +1142,7 @@ export type AfterCreateSaveFunction = (params: {
    * Extra HTTP information.
    */
   extra?: HttpExtra,
-}) => Promise<{ok: boolean, error?: string}>;
+}) => Promise<{ok: boolean, error?: string, warning?: string}>;
 
 /**
  * Modify record to change how data is saved to database.
@@ -1408,6 +1421,8 @@ export type AdminForthDataSource = {
   url: string,
 
   /**
+   * @deprecated Will be removed in AdminForth v5, where the connection always recovers by itself. Remove this option.
+   *
    * Controls how the connector reacts to a dropped database connection.
    * Currently honored by the PostgreSQL connector.
    *

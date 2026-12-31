@@ -122,3 +122,10 @@ it('lists plain ids when the primary key is a foreign key, and keeps an id whose
   expect(res.data[0].related.map((item: any) => String(item.pk))).toEqual(['1', '99']);
   expect(res.data[0].owner_id).toEqual({ pk: 98, label: 98 });
 });
+
+it.each([['numbered', ['title']], ['notes', ['related']]])('lists the ids of %s when the primary key is not in the asked columns', async (resourceId, columns) => {
+  const res = await callEndpoint('/get_resource_data', { source: 'list', resourceId, columns, limit: 1, offset: 0, filters: [], sort: [] });
+
+  expect(res.recordIds.map(String)).toEqual(['1']);
+  expect(Object.keys(res.data[0]).filter((key) => !key.startsWith('_'))).toEqual(columns);
+});

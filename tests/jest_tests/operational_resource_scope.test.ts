@@ -172,6 +172,19 @@ describe('OperationalResource access tiers', () => {
     expect(calls).toMatchObject({ acl: 3, createExecutor: 1, connectorCreate: 0 });
   });
 
+  it('gives the new record to the create check', async () => {
+    const { resource } = setup();
+    const seen: any[] = [];
+    resource.resourceConfig.options.allowedActions.create = ({ meta }) => {
+      seen.push(meta);
+      return meta.newRecord.name === 'John' || 'Only John';
+    };
+
+    expect((await resource.asUser({} as any, { meta: { allowed: true } }).create({ name: 'John' })).ok).toBe(true);
+    expect((await resource.asUser({} as any).create({ name: 'Jane' })).error).toBe('Only John');
+    expect(seen).toEqual([{ allowed: true, newRecord: { name: 'John' } }, { newRecord: { name: 'Jane' } }]);
+  });
+
   it('runs no permission checks, no column checks and no hooks on the bare API', async () => {
     const { calls, resource } = setup();
     const created = await resource.create({ secret: 'value' });
@@ -282,6 +295,22 @@ describe('OperationalResource access tiers', () => {
 
     useHook((response) => { response.push({ id: 'total' }); });
     expect(await scoped.get([{ field: 'id', operator: 'eq', value: 2 }] as any)).toBeNull();
+  });
+
+  it('passes the pk of the found record to a show callback', async () => {
+    const { resource } = setup();
+    const seenPks: any[] = [];
+    resource.resourceConfig.options.allowedActions.show = async ({ meta }) => {
+      seenPks.push(meta.pk);
+      return meta.pk === 1;
+    };
+    const byId = (value: any) => [{ field: 'id', operator: 'eq', value }] as any;
+
+    expect(await resource.asUser({} as any).get(byId(1))).toEqual({ id: 1, name: 'John' });
+    // a missing record gets the same answer as a hidden one
+    await expect(resource.asUser({} as any).get(byId(2))).rejects.toThrow('Action is not allowed');
+    await expect(resource.asUser({} as any, { meta: { pk: 7 } }).get(byId(1))).rejects.toThrow('Action is not allowed');
+    expect(seenPks).toEqual([1, undefined, 7]);
   });
 
   it('normalizes scoped hook filters to arrays for list, aggregate, and count', async () => {

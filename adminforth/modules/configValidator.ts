@@ -56,13 +56,8 @@ export default class ConfigValidator implements IConfigValidator {
         throw new Error(`tableRowReplace injection supports only one element, but received ${obj[key].length}.`);
       }
     }
-    if (!Array.isArray(obj[key])) {
-      // not array
-      obj[key] = [obj[key]];
-    }
-    obj[key].forEach((target, i) => {
-      obj[key][i] = this.validateComponent(target, errors);
-    });
+    const injections = Array.isArray(obj[key]) ? obj[key] : [obj[key]];
+    obj[key] = injections.map((target) => this.validateComponent(target, errors));
   }
 
   validateAndListifyInjectionNew(obj: Record<string, any>, key: string, errors: Array<string>): Array<AdminForthComponentDeclarationFull> {
@@ -285,18 +280,26 @@ export default class ConfigValidator implements IConfigValidator {
                   extra,
                 })
                 .delete(recordId);
-              if (!deleted) {
-                throw new Error(`Record with ${recordId} not found`);
+              if (deleted) {
+                deletedCount++;
+              } else {
+                errors.add(`Record with ${recordId} not found`);
               }
-              deletedCount++;
             } catch (e) {
-              errors.add((e as Error).message);
+              errors.add((e as Error)?.message || String(e));
+              // an afterSave hook fails when the record is already deleted
+              const isGone = await this.adminforth.connectors[res.dataSource]
+                .getRecordByPrimaryKey(res as AdminForthResource, recordId)
+                .then((record) => !record, () => false);
+              if (isGone) {
+                deletedCount++;
+              }
             }
           })
         );
 
         if (errors.size) {
-          const error = [...errors].join('; ');
+          const error = [...errors].slice(0, 3).join('; ') + (errors.size > 3 ? `; and ${errors.size - 3} more` : '');
           return { ok: false, error: selectedIds.length > 1 ? `Deleted ${deletedCount} of ${selectedIds.length}. Errors: ${error}` : error };
         }
         return { ok: true, successMessage: `${selectedIds.length} item${selectedIds.length > 1 ? 's' : ''} deleted` };
@@ -469,6 +472,7 @@ export default class ConfigValidator implements IConfigValidator {
       res.columns = resInput.columns.map((inCol: AdminForthResourceColumnInput, inColIndex) => {
         const col: Partial<AdminForthResourceColumn> = { 
           ...inCol, showIn: undefined, editingNote: undefined, required: undefined, 
+          components: inCol.components && { ...inCol.components },
         };
 
         col.required = typeof inCol.required === 'boolean' ? { create: inCol.required, edit: inCol.required } : inCol.required;
@@ -496,6 +500,7 @@ export default class ConfigValidator implements IConfigValidator {
             col.filterOptions.multiselect = true;
           }
         } else {
+          col.filterOptions = { ...col.filterOptions };
           if (col.filterOptions.debounceTimeMs !== undefined) {
             if (typeof col.filterOptions.debounceTimeMs !== 'number') {
               errors.push(`Resource "${res.resourceId}" column "${col.name}" filterOptions.debounceTimeMs must be a number`);
@@ -864,6 +869,11 @@ export default class ConfigValidator implements IConfigValidator {
       const options: Partial<AdminForthResource['options']> = {...resInput.options, bulkActions: undefined, allowedActions: undefined};
 
       options.allowedActions = this.validateAndNormalizeAllowedActions(resInput, errors);
+      for (const key of ['fieldGroups', 'createFieldGroups', 'editFieldGroups', 'showFieldGroups'] as const) {
+        if (options[key]) {
+          options[key] = JSON.parse(JSON.stringify(options[key]));
+        }
+      }
 
       if (options.defaultSort) {
         const colName = options.defaultSort.columnName;
@@ -913,6 +923,8 @@ export default class ConfigValidator implements IConfigValidator {
       };
 
       if (options.pageInjections) {
+        // plugins push into these, and one object can be used in several resources
+        options.pageInjections = { ...options.pageInjections };
 
         Object.entries(options.pageInjections).map(([pageKey, value]) => {
           if (!possiblePages.includes(pageKey)) {
@@ -922,6 +934,7 @@ export default class ConfigValidator implements IConfigValidator {
           }
 
           const allowedForThisPage = allowedInjectionsByPage[pageKey];
+          options.pageInjections[pageKey] = { ...value };
 
           Object.entries(value).map(([injection, _target]) => {
             if (allowedForThisPage.includes(injection)) {

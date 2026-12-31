@@ -1,6 +1,7 @@
 import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import ts from 'typescript';
 import CodeInjector from '../../adminforth/modules/codeInjector';
 
 const spaBuildDir = mkdtempSync(path.join(os.tmpdir(), 'af-prepare-sources-'));
@@ -54,4 +55,35 @@ it('uses the label of a menu page as the title of the browser tab', async () => 
   await injector.prepareSources();
   const router = readFileSync(path.join(spaBuildDir, 'spa_tmp', 'src', 'router', 'index.ts'), 'utf-8');
   expect(router).toMatch(/name: '\/sales-2026-q1',[^}]*meta: {"title":"Sales"}/);
+});
+
+it('generates valid code for component files with a dash or a leading digit in the name', async () => {
+  const pages = new CodeInjector({
+    config: {
+      customization: {
+        brandName: 'Test',
+        brandNameSlug: 'test',
+        spaBuildDir,
+        globalInjections: { header: [{ file: '@@/my-header.vue' }] },
+      },
+      auth: {},
+      resources: [],
+    },
+    activatedPlugins: [],
+    menuContributionProviderIcons: [],
+    getMenuWithContributions: async () => [
+      { path: '/home', homepage: true, component: '@@/my-dashboard.vue' },
+      { path: '/same', isStaticRoute: true, component: '@@/my-dashboard.vue' },
+      { path: '/one', isStaticRoute: true, component: '@@/1page.vue' },
+    ],
+  } as any);
+  await pages.prepareSources();
+
+  for (const file of ['main.ts', 'router/index.ts']) {
+    const source = readFileSync(path.join(spaBuildDir, 'spa_tmp', 'src', file), 'utf-8');
+    const { diagnostics } = ts.transpileModule(source, { reportDiagnostics: true });
+    expect(diagnostics.map(({ messageText }) => messageText)).toEqual([]);
+  }
+  expect(readFileSync(path.join(spaBuildDir, 'spa_tmp', 'src', 'main.ts'), 'utf-8'))
+    .toContain("app.component('my-headervue'");
 });

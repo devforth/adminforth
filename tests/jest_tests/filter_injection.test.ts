@@ -131,4 +131,9 @@ describe('filter injection hardening', () => {
       expect(result.ok).toBe(true);
     });
   });
+
+  it.each(['password', 'title'])('keeps an "in" filter by %s, which is no data source column of the resource', (field) => {
+    const filter = { field, operator: 'in', value: ['x'] };
+    expect(connector().validateAndNormalizeFilters([filter], usersResource()).normalizedFilters).toEqual([filter]);
+  });
 });

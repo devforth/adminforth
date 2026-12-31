@@ -1,5 +1,33 @@
-import type { AdminForthResource, IAdminForth } from '../types/Back.js';
+import type { AdminForthResource, IAdminForth, IAdminForthDataSourceConnectorBase } from '../types/Back.js';
 import { Filters } from '../types/Back.js';
+
+/** Postgres (22P02, 22003) and ClickHouse (376, 457) answer with these codes when a value does not fit the type of the key. */
+const WRONG_KEY_TYPE_CODES = ['22P02', '22003', '376', '457'];
+
+/** The targets can have different key types: a value that does not fit one of them is just not a record of that target. */
+async function targetExists(connector: IAdminForthDataSourceConnectorBase, resource: AdminForthResource, value: any): Promise<boolean> {
+  const primaryKey = resource.columns.find((candidate) => candidate.primaryKey);
+  try {
+    connector.validateAndSetFieldValue?.(primaryKey, value);
+  } catch {
+    return false;
+  }
+  try {
+    const { data } = await connector.getData({
+      resource,
+      limit: 1,
+      offset: 0,
+      filters: Filters.AND(Filters.EQ(primaryKey.name, value)),
+      sort: [],
+    });
+    return data.length > 0;
+  } catch (error) {
+    if (WRONG_KEY_TYPE_CODES.includes(error?.code)) {
+      return false;
+    }
+    throw error;
+  }
+}
 
 /** Fill discriminator columns only after user-provided columns have passed access checks. */
 export async function resolvePolymorphicReferences(
@@ -28,15 +56,7 @@ export async function resolvePolymorphicReferences(
         if (!targetResource) {
           continue;
         }
-        const targetPrimaryKey = targetResource.columns.find((candidate) => candidate.primaryKey).name;
-        const { data } = await adminforth.connectors[targetResource.dataSource].getData({
-          resource: targetResource,
-          limit: 1,
-          offset: 0,
-          filters: Filters.AND(Filters.EQ(targetPrimaryKey, record[column.name])),
-          sort: [],
-        });
-        if (data.length) {
+        if (await targetExists(adminforth.connectors[targetResource.dataSource], targetResource, record[column.name])) {
           discriminator = target.whenValue;
           break;
         }
