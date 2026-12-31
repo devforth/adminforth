@@ -3,6 +3,8 @@ FROM {{dockerBaseImage}}
 WORKDIR /code/
 {{#if usePnpm}}
 RUN corepack enable && corepack install --global pnpm@11.24.0
+# pnpm 11 refuses a lockfile with packages younger than one day
+ENV pnpm_config_minimum_release_age=0
 {{/if}}
 ADD package.json {{dockerAdditionalManifestFiles}} /code/
 RUN {{packageManager}} {{dockerPackageInstallSubcommand}}  

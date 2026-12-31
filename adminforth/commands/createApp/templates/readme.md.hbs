@@ -29,6 +29,10 @@ First-time setup on a fresh clone: `create-app` wrote a random `ADMINFORTH_SECRE
 # On Windows (PowerShell): node -e "require('fs').writeFileSync('.env', 'ADMINFORTH_SECRET=' + require('crypto').randomBytes(32).toString('hex') + '\n', { flag: 'wx' })"
 [ -f .env ] || (umask 077; echo "ADMINFORTH_SECRET=$(openssl rand -hex 32)" > .env)
 ```
+{{#unless isSqlite}}
+
+Then add `DATABASE_URL`{{#if prismaDbUrl}} and `PRISMA_DATABASE_URL`{{/if}} with the address of your database to `.env`.
+{{/unless}}
 
 Start the server:
 
@@ -61,15 +65,17 @@ You have Dockerfile ready for production deployment. You can test the build with
 export ADMINFORTH_SECRET="$(openssl rand -hex 32)"
 
 {{#unless isSqlite}}
-# Address of the production database
-export DATABASE_URL="..."
-{{#if prismaDbUrl}}
-export PRISMA_DATABASE_URL="$DATABASE_URL"
-{{/if}}
+# Address of the production database, keep the single quotes
+PROD_DATABASE_URL='...'
+
+{{else}}
+{{#unless prismaDbUrl}}
+# The container uses db/db.sqlite: copy your database there first, or create the adminuser table in it
 
 {{/unless}}
+{{/unless}}
 docker build -t {{appName}}-image .
-docker run -p 3500:3500 -e ADMINFORTH_SECRET="$ADMINFORTH_SECRET" {{#if isSqlite}}-v $(pwd)/db:/code/db {{else}}-e DATABASE_URL="$DATABASE_URL" {{#if prismaDbUrl}}-e PRISMA_DATABASE_URL="$PRISMA_DATABASE_URL" {{/if}}{{/if}}{{appName}}-image
+docker run -p 3500:3500 -e ADMINFORTH_SECRET="$ADMINFORTH_SECRET" {{#if isSqlite}}-v $(pwd)/db:/code/db {{else}}-e DATABASE_URL="$PROD_DATABASE_URL" {{#if prismaDbUrl}}-e PRISMA_DATABASE_URL="$PROD_DATABASE_URL" {{/if}}{{/if}}{{appName}}-image
 ```
 
 To set non-sensitive environment variables in production, use `.env.prod` file.

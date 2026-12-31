@@ -1,14 +1,14 @@
 import { AdminForthResourceInput, AdminForthDataTypes } from "adminforth";
 
 export default {
-  dataSource: "{{dataSource}}",
-  table: "{{table}}",
-  resourceId: "{{resourceId}}",
-  label: "{{label}}",
+  dataSource: {{json dataSource}},
+  table: {{json table}},
+  resourceId: {{json resourceId}},
+  label: {{json label}},
   columns: [
     {{#each columns}}
     {
-      name: "{{this.name}}"{{#if this.type}},
+      name: {{json this.name}}{{#if this.type}},
       type: AdminForthDataTypes.{{this.type}}{{/if}}{{#if this.isPrimaryKey}},
       primaryKey: true{{/if}}{{#if this.isUUID}},
       components: {

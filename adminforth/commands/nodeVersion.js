@@ -1,8 +1,8 @@
-export const SUPPORTED_NODE_VERSIONS = '22.12+, 24, or 26';
+export const SUPPORTED_NODE_VERSIONS = '22.14+, 24, or 26';
 
 export function isNodeVersionSupported(version = process.versions.node) {
   const [major, minor] = version.split('.').map(Number);
-  return (major === 22 && minor >= 12) || major === 24 || major === 26;
+  return (major === 22 && minor >= 14) || major === 24 || major === 26;
 }
 
 export function checkNodeVersion(version = process.versions.node) {

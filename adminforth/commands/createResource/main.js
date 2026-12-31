@@ -42,7 +42,7 @@ export default async function createResource(args) {
     import { admin } from './${instance.file}.js';
     export async function exec() {
       await admin.discoverDatabases();
-      const columns = await admin.getAllColumnsInTable("${table.table}", "${table.db}");
+      const columns = await admin.getAllColumnsInTable(${JSON.stringify(table.table)}, ${JSON.stringify(table.db)});
       return columns;
     }
   `);

@@ -16,9 +16,6 @@ import { promisify } from 'util';
 import { resolveAdminforthVersionRange } from '../cli.js';
 import { checkNodeVersion } from '../nodeVersion.js';
 
-import { URL } from 'url'
-import net from 'net'
-
 const execAsync = promisify(exec);
 
 const SUPPORTED_DB_URL_SCHEMES =['sqlite://', 'postgresql://', 'mongodb://', 'mysql://', 'clickhouse://'];
@@ -304,11 +301,12 @@ export async function promptForMissingOptions(options) {
 }
 
 function parseConnectionString(dbUrl) {
-  const connectionString = new ConnectionString(dbUrl);
-  // the library drops the colon of a Windows drive letter
-  if (/^sqlite:\/\/\/?[a-z]:\//i.test(dbUrl))
-    connectionString.toString = () => dbUrl.replace('sqlite:///', 'sqlite://');
-  return connectionString;
+  if (dbUrl.startsWith('sqlite://')) {
+    // a SQLite address is a file path, the parser below would change C:/ and names with & ' + or a space
+    const file = dbUrl.slice('sqlite://'.length).replace(/^\/(?=[a-z]:\/)/i, '');
+    return { protocol: 'sqlite', host: path.basename(file), toString: () => `sqlite://${file}` };
+  }
+  return new ConnectionString(dbUrl);
 }
 
 function isPrismaMigrationDbUrl(dbUrl) {
@@ -365,44 +363,6 @@ function checkForExistingPackageJson(options) {
       `Directory "${options.appName}" already exists.\n` +
       `Please remove it or use a different name.`
     );
-  }
-}
-
-function checkIfDatabaseLocal(urlString) {
-  if (urlString.startsWith('sqlite')) {
-    return true;
-  }
-  try {
-    const url = new URL(urlString)
-
-    const host = url.hostname
-
-    if (!host) return false
-
-    // localhost
-    if (host === 'localhost') return true
-
-    // loopback ipv4
-    if (host === '127.0.0.1') return true
-
-    // loopback ipv6
-    if (host === '::1') return true
-
-    // private IP ranges
-    if (net.isIP(host)) {
-      if (
-        host.startsWith('10.') ||
-        host.startsWith('192.168.') ||
-        host.match(/^172\.(1[6-9]|2\d|3[0-1])\./)
-      ) {
-        return true
-      }
-    }
-
-
-    return false
-  } catch {
-    return false
   }
 }
 
@@ -496,7 +456,7 @@ export async function writeTemplateFiles(dirname, cwd, useNpm, includePrismaMigr
     {
       src: '.env.local.hbs',
       dest: '.env.local',
-      data: { dbUrl: checkIfDatabaseLocal(dbUrl) ? dbUrl : null, prismaDbUrl: resolvedPrismaDbUrl },
+      data: { dbUrl, prismaDbUrl: resolvedPrismaDbUrl },
     },
     {
       src: '.env.prod.hbs',
@@ -550,14 +510,14 @@ export async function writeTemplateFiles(dirname, cwd, useNpm, includePrismaMigr
       // gitignored: holds the JWT signing key, unique per developer and per deployment
       src: '.env.hbs',
       dest: '.env',
-      data: { adminforthSecret: crypto.randomBytes(32).toString('hex') },
+      data: { adminforthSecret: crypto.randomBytes(32).toString('hex'), dbUrl, prismaDbUrl: resolvedPrismaDbUrl },
       mode: 0o600,
     },
     {
       // committed: tells the next developer which secrets to create locally
       src: '.env.example.hbs',
       dest: '.env.example',
-      data: {},
+      data: { prismaDbUrl: resolvedPrismaDbUrl },
     },
     {
       src: 'adminuser.ts.hbs',
@@ -647,6 +607,8 @@ export async function writeTemplateFiles(dirname, cwd, useNpm, includePrismaMigr
       const templatePath = path.join(dirname, 'templates', task.src);
       const compiled = renderHBSTemplate(templatePath, {
         ...packageManagerTemplateData,
+        // the address of another database can hold a password, so it goes to .env, which git ignores
+        isSqlite: provider === 'sqlite',
         ...task.data,
       });
       await fs.promises.writeFile(destPath, compiled, task.mode ? { mode: task.mode } : undefined);
@@ -783,6 +745,9 @@ export function prepareWorkflow(options) {
           console.log(generateFinalInstructionsNpm(ctx.skipPrismaSetup, options));
         } else {
           console.log(generateFinalInstructionsPnpm(ctx.skipPrismaSetup, options));
+        }
+        if (!options.db.startsWith('sqlite')) {
+          console.log(chalk.yellow('\n🔑 The database address is in .env, which git ignores. Every developer creates their own .env, see .env.example.'));
         }
         console.log('\n\n');
       }

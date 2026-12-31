@@ -2,6 +2,7 @@
 import { spawn } from "child_process";
 import path from "path";
 import fs from "fs";
+import { createRequire } from "module";
 import { fileURLToPath } from "url";
 import chalk from "chalk";
 import dotenv from "dotenv";
@@ -12,10 +13,16 @@ function getLocalBinPath(currentDirectory) {
   return path.join(currentDirectory, "node_modules", ".bin");
 }
 
-function getLocalBinExecutable(currentDirectory, command) {
-  const extension = process.platform === "win32" ? ".cmd" : "";
-  const executablePath = path.join(getLocalBinPath(currentDirectory), `${command}${extension}`);
-  return fs.existsSync(executablePath) ? executablePath : command;
+function getTsxCommand(currentDirectory) {
+  if (process.platform !== "win32" && fs.existsSync(path.join(getLocalBinPath(currentDirectory), "tsx"))) {
+    return ["tsx"];
+  }
+  try {
+    // Windows can not spawn the tsx.cmd shim without a shell, so node starts the JavaScript entry of tsx itself
+    return [process.execPath, createRequire(path.join(currentDirectory, "package.json")).resolve("tsx/cli")];
+  } catch {
+    return ["tsx"];
+  }
 }
 
 function getEnvWithLocalBin(currentDirectory) {
@@ -43,7 +50,8 @@ export function callTsProxy(tsCode, silent=false) {
 
   process.env.HEAVY_DEBUG && console.log("🌐 Calling tsproxy with code:", path.join(currentFileFolder, "proxy.ts"));
   return new Promise((resolve, reject) => {
-    const child = spawn(getLocalBinExecutable(currentDirectory, "tsx"), [path.join(currentFileFolder, "proxy.ts")], {
+    const [command, ...args] = getTsxCommand(currentDirectory);
+    const child = spawn(command, [...args, path.join(currentFileFolder, "proxy.ts")], {
       env: getEnvWithLocalBin(currentDirectory),
     });
     let stderr = "";

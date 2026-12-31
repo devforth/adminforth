@@ -33,8 +33,8 @@ const parser = {
 
 export async function renderHBSTemplate(templatePath, data){
   const templateContent = await fs.readFile(templatePath, "utf-8");
-  const compiled = Handlebars.compile(templateContent);
-  return compiled(data);
+  const compiled = Handlebars.compile(templateContent, { noEscape: true });
+  return compiled(data, { helpers: { json: (value) => JSON.stringify(value) } });
 }
 
 export async function generateResourceFile({

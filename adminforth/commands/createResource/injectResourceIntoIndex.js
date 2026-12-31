@@ -45,10 +45,19 @@ export async function injectResourceIntoIndex({
     return;
   }
 
+  const usedNames = new Set();
+  recast.visit(ast, {
+    visitIdentifier(path) {
+      usedNames.add(path.node.name);
+      return false;
+    },
+  });
+  const resourceVariable = getResourceVariableName(resourceId, usedNames);
+
   // Add import at top
   ast.program.body.unshift(
     b.importDeclaration(
-      [b.importDefaultSpecifier(b.identifier(`${resourceId}Resource`))],
+      [b.importDefaultSpecifier(b.identifier(resourceVariable))],
       b.stringLiteral(resourceImportPath)
     )
   );
@@ -67,15 +76,7 @@ export async function injectResourceIntoIndex({
       );
 
       if (resourcesProp) {
-        const arr = resourcesProp.value.elements;
-        const alreadyExists = arr.some(
-          (el) =>
-            n.Identifier.check(el) &&
-            el.name === `${resourceId}Resource`
-        );
-        if (!alreadyExists) {
-          arr.push(b.identifier(`${resourceId}Resource`));
-        }
+        resourcesProp.value.elements.push(b.identifier(resourceVariable));
       }
 
       const menuProp = node.properties.find(
@@ -108,6 +109,16 @@ export async function injectResourceIntoIndex({
   }).code;
   await fs.writeFile(indexFilePath, newCode, "utf-8");
   console.log(`✅ Injected resource "${resourceId}" into index`);
+}
+
+// table names may have dashes, spaces or a leading digit, and a-b and a_b must not get the same variable
+function getResourceVariableName(resourceId, usedNames) {
+  const name = `${resourceId.replace(/[^\p{ID_Continue}$]/gu, "_").replace(/^(?![\p{ID_Start}$_])/u, "_")}Resource`;
+  let uniqueName = name;
+  for (let i = 2; usedNames.has(uniqueName); i++) {
+    uniqueName = `${name}${i}`;
+  }
+  return uniqueName;
 }
 
 function capitalizeWords(str) {
