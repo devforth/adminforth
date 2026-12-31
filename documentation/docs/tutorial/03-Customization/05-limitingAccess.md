@@ -181,6 +181,40 @@ async function canModifyApart({ adminUser, source, meta }: { adminUser: AdminUse
 }
 ```
 
+### Disable creation of the resource based on owner
+
+If a user may only create apartments which belong to this user:
+
+```ts title="./resources/apartments.ts"
+import type { AdminUser } from  'adminforth';
+
+async function canCreateApart({ adminUser, meta }: { adminUser: AdminUser, meta: any }): Promise<boolean | string> {
+  const { newRecord } = meta;
+  if (!newRecord) {
+    // there is no record yet when the check is done for displaying button or before an import
+    return true;
+  }
+  if (newRecord.realtor_id !== adminUser.dbUser.id) {
+    return "You can't create an apartment for another realtor";
+  }
+  return true;
+}
+
+{
+  ...
+  resourceId: 'aparts',
+  ...
+  options: {
+    allowedActions: {
+      create: canCreateApart,
+    }
+    ...
+  }
+}
+```
+
+`meta.newRecord` is there since AdminForth 4.31.2, for the create form and for `adminforth.resource('aparts').asUser(adminUser).create(record)` in your code. The check runs before `fillOnCreate` and `beforeSave`, so a field which only they fill is not there yet.
+
 ### Disable deletion of the resource based on owner
 
 If we need to allow only owner to delete the apartment:
@@ -220,8 +254,11 @@ This is done because of architecture of AdminForth: `show` callback is called be
     ...
     show: async ({adminUser, meta, source, adminforth}: any) => {
       if (source === 'showRequest' || source === 'editLoadRequest') {
+        if (meta.pk === undefined) {
+          return false; // the check is not about one record, see below
+        }
         const record = await adminforth.resource('aparts').get(Filters.EQ('id', meta.pk));
-        return record.realtor_id === adminUser.dbUser.id;
+        return record?.realtor_id === adminUser.dbUser.id;
       }
       return true;
     },
@@ -230,4 +267,6 @@ This is done because of architecture of AdminForth: `show` callback is called be
 
 Please note that show callback is called not only when user visits show page (source will be `'showRequest'` during this check) but also
 when user visits edit page (source will be `'editLoadRequest'`).
+
+The callback with source `'showRequest'` also runs when there is no single record to check, and then `meta.pk` is `undefined`. This happens, for example, before an aggregation (`asUser().aggregate()` or the `/aggregate` endpoint) and when `asUser().get()` finds no record. On the show page of a missing record `meta.pk` is set, but the record is `null`. The example above refuses aggregations for everyone. Return `true` for a missing `meta.pk` only if a [list hook](./04-hooks.md#example-limit-access-in-list-to-user-related-records) already limits the records to the ones the user may see, because it limits aggregations too.
 

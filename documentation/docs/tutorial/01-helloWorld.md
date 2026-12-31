@@ -19,7 +19,7 @@ When back-office user creates a new post it will be automatically assigned using
 
 ## Prerequisites
 
-AdminForth supports Node.js 22.12+, 24, and 26. Node.js 20 and 21 are no longer supported. This demo uses Node.js 24 LTS. You can use [NVM](https://github.com/nvm-sh/nvm?tab=readme-ov-file#install--update-script) to switch versions:
+AdminForth supports Node.js 22.14+, 24, and 26. Node.js 20 and 21 are no longer supported. This demo uses Node.js 24 LTS. You can use [NVM](https://github.com/nvm-sh/nvm?tab=readme-ov-file#install--update-script) to switch versions:
 
 ```bash
 nvm install 24
@@ -117,7 +117,7 @@ Open `package.json` and add the following scripts:
 //diff-add
   "engines": {
     //diff-add
-    "node": "^22.12.0 || ^24.0.0 || ^26.0.0"
+    "node": "^22.14.0 || ^24.0.0 || ^26.0.0"
     //diff-add
   }
 }
@@ -216,10 +216,9 @@ if (fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
         role: 'superadmin',
       });
     }
-  });
-
-  admin.express.listen(port, () => {
-    logger.info(`\x1b[38;5;249m ⚡ AdminForth is available at\x1b[1m\x1b[38;5;46m http://localhost:${port}${ADMIN_BASE_URL}\x1b[0m\n`);
+    admin.express.listen(port, () => {
+      logger.info(`\x1b[38;5;249m ⚡ AdminForth is available at\x1b[1m\x1b[38;5;46m http://localhost:${port}${ADMIN_BASE_URL}\x1b[0m\n`);
+    });
   });
 }
 
@@ -227,6 +226,10 @@ if (fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
 
 > ☝️ For simplicity we defined whole configuration in one file. Normally once configuration grows you should
 > move each resource configuration to separate file and organize them to folder and import them in `index.ts`.
+
+> ☝️ `express.json({ limit: '5mb' })` sets the largest request the server accepts, so also the largest record a user can save.
+> Without `limit` Express accepts only 100 KB, and saving a long text or a big JSON fails with status 413. If your app still calls
+> `express.json()`, add the limit. A reverse proxy can have its own limit, for example `client_max_body_size` in Nginx (1 MB by default).
 
 Create `api.ts` file in root directory with following content:
 

@@ -164,3 +164,5 @@ pnpm add @adminforth/storage-adapter-local
 > If pnpm stops with `ERR_PNPM_IGNORED_BUILDS`, set `classic-level: false` under `allowBuilds` in `pnpm-workspace.yaml` and run `pnpm install` again. The package works without its install script. New apps made with `create-app` already have this line.
 
 Stores files locally on the server filesystem. It is suitable for development or small self-hosted setups, but cloud storage is generally a better production option for reliability and scalability.
+
+> Only one process can use `fileSystemFolder` at a time, because the adapter keeps the data about its files in LevelDB stores inside it. Run one instance of the app, and let a deploy stop the old version before it starts the new one: while the old one runs, the new one can not save or open files.

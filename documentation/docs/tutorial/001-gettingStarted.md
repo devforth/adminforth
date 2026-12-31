@@ -11,7 +11,7 @@ You will learn how to set up a new project using the `adminforth create-app` com
 
 ## Prerequisites
 
-AdminForth supports **Node.js 22.12+, 24, and 26**. Node.js 20 and 21 are no longer supported. We recommend Node.js 24 LTS:
+AdminForth supports **Node.js 22.14+, 24, and 26**. Node.js 20 and 21 are no longer supported. We recommend Node.js 24 LTS:
 
 ```bash
 nvm install 24
@@ -99,7 +99,7 @@ myadmin/
 ├── package.json          # Project dependencies
 ├── pnpm-workspace.yaml
 ├── tsconfig.json         # TypeScript configuration
-├── .env                  # Env vars like tokens, secrets that should not be in version control (ADMINFORTH_SECRET is generated here for you)
+├── .env                  # Env vars like tokens, secrets that should not be in version control (ADMINFORTH_SECRET is generated here for you, and the address of a database other than SQLite is written here)
 ├── .env.example          # Committed template listing the secrets each developer must create locally
 ├── .env.local            # General local environment variables
 └── .gitignore

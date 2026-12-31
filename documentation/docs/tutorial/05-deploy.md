@@ -22,7 +22,7 @@ You can use it to build your AdminForth application in Docker container.
 
 ## Building the image
 
-> For SQLite the database url is already in your `.env.prod` file. For any other database pass it to the container as an environment variable, because `.env.prod` is committed and the url contains a password.
+> For SQLite the database url is already in your `.env.prod` file and points to `db/db.sqlite`. If you do not use Prisma migrations, copy your database there first, because AdminForth does not create tables. For any other database pass it to the container as an environment variable, because `.env.prod` is committed and the url contains a password.
 
 Now you can build your image:
 
@@ -43,7 +43,7 @@ docker run -p 3500:3500 \
   myadminapp
 ```
 
-> `-v $(pwd)/db:/code/db` is needed only if you are using SQLite database. For other databases replace it with `-e DATABASE_URL="$DATABASE_URL"`, and add `-e PRISMA_DATABASE_URL="$PRISMA_DATABASE_URL"` if you use Prisma migrations.
+> `-v $(pwd)/db:/code/db` is needed only if you are using SQLite database. For other databases replace it with `-e DATABASE_URL='...'`, the url of the production database in single quotes. If you use Prisma migrations, add `-e PRISMA_DATABASE_URL='...'` with the same url.
 > Pay attention, that ADMINFORTH_SECRET environment should be in deployed app as well
 
 Now open your browser and go to `http://localhost:3500` to see your AdminForth application running in Docker container.
@@ -144,6 +144,9 @@ services:
     environment:
       - NODE_ENV=production
       - ADMINFORTH_SECRET=${ADMINFORTH_SECRET:?generate one with openssl rand -hex 32} # ☝️ export it in the shell or put it in a gitignored .env next to this compose file; compose refuses to start when it is unset
+      # not needed for SQLite; for other databases uncomment and put PROD_DATABASE_URL='...' into the same .env, keep the single quotes
+      # - DATABASE_URL=${PROD_DATABASE_URL:?set it in .env}
+      # - PRISMA_DATABASE_URL=${PROD_DATABASE_URL:?set it in .env} # only if you use Prisma migrations
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.adminforth.tls=true"

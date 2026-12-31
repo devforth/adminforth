@@ -11,6 +11,7 @@ import OAuthPlugin from './configs/oauthPluginConfig.js';
 import TwoFactorsAuthPlugin from './configs/twoFactorAuthPluginConfig.js';
 import EmailInvitePlugin from '../../plugins/adminforth-email-invite/index.js';
 import EmailPasswordResetPlugin from '../../plugins/adminforth-email-password-reset/index.js';
+import { isApprovedCall } from '../../plugins/af-crud-approve-plugin/index.js';
 import { crudApprovePlugin } from './crud_manual_approve.js';
 import CaptchaPlugin from '../../plugins/adminforth-login-captcha/index.js';
 import CaptchaAdapterCloudflare from '../../adapters/adminforth-login-captcha-adapter-cloudflare/index.js';
@@ -29,9 +30,9 @@ async function allowedForSuperAdmin({ adminUser }: { adminUser: AdminUser }): Pr
 async function sendChangeToApproval({
   resource, action, record, updates, oldRecord, recordId, adminUser, extra,
 }: any) {
-  // when the plugin applies an approved change it marks the call with this flag,
+  // when the plugin applies an approved change it marks the call,
   // otherwise we would queue the very same change again, forever
-  if (extra?.adminforth_plugin_crud_approve?.callingFromApprovalPlugin) {
+  if (isApprovedCall(extra)) {
     return { ok: true };
   }
 

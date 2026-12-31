@@ -551,7 +551,7 @@ To format your date fields to display the elapsed time, you can utilize the Rela
 
 ### Enum Badge
 
-Renders the value of a column with `enum` as a badge with the label of its enum option. Give a variant to the values which should stand out, the other values get the `default` one. Variants are `default`, `success`, `warning`, `danger`, `accent` and `muted`, the same as of the AFCL [Badge](./15-afcl/03-dataDisplay.md#badge). Empty values render as an empty cell.
+Renders the value of a column with `enum` as a badge with the label of its enum option. Give a variant to the values which should stand out, the other values get the `default` one. Variants are `default`, `success`, `warning`, `danger`, `accent` and `muted`, the same as of the AFCL [Badge](./15-afcl/03-dataDisplay.md#badge). A column with `isArray` gets one badge for each item. Empty values render as an empty cell.
 
 ```ts title='./resources/orders.ts'
   columns: [

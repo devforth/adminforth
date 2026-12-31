@@ -17,6 +17,8 @@ There might be several datasources in the system for various databases e.g. One 
 
 ### connectionRecovery
 
+> Deprecated: will be removed in AdminForth v5, where the connection always recovers by itself, like with `true` now. Remove this option from your config.
+
 For PostgreSQL datasources AdminForth keeps a connection pool. The optional `connectionRecovery` flag controls how the connector reacts when that connection drops (DB restart, failover, network blip, etc.):
 
 ```ts
@@ -24,7 +26,7 @@ dataSources: [
   {
     id: 'maindb',
     url: `${process.env.DATABASE_URL}`,
-    connectionRecovery: true, // default
+    connectionRecovery: true, // default, no need to set it
   },
 ],
 ```

@@ -66,7 +66,8 @@ In hooks and actions `recordId`/`selectedIds` already contain this value, and
 ## Creating records
 
 All primary key columns must have values when record is created (there is no auto-generation for
-composite keys), otherwise creation fails with an error.
+composite keys), otherwise creation fails with an error. If the database has a default for a
+part of the key, use `fillOnCreate` and `showIn: { create: false }` of the column instead.
 
 ## Connector support
 

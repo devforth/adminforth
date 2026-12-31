@@ -562,6 +562,8 @@ import { IconPencil, IconTrash2 } from '@iconify-prerendered/vue-lucide'
 
 The menu closes after a click on an item, on a click outside and on `Esc`.
 
+With the keyboard, `Enter` or `Space` on the trigger opens the menu and moves the focus to the first item. The up and down arrows go through the items, and `Esc` gives the focus back to the trigger.
+
 `DropdownMenuItem` props:
 
 ```ts

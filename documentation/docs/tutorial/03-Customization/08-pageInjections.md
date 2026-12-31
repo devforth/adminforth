@@ -376,7 +376,7 @@ A login page written from scratch has to implement the following contract:
    otherwise password managers will not fill them.
 4. Render `coreStore.config.loginPageInjections` (`panelHeader`, `underInputs`, `underLoginButton`) with the
    `meta` and `failedLoginAttempts` props and the `update:setLoginParam`, `update:disableLoginButton` and
-   `update:oauthRedirecting` events. Plugins such as [OAuth](/docs/tutorial/Plugins/oauth/),
+   `update:oauthRedirecting` events. Keep the button disabled while at least one injection disables it. Plugins such as [OAuth](/docs/tutorial/Plugins/oauth/),
    [Two-Factor Authentication](/docs/tutorial/Plugins/two-factors-auth/) passkeys and
    [Login Captcha](/docs/tutorial/Plugins/login-captcha/) add their buttons and widgets through these injections.
 5. `loginPromptHTML`, `loginBackgroundImage`, `loginBackgroundPosition`, `removeBackgroundBlendMode` and `demoCredentials`
@@ -411,7 +411,7 @@ A minimal page which implements the contract:
           :is="getCustomComponent(formatComponent(c))"
           :meta="formatComponent(c).meta"
           :failedLoginAttempts="failedLoginAttempts"
-          @update:disableLoginButton="disableLoginButton = $event"
+          @update:disableLoginButton="setDisableLoginButton(`under-inputs-${index}`, $event)"
           @update:setLoginParam="setLoginParam"
         />
         <Button @click="login" :loader="inProgress" :disabled="inProgress || disableLoginButton">
@@ -423,7 +423,7 @@ A minimal page which implements the contract:
           :is="getCustomComponent(formatComponent(c))"
           :meta="formatComponent(c).meta"
           :failedLoginAttempts="failedLoginAttempts"
-          @update:disableLoginButton="disableLoginButton = $event"
+          @update:disableLoginButton="setDisableLoginButton(`under-login-button-${index}`, $event)"
           @update:setLoginParam="setLoginParam"
           @update:oauthRedirecting="oauthRedirecting = $event"
         />
@@ -434,7 +434,7 @@ A minimal page which implements the contract:
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { Button, Checkbox, Input, Spinner } from '@/afcl';
 import { useCoreStore } from '@/stores/core';
@@ -450,11 +450,17 @@ const password = ref('');
 const rememberMe = ref(false);
 const error = ref<string | null>(null);
 const inProgress = ref(false);
-const disableLoginButton = ref(false);
+// injections which keep the login button disabled
+const loginButtonDisabledBy = ref(new Set<string>());
+const disableLoginButton = computed(() => loginButtonDisabledBy.value.size > 0);
 const failedLoginAttempts = ref(0);
 // the OAuth plugin hides the form while it redirects to the provider
 const oauthRedirecting = ref('start_oauth' in useRoute().query);
 const loginParams = new Map<string, unknown>();
+
+function setDisableLoginButton(injection: string, value: boolean) {
+  loginButtonDisabledBy.value[value ? 'add' : 'delete'](injection);
+}
 
 function setLoginParam(name: string, value: unknown) {
   if (value === undefined) {
