@@ -56,6 +56,7 @@ export async function resolveAdminforthVersionRange() {
   // offline fallback range from the CLI's own major version.
   let tag = 'latest';
   let offlineFallback = 'latest';
+  let cliMajor = 0;
   try {
     const version = getVersion();
     if (typeof version === 'string') {
@@ -65,6 +66,7 @@ export async function resolveAdminforthVersionRange() {
       const major = version.split('.')[0];
       if (/^\d+$/.test(major)) {
         offlineFallback = `^${major}.0.0`;
+        cliMajor = Number(major);
       }
     }
   } catch {
@@ -88,7 +90,8 @@ export async function resolveAdminforthVersionRange() {
     if (typeof latest !== 'string' || !/^\d+\.\d+\.\d+/.test(latest)) {
       throw new Error('invalid version received from registry');
     }
-    return `^${latest}`;
+    // the files are of the CLI's own major, a CLI run from source has major 0
+    return cliMajor && cliMajor !== parseInt(latest) ? offlineFallback : `^${latest}`;
   } catch (err) {
     console.warn(
       `⚠️ Could not resolve AdminForth version from npm registry (${err.message}); defaulting to "${offlineFallback}".`
