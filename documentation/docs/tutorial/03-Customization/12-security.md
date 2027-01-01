@@ -53,7 +53,7 @@ new AdminForth({
 })
 ```
 
-The format is `requests/period`, where period can use `s`, `m`, `h`, or `d`.
+The format is `requests/period`, where period can use `s`, `m`, `h`, or `d`. A sign-in with the OAuth plugin counts as two requests.
 Because rate limits are keyed by client IP, configure `auth.clientIpHeader` when AdminForth runs behind a trusted CDN or reverse proxy. See [Trusting client IP addresses](#trusting-client-ip-addresses).
 > Without `auth.clientIpHeader` AdminForth trusts `X-Forwarded-For` and similar headers only from proxies on private addresses. If such a proxy passes the client's `x-forwarded-for: 1.1.1.1` through unchanged, the client can still change its IP and skip the rate limit.
 

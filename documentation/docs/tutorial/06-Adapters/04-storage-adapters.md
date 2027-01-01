@@ -91,13 +91,13 @@ pnpm add @adminforth/key-value-adapter-leveldb
 
 > If pnpm stops with `ERR_PNPM_IGNORED_BUILDS`, set `classic-level: false` under `allowBuilds` in `pnpm-workspace.yaml` and run `pnpm install` again. The package works without its install script. New apps made with `create-app` already have this line.
 
-1) Go to the [Cloudflare dashboard](https://dash.cloudflare.com/) and create new bucket. Get bucket URL.
+1) Go to the [Cloudflare dashboard](https://dash.cloudflare.com/) and create new bucket. Copy the S3 API address of the account, without the bucket name at the end. In the settings of the bucket add a CORS policy with the methods GET, PUT and HEAD, all headers and the address of your admin panel, because the browser uploads files straight to the bucket.
 2) Get R2 Access key id and Secret access key
 3) Add in the .env file: 
 ```
 R2_ACCESS_KEY_ID=your_access_key_id
 R2_SECRET_ACCESS_KEY=your_secret_access_key
-R2_ENDPOINT_URL=your_bucket_url
+R2_ENDPOINT_URL=https://<account-id>.r2.cloudflarestorage.com
 R2_BUCKET_NAME=your_bucket_name
 R2_BUCKET_REGION=auto
 ```

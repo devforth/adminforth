@@ -16,6 +16,8 @@ pnpm add @adminforth/email-adapter-aws-ses
 
 Enables email delivery via [Amazon Simple Email Service (SES)](https://aws.amazon.com/ses/), suitable for high-volume, programmatic email sending.
 
+Write `sendFrom` in plain ASCII for SES. A sender name with other letters has to be a MIME encoded-word, for example `=?UTF-8?B?0KDQvtC80LDRiNC60LA=?= <no-reply@example.com>`.
+
 ## Mailgun Email Adapter
 
 ```bash
@@ -54,12 +56,14 @@ Optional settings:
 | Option | Default | Description |
 |---|---|---|
 | `secure` | `true` for port 465, `false` otherwise | Use TLS from the start of the connection. When `false`, the connection is upgraded with STARTTLS. |
-| `requireTLS` | `true` | Refuse to send if the connection can't be encrypted. |
+| `requireTLS` | `true` | Refuse to send if the connection can't be encrypted. `false` does not turn off the check of the certificate. |
 | `connectionTimeout` | `10000` | How long to wait for the connection to open, in milliseconds. |
 | `greetingTimeout` | `10000` | How long to wait for the server's greeting once connected, in milliseconds. |
 | `socketTimeout` | `60000` | How long to wait for the server to respond before sending fails, in milliseconds. |
 
 Many cloud providers block outgoing connections on port 25, so use port 587 or 465.
+
+If your server has a self-signed or company certificate, start Node with `NODE_EXTRA_CA_CERTS=/path/to/ca.pem`. Set the variable in the environment before Node starts (shell, Docker, systemd), `node --env-file` is too late for it.
 
 For local development with a mail catcher such as [Mailpit](https://mailpit.axllent.org/), which has no TLS, turn off `requireTLS`:
 

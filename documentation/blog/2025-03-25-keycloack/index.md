@@ -24,31 +24,14 @@ Create a `docker-compose.yml` file in your project directory. This file will def
 
 ```yaml
 services:
-  pg:
-    image: postgres:latest
-    environment:
-      POSTGRES_USER: demo
-      POSTGRES_PASSWORD: demo
-      POSTGRES_DB: demo
-    ports:
-      - "5432:5432"
-    volumes:
-      - pg-data:/var/lib/postgresql/data
   keycloak:
     image: quay.io/keycloak/keycloak:latest
     command: start-dev
     environment:
-      - KEYCLOAK_ADMIN=admin
-      - KEYCLOAK_ADMIN_PASSWORD=admin
-      - DB_VENDOR=postgres
-      - DB_ADDR=pg
-      - DB_DATABASE=demo
-      - DB_USER=demo
-      - DB_PASSWORD=demo
+      - KC_BOOTSTRAP_ADMIN_USERNAME=admin
+      - KC_BOOTSTRAP_ADMIN_PASSWORD=admin
     ports:
       - "8080:8080"
-    depends_on:
-      - pg
     volumes:
       - keycloak-data:/opt/keycloak/data
 
@@ -69,9 +52,7 @@ docker compose -p af-dev-demo up -d --build --remove-orphans --wait
 
 ![alt text](image-3.png)
 
-3. Select the "Realms" tab and click `Create Realm`.
-
-![alt text](image-4.png)
+3. Select the "Manage realms" tab and click `Create Realm`.
 
 4. Enter a name for your realm and click `Create`.
 
@@ -91,9 +72,7 @@ docker compose -p af-dev-demo up -d --build --remove-orphans --wait
 
 ![alt text](image-1.png)
 
-4. Enter a `Valid redirect URI` and click `Save`.
-
-![alt text](image-9.png)
+4. Enter `http://localhost:3500/oauth/callback` into `Valid redirect URIs` and click `Save`. If your panel has a `baseUrl`, put it before `/oauth/callback`.
 
 5. In the `Client details` go to `Credentials` tab and copy the `Client secret`.
 
@@ -114,9 +93,7 @@ KEYCLOAK_URL=http://localhost:8080
 
 ![alt text](image-6.png)
 
-2. Enter a `Username`, `Email`, `First name` and `Last name` and click `Create`.
-
-![alt text](image-7.png)
+2. Turn `Email verified` to `On`, enter a `Username`, `Email`, `First name` and `Last name` and click `Create`. AdminForth ignores an email that is not verified in Keycloak.
 
 3. In the  `User details` go to `Credentials` tab and click `Set password`.
 
@@ -127,3 +104,5 @@ KEYCLOAK_URL=http://localhost:8080
 ![alt text](image-8.png)
 
 Finally, you can sign in to AdminForth with your Keycloak credentials. (if user with the same email exists in AdminForth)
+
+How to add the Keycloak button to the login page: [Keycloak Adapter](/docs/tutorial/Plugins/oauth/#keycloak-adapter).
