@@ -121,15 +121,7 @@
       :readonly="(column.editReadonly && source === 'edit') || readonly"
     />
     <Textarea
-      v-else-if="['text', 'richtext'].includes(type || column.type)"
-      class="max-w-2xl"
-      :placeholder="$t('Text')"
-      :modelValue="value"
-      @update:modelValue="$emit('update:modelValue', $event)"
-      :readonly="(column.editReadonly && source === 'edit') || readonly"
-    />
-    <Textarea
-      v-else-if="['json'].includes(type || column.type)"
+      v-else-if="['text', 'richtext', 'json'].includes(type || column.type)"
       class="max-w-2xl"
       :placeholder="$t('Text')"
       :modelValue="value && typeof value === 'object' ? JSON.stringify(value, null, 2) : value"
