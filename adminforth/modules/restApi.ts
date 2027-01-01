@@ -104,6 +104,12 @@ async function getVisiblePageInjections(adminUser: AdminUser, resource: AdminFor
   ));
 }
 
+// a DATE key of MySQL is a Date object, the list returns it as an ISO string
+function recordIdText(resource: AdminForthResource, record: any): string {
+  const id = encodeRecordId(resource, record);
+  return id instanceof Date ? id.toISOString() : String(id);
+}
+
 const SIMPLE_FILTER_OPERATORS = Object.values(AdminForthFilterOperators).filter((operator) => {
   return operator !== AdminForthFilterOperators.AND && operator !== AdminForthFilterOperators.OR;
 });
@@ -2353,11 +2359,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
                 redirectToRecordId: createRecordResponse.redirectToRecordId
               };
             }
-            const connector = this.adminforth.connectors[resource.dataSource];
-
-            const newRecordId = String(isCompositePrimaryKey(resource)
-              ? encodeRecordId(resource, createRecordResponse.createdRecord)
-              : createRecordResponse.createdRecord[connector.getPrimaryKey(resource)]);
+            const newRecordId = recordIdText(resource, createRecordResponse.createdRecord);
 
             return {
               newRecordId,
@@ -2478,9 +2480,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
               return { error };
             }
             return {
-              recordId: String(isCompositePrimaryKey(resource)
-                ? encodeRecordId(resource, { ...oldRecord, ...record })
-                : { ...oldRecord, ...record }[connector.getPrimaryKey(resource)]),
+              recordId: recordIdText(resource, { ...oldRecord, ...record }),
               ok: true
             }
         }
