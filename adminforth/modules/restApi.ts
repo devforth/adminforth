@@ -131,7 +131,22 @@ const errorResponseSchema: AnySchemaObject = {
 };
 
 // a filter value which the column can not hold: the Postgres codes, then the texts of core, DuckDB and ClickHouse
-const FILTER_VALUE_ERROR = /^(22003|22007|22008|22009|22P02) |^undefined Value is not |Conversion Error: |bigint out of |cannot be parsed as /;
+const FILTER_VALUE_ERROR = /^(22003|22007|22008|22009|22P02) |^undefined Value is not |Conversion Error: |bigint out of |cannot be parsed as |Cannot parse |Cannot read (?:DateTime|floating point value)|Unknown element |Unexpected value 0 in enum|Attempt to read after eof: [Ww]hile converting|Invalid IPv[46] value|String too long for type |Too many digits |Decimal (?:convert|math) overflow|Decimal value is too big|Overflow while parsing |Expected boolean value|can't be in the list of |Out of Range Error: |Invalid Input Error: (?!Attempting )|Unable to parse (?:fragment|readable size) |Invalid base(?:58|64)Decode value|cannot be safely converted into type|number not found, str: |Value \d+ for \w+ must be in the range |Cannot insert data into JSON column|Incorrect string value: .* for function /;
+
+/** Answer to the user when the error comes from a value of a filter, undefined for any other error */
+function refusedFilterText(e: any): string | undefined {
+  // ClickHouse adds the whole query to the message
+  const [text] = `${e.code} ${e.message}`.split(/\n|[.:?] (?:Note: |In scope |[Ww]hile (?:processing|executing) )| in scope SELECT /);
+  if (!FILTER_VALUE_ERROR.test(text) && !/ for query parameter '/.test(e.message)) {
+    return undefined;
+  }
+  // texts of the core itself
+  if (/^(Value is not |Filter on resource )/.test(e.message)) {
+    return e.message;
+  }
+  afLogger.warn(`The database refused a filter value: ${e.message}`);
+  return 'Filter: the database can not read a value of this filter or of the records';
+}
 
 // Taken and returned only as a string: a JSON number loses digits past 2^53, so a long id would point to another record.
 const recordIdentifierSchema: AnySchemaObject = {
@@ -1596,8 +1611,9 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
           getTotals: source === 'list',
           columns: selectedDataSourceColumns,
         }).catch((e) => {
-          if (source === 'list' && FILTER_VALUE_ERROR.test(`${e.code} ${e.message}`)) {
-            return { error: e.message.split('\n')[0] as string };
+          const refused = source === 'list' && normalizedFilters.subFilters.length ? refusedFilterText(e) : undefined;
+          if (refused) {
+            return { error: refused };
           }
           const filterFields = collectFilterFields(filters);
           const virtualColumn = resource.columns.find((col) => col.virtual && filterFields.has(col.name));
@@ -1922,7 +1938,7 @@ export default class AdminForthRestAPI implements IAdminForthRestAPI {
             .aggregate(filters, aggregations, aggregateGroupBy);
           return { data };
         } catch (e) {
-          return { error: e.message };
+          return { error: refusedFilterText(e) ?? e.message };
         }
       },
     });

@@ -144,6 +144,30 @@ it('answers a list filter which the column can not hold with a readable error', 
   expect(response.error).toMatch(/Value is not an integer. Field id /);
 });
 
+it('answers a filter value which the database refuses', async () => {
+  const list = (filters: any[]) => call('/get_resource_data', { source: 'list', limit: 10, offset: 0, sort: [], filters });
+  const aggregate = (filters: any[]) => call('/aggregate', { aggregations: { n: { operation: 'count' } }, filters });
+  const filters = [{ field: 'name', operator: 'eq', value: 'x' }];
+  let message = '';
+  app.connectors.sqlite.getDataWithOriginalTypes = app.connectors.sqlite.getAggregateWithOriginalTypes = async () => { throw new Error(message); };
+  try {
+    for (const text of ["Cannot parse string 'abc' as Int64: syntax error at begin of string", 'Cannot read DateTime: unexpected word', 'Decimal math overflow', "Invalid base64Decode value (a b), cannot be decoded", 'Out of Range Error: Overflow in multiplication of INT64 (7 * 2)!', 'Expected boolean value but get EOF', 'Unexpected value 0 in enum', 'Conversion Error: Could not convert string', "Value a: while executing b cannot be parsed as UUID for query parameter 'p0'"]) {
+      message = `${text}: In scope SELECT COUNT(*) FROM items`;
+      expect(await list(filters)).toEqual({ error: 'Filter: the database can not read a value of this filter or of the records' });
+      await expect(list([])).rejects.toThrow(message);
+      expect(await aggregate(filters)).toEqual({ error: 'Filter: the database can not read a value of this filter or of the records' });
+    }
+    for (message of ['no such table: items', "Unknown table items: In scope SELECT COUNT(*) FROM items WHERE name = 'Cannot parse '", 'Attempt to read after eof.', 'Invalid Input Error: Attempting to fetch from a closed result']) {
+      await expect(list(filters)).rejects.toThrow(message);
+      expect(await aggregate(filters)).toEqual({ error: message });
+    }
+  } finally {
+    delete app.connectors.sqlite.getDataWithOriginalTypes;
+    delete app.connectors.sqlite.getAggregateWithOriginalTypes;
+  }
+  expect((await list([{ field: 'id', operator: 'eq', value: 'failed. While processing 1' }])).error).toMatch(/^Value is not an integer.*failed\. While processing 1/);
+});
+
 it('runs no action on a record outside of a scope which replaces the filter of the key column', async () => {
   listHook = async ({ filtersTools }: any) => {
     filtersTools.replaceOrAddTopFilter(Filters.EQ('id', 2));
