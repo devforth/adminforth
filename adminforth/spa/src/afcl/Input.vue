@@ -89,7 +89,8 @@ function shownValue() {
   const text = input.value?.value ?? '';
   return props.type === 'number' && document.activeElement === input.value && !/^-?0\d/.test(text) && text.replace(/\D/g, '').length < 16 && parseFloat(text) === parseFloat(String(props.modelValue))
     ? text
-    : props.modelValue;
+    // from 22 digits on a number is written as 1e+21, and the next digit would go into the exponent
+    : props.type === 'number' && /^-?\d+(\.\d*)?$/.test(text) && /\de\+/.test(String(props.modelValue)) ? Number(props.modelValue).toLocaleString('en-US', { useGrouping: false }) : props.modelValue;
 }
 
 defineExpose({
